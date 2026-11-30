@@ -2,8 +2,8 @@ name: BlockyWeird Daily USA Short
 
 on:
   schedule:
-    - cron: '0 14 * * *' # 14:00 UTC = 7:00 PM PKT daily
-  workflow_dispatch:     # Manual "Run workflow" button
+    - cron: '0 14 * * *'   # 14:00 UTC = 7:00 PM PKT daily
+  workflow_dispatch:         # Manual "Run workflow" button
 
 permissions:
   contents: write
@@ -11,7 +11,7 @@ permissions:
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repo
@@ -27,10 +27,15 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install system tools (FFmpeg, espeak-ng, Chromium)
+      - name: Install Google Chrome (real, not snap)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng chromium-browser || sudo apt-get install -y ffmpeg espeak-ng chromium
+          wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get install -y /tmp/chrome.deb
+          google-chrome --version
+
+      - name: Install FFmpeg + Xvfb
+        run: |
+          sudo apt-get install -y ffmpeg xvfb
 
       - name: Install Python packages
         run: |
@@ -57,9 +62,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+          CHROME_PATH: /usr/bin/google-chrome
+          DISPLAY: :99
         run: |
-          CHROME_BIN=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
-          export CHROME_PATH="$CHROME_BIN"
+          Xvfb :99 -screen 0 1280x720x24 &
+          sleep 2
           python cloud_run.py
 
       - name: Save updated used_topics.json
