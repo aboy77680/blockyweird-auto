@@ -1,0 +1,260 @@
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+import soundfile as sf
+from kokoro_onnx import Kokoro
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ENGINE_DIR = os.path.join(BASE_DIR, "engine")
+USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
+PROJECTS_DIR = os.path.join(BASE_DIR, "projects")
+NTFY_TOPIC = "blockyweird-ammar-alerts"
+
+
+def load_json(path, default=None):
+    if not os.path.exists(path):
+        return default
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def notify_phone(title, message):
+    try:
+        req = urllib.request.Request(
+            f"https://ntfy.sh/{NTFY_TOPIC}",
+            data=message.encode("utf-8"),
+            headers={"Title": title, "Priority": "default"},
+            method="POST",
+        )
+        urllib.request.urlopen(req, timeout=10)
+    except Exception as e:
+        print(f"Notification warning: {e}")
+
+
+def generate_story_and_seo(used_topics):
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        raise RuntimeError("Missing GEMINI_API_KEY env var")
+
+    used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
+    prompt = f"""You are writing a viral 45-58 second vertical 9:16 blocky 3D comedy Short for the US YouTube channel "BlockyWeird".
+
+ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY THESE):
+{used_list}
+
+ENGINE RULES (USE ONLY THESE EXACT NAMES):
+- Sets & spots:
+  - plaza: center, front, left, right, fountain, bench, podium (with setOpts {{"stage": true}}), far
+  - street: sidewalk, center, road, left, right, door, crosswalk
+  - living_room: sofa, sofa2, center, tv, window, door
+  - bedroom: bed, bedside, center, window, door
+  - classroom: desk1..desk6, teacher, board, center (setOpts {{"board": "TEXT"}})
+  - office: desk1..desk6, center, cooler, window
+  - farm: barn, field, center, post, fence
+  - clinic: chair, doctor, center, door
+- Cast presets: kid, girl, boy, dad, mom, grandma, grandpa, teacher, mayor, boss, worker, chef, doctor, dentist, cop, farmer, gamer, noob, king, robot, villain
+- Expressions: smile, grin, happy, laugh, smirk, surprised, shock, scared, sad, cry, angry, furious, sleepy, yawn, strain, sus, love, nervous, blank, evil, cool, dizzy, cringe, talk
+- Actions: walk, run, sneak, clap, wave, point, cheer, jump, dance, bow, slam, facepalm, shrug, think, salute, flex, yawn, tremble, shake, scared, cry, laugh, nod, headshake, look, talk, fall, faint, spin, panic, type, eat
+  - Also supports animated scale in `do`: {{"scale": 0.4, "at": "word", "dur": 0.35}} and `"scale": 1.0` on cast!
+- Props: bulb, phone, book, paper, cup, pizza, trophy, money, gavel, mic, balloon, cake, alarm, laptop, sign, box, ball, car, chicken, rooster, dog, cat
+- Camera: on, shot (close/medium/full/wide/establishing), angle (eye/low/high/worm), from (front/front-left/front-right), move (push/pull/track-right/orbit-left), whip, crash
+- FX: punch, shake, mood (day/sunset/night), bulb, sparkle, glint, stamp, sign, icon (exclaim/question/zzz/anger/heart/sweat/dollar/star/skull/check/cross/fire/phone), sfx (pop/boing/alert/riser/impact)
+
+Return ONLY valid JSON (no markdown fences) with this exact structure:
+{{
+  "topic": "In this town, ...",
+  "slug": "short-kebab-slug",
+  "youtube": {{
+    "title": "Catchy US Shorts Title Under 70 Chars #Shorts",
+    "description": "2-line engaging description with #Shorts #BlockyWeird #WeirdRules #3DAnimation #FunnyShorts",
+    "tags": ["BlockyWeird", "weird rules", "in this town", "3d animation", "funny shorts", "youtube shorts"]
+  }},
+  "story": {{
+    "title": "...",
+    "logline": "...",
+    "fps": 15,
+    "width": 540,
+    "height": 960,
+    "lead": 0.1,
+    "tail": 0.6,
+    "style": {{
+      "caption": {{"size": 50, "y": 0.725, "anim": "pop", "color": "#ffffff", "highlight": "#ffdc1f", "stroke": 9}},
+      "captions": true, "clapBursts": true, "saturate": 1.18, "contrast": 1.06, "vignette": 0.42
+    }},
+    "cast": {{
+      "hero": {{"preset": "kid", "shirt": "#2b8cff", "hat": "cap", "hatColor": "#e8352e"}},
+      "mayor": {{"preset": "mayor", "hold": "gavel"}}
+    }},
+    "shots": [
+      {{
+        "set": "plaza",
+        "mood": "day",
+        "lines": ["In this town,", "every time you", "*sneeze...*"],
+        "cast": {{
+          "hero": {{"spot": "front", "face": "front", "expr": "shock", "do": [{{"do": "shake", "at": "sneeze...", "dur": 0.4}}]}}
+        }},
+        "camera": {{"on": "hero", "shot": "full", "move": "push"}},
+        "fx": [{{"punch": 0.18, "at": "sneeze..."}}]
+      }}
+    ]
+  }}
+}}
+IMPORTANT: Include 14 to 18 complete shots like the example above, with 1-3 word caption chunks in "lines" (total 135-160 spoken words across all shots so the video is 45-58 seconds long, NEVER under 45 seconds). Never leave "lines" empty. Do NOT use "camera": {{"on": "crowd"}} unless "extras": {{"crowd": ...}} is in that shot."""
+
+    models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-3.1-flash-lite"]
+    last_err = None
+    for m in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            raw = data["candidates"][0]["content"]["parts"][0]["text"]
+            raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
+            parsed = json.loads(raw)
+            print(f"Generated story using model: {m}")
+            return parsed
+        except Exception as e:
+            print(f"Model {m} failed: {e}")
+            last_err = e
+    raise last_err
+
+
+def sanitize_story(story):
+    if not isinstance(story, dict):
+        raise ValueError("Story must be a JSON object")
+    shots = story.get("shots")
+    if not isinstance(shots, list) or len(shots) < 8:
+        raise ValueError("Story must have at least 8 shots")
+    total_words = 0
+    for sh in shots:
+        if not isinstance(sh, dict) or not sh.get("set"):
+            raise ValueError("Each shot must have a valid 'set'")
+        lines = sh.get("lines")
+        if not isinstance(lines, list) or not any(isinstance(x, str) and x.strip() for x in lines):
+            raise ValueError("Each shot must have non-empty string 'lines'")
+        total_words += sum(len(x.split()) for x in lines if isinstance(x, str))
+        if not isinstance(sh.get("fx"), list):
+            sh["fx"] = [sh["fx"]] if isinstance(sh.get("fx"), dict) else []
+        if "props" in sh and not isinstance(sh["props"], list):
+            sh["props"] = [sh["props"]] if isinstance(sh["props"], dict) else []
+        cast = sh.get("cast")
+        if isinstance(cast, dict):
+            for actor in cast.values():
+                if isinstance(actor, dict) and "do" in actor and not isinstance(actor["do"], list):
+                    actor["do"] = [actor["do"]] if isinstance(actor["do"], dict) else []
+    if total_words < 125:
+        raise ValueError(f"Story too short ({total_words} words, need >= 125 for 45-58s)")
+    return story
+
+
+def run_cmd(cmd):
+    print(">>", " ".join(cmd))
+    res = subprocess.run(cmd)
+    if res.returncode != 0:
+        raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
+
+
+def main():
+    # Materialize YouTube secrets from GitHub Secrets env vars
+    if os.environ.get("CLIENT_SECRETS_JSON"):
+        with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
+            f.write(os.environ["CLIENT_SECRETS_JSON"])
+    if os.environ.get("TOKEN_JSON"):
+        with open(os.path.join(BASE_DIR, "token.json"), "w", encoding="utf-8") as f:
+            f.write(os.environ["TOKEN_JSON"])
+
+    used_topics = load_json(USED_PATH, [])
+    try:
+        gen = None
+        for attempt in range(1, 4):
+            try:
+                gen = generate_story_and_seo(used_topics)
+                gen["story"] = sanitize_story(gen["story"])
+                break
+            except Exception as exc:
+                print(f"Attempt {attempt} failed: {exc}")
+                if attempt == 3:
+                    raise
+                time.sleep(10)
+
+        topic = gen["topic"]
+        slug = re.sub(r"[^a-z0-9-]+", "-", gen.get("slug", "short").lower()).strip("-") or "short"
+        date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        proj_dir = os.path.join(PROJECTS_DIR, f"{date_str}_{slug}")
+        os.makedirs(proj_dir, exist_ok=True)
+
+        bs_py = os.path.join(ENGINE_DIR, "scripts", "bs.py")
+        render_mjs = os.path.join(ENGINE_DIR, "scripts", "render.mjs")
+
+        run_cmd([sys.executable, bs_py, "init", proj_dir])
+        save_json(os.path.join(proj_dir, "story.json"), gen["story"])
+        run_cmd(["node", render_mjs, "check", proj_dir])
+        run_cmd([sys.executable, bs_py, "script", proj_dir])
+
+        vo_txt = os.path.join(proj_dir, "build", "vo_script.txt")
+        vo_wav = os.path.join(proj_dir, "audio", "vo.wav")
+        vo_mp3 = os.path.join(proj_dir, "audio", "vo.mp3")
+        with open(vo_txt, "r", encoding="utf-8") as f:
+            text = f.read().strip()
+        kokoro = Kokoro("/tmp/kokoro/kokoro-v1.0.int8.onnx", "/tmp/kokoro/voices-v1.0.bin")
+        samples, sr = kokoro.create(text, voice="am_adam", speed=1.0, lang="en-us")
+        sf.write(vo_wav, samples, sr)
+        run_cmd(["ffmpeg", "-y", "-i", vo_wav, "-b:a", "192k", vo_mp3])
+
+        run_cmd([sys.executable, bs_py, "align", proj_dir])
+        run_cmd(["node", render_mjs, "frames", proj_dir, "--fps", "15"])
+        run_cmd([sys.executable, bs_py, "mix", proj_dir])
+        final_mp4 = os.path.join(proj_dir, "out", "final.mp4")
+        run_cmd([sys.executable, bs_py, "encode", proj_dir, "--out", final_mp4])
+
+        used_topics.append(topic)
+        save_json(USED_PATH, used_topics)
+
+        from upload_youtube import upload_video
+
+        now_utc = datetime.now(timezone.utc)
+        pub_dt = now_utc.replace(hour=2, minute=0, second=0, microsecond=0)
+        if pub_dt <= now_utc + timedelta(minutes=15):
+            pub_dt += timedelta(days=1)
+        publish_at = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        yt = gen["youtube"]
+        vid_id = upload_video(
+            final_mp4,
+            yt["title"],
+            yt["description"],
+            yt["tags"],
+            category_id="24",
+            privacy="private",
+            publish_at=publish_at,
+        )
+        notify_phone("BlockyWeird Cloud Uploaded!", f"{yt['title']}\nhttps://youtube.com/shorts/{vid_id}")
+    except Exception as e:
+        notify_phone("BlockyWeird Cloud Error", str(e))
+        raise
+
+
+if __name__ == "__main__":
+    main()

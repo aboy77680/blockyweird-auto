@@ -1,0 +1,71 @@
+name: BlockyWeird Daily USA Short
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # 14:00 UTC = 7:00 PM PKT daily
+  workflow_dispatch:     # Manual "Run workflow" button
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install system tools (FFmpeg, espeak-ng, Chromium)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng chromium-browser || sudo apt-get install -y ffmpeg espeak-ng chromium
+
+      - name: Install Python packages
+        run: |
+          pip install kokoro-onnx soundfile numpy google-api-python-client google-auth-oauthlib
+
+      - name: Cache Kokoro-82M voice model
+        uses: actions/cache@v4
+        with:
+          path: /tmp/kokoro
+          key: kokoro-v1.0-int8
+
+      - name: Download Kokoro-82M model if missing
+        run: |
+          mkdir -p /tmp/kokoro
+          if [ ! -f /tmp/kokoro/kokoro-v1.0.int8.onnx ]; then
+            curl -L -o /tmp/kokoro/kokoro-v1.0.int8.onnx "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.int8.onnx"
+          fi
+          if [ ! -f /tmp/kokoro/voices-v1.0.bin ]; then
+            curl -L -o /tmp/kokoro/voices-v1.0.bin "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
+          fi
+
+      - name: Run daily video generation & YouTube upload
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+        run: |
+          CHROME_BIN=$(command -v chromium-browser || command -v chromium || command -v google-chrome || true)
+          export CHROME_PATH="$CHROME_BIN"
+          python cloud_run.py
+
+      - name: Save updated used_topics.json
+        run: |
+          git config user.name "blockyweird-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add used_topics.json
+          git diff --staged --quiet || git commit -m "chore: record used topic"
+          git push
