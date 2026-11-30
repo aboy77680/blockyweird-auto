@@ -111,9 +111,9 @@ Return ONLY valid JSON (no markdown fences) with this exact structure:
     ]
   }}
 }}
-IMPORTANT: Include 14 to 18 complete shots like the example above, with 1-3 word caption chunks in "lines" (total 135-160 spoken words across all shots so the video is 45-58 seconds long, NEVER under 45 seconds). Never leave "lines" empty. Do NOT use "camera": {{"on": "crowd"}} unless "extras": {{"crowd": ...}} is in that shot."""
+IMPORTANT: Include 18 to 22 complete shots like the example above. Each shot MUST have 3 to 5 caption chunks in "lines" (around 8-12 words per shot, total 160-190 spoken words across all shots so the video is 45-58 seconds long, NEVER under 45 seconds). Never leave "lines" empty. Do NOT use "camera": {{"on": "crowd"}} unless "extras": {{"crowd": ...}} is in that shot."""
 
-    models = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-3.1-flash-lite"]
+    models = ["gemini-flash-latest", "gemini-3.1-flash-lite"]
     last_err = None
     for m in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
@@ -128,7 +128,7 @@ IMPORTANT: Include 14 to 18 complete shots like the example above, with 1-3 word
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=90) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             raw = data["candidates"][0]["content"]["parts"][0]["text"]
             raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
@@ -164,8 +164,8 @@ def sanitize_story(story):
             for actor in cast.values():
                 if isinstance(actor, dict) and "do" in actor and not isinstance(actor["do"], list):
                     actor["do"] = [actor["do"]] if isinstance(actor["do"], dict) else []
-    if total_words < 125:
-        raise ValueError(f"Story too short ({total_words} words, need >= 125 for 45-58s)")
+    if total_words < 115:
+        raise ValueError(f"Story too short ({total_words} words, need >= 115 for 45-58s)")
     return story
 
 
@@ -188,16 +188,16 @@ def main():
     used_topics = load_json(USED_PATH, [])
     try:
         gen = None
-        for attempt in range(1, 4):
+        for attempt in range(1, 6):
             try:
                 gen = generate_story_and_seo(used_topics)
                 gen["story"] = sanitize_story(gen["story"])
                 break
             except Exception as exc:
                 print(f"Attempt {attempt} failed: {exc}")
-                if attempt == 3:
+                if attempt == 5:
                     raise
-                time.sleep(10)
+                time.sleep(5)
 
         topic = gen["topic"]
         slug = re.sub(r"[^a-z0-9-]+", "-", gen.get("slug", "short").lower()).strip("-") or "short"
