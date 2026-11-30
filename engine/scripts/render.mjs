@@ -47,7 +47,7 @@ async function getWS() { if (globalThis.WebSocket) return globalThis.WebSocket; 
 async function launch(chrome, gpu) {
   const tmpBase = path.join(BUILD, '.chrome-tmp'); fs.mkdirSync(tmpBase, { recursive: true });
   const dir = fs.mkdtempSync(path.join(tmpBase, 'p-'));
-  const args = ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--renderer-process-limit=1', '--disable-extensions', '--disable-backgrounding-occluded-windows', '--disable-ipc-flooding-protection', '--memory-pressure-off', '--js-flags=--max-old-space-size=512', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-background-networking', '--disable-component-update', '--no-default-browser-check', '--disable-sync', '--ignore-gpu-blocklist', 'about:blank'];
+  const args = ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--renderer-process-limit=1', '--disable-extensions', '--disable-backgrounding-occluded-windows', '--disable-ipc-flooding-protection', '--memory-pressure-off', '--js-flags=--max-old-space-size=512', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--hide-scrollbars', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-background-networking', '--disable-component-update', '--no-default-browser-check', '--disable-sync', '--ignore-gpu-blocklist', '--enable-webgl', '--enable-webgl2', '--enable-accelerated-2d-canvas', '--disable-gpu-vsync', '--disable-gpu-sandbox', 'about:blank'];
   if (!gpu) args.unshift('--use-angle=swiftshader', '--enable-unsafe-swiftshader');
   const p = spawn(chrome, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsUrl = await new Promise((res, rej) => { let buf = ''; const to = setTimeout(() => rej(new Error('Chrome did not start:\n' + buf)), 30000); p.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on (ws:\/\/\S+)/); if (m) { clearTimeout(to); res(m[1]); } }); p.on('exit', c => rej(new Error('Chrome exited ' + c + '\n' + buf))); });
@@ -74,7 +74,7 @@ async function openEngine(chrome, port, q = '') {
   while (true) {
     const st = await b.evaluate('JSON.stringify({ready: !!window.READY, err: window.ENGINE_ERROR || null})').catch(() => '{}');
     const s = JSON.parse(st || '{}'); if (s.ready) break; if (s.err) { b.close(); throw new Error('Engine error: ' + s.err); }
-    if (Date.now() - t0 > 180000) { b.close(); throw new Error('Engine did not become ready in 180 s'); }
+    if (Date.now() - t0 > 300000) { b.close(); throw new Error('Engine did not become ready in 300 s'); }
     await new Promise(r => setTimeout(r, 250));
   }
   return b;
