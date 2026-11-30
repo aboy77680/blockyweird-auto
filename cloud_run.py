@@ -235,7 +235,7 @@ def main():
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
-        pub_dt = now_utc.replace(hour=2, minute=0, second=0, microsecond=0)
+        pub_dt = now_utc.replace(hour=23, minute=0, second=0, microsecond=0)
         if pub_dt <= now_utc + timedelta(minutes=15):
             pub_dt += timedelta(days=1)
         publish_at = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")

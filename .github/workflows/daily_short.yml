@@ -16,6 +16,9 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -71,9 +74,11 @@ jobs:
           python cloud_run.py
 
       - name: Save updated used_topics.json
+        if: always()
         run: |
           git config user.name "blockyweird-bot"
           git config user.email "bot@users.noreply.github.com"
+          git pull --rebase origin main || true
           git add used_topics.json
           git diff --staged --quiet || git commit -m "chore: record used topic"
-          git push
+          git push origin main || true
