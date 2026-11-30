@@ -54,21 +54,22 @@ def generate_story_and_seo(used_topics):
 ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY THESE):
 {used_list}
 
-MANDATORY 9-BEAT FILM FORMULA (18-20 tight shots, 2 shots per beat):
-1. RULE HOOK (Shots 1-2): State the absurd town rule in ONE punchy sentence ("In this town, when you *clap...* it turns *night.*"). Use `walk` + `push` + `punch` on the trigger word + `mood` flip or visual payoff + `crane-up` wide shot.
-2. THE EXPLOIT (Shots 3-4): One character finds a clever/lazy loophole ("One kid found a *loophole.*"). Medium shot, `bulb` + `sparkle` FX, `smirk` + `point` up.
-3. RULE OF THREE (Shots 5-10): 3 fast escalating mini-scenes in 3 DIFFERENT sets (e.g. `classroom` with `setOpts: {{"board": "POP TEST"}}`, `clinic`, `office` or `living_room`). Ultra-crisp staccato lines like "Pop test? *Clap.* Class over." Use `stamp` or `sign` + `punch` + `mood` flip in each!
-4. THE TURN (Shots 11-12): "But he forgot *one thing.*" Side effect starts! Close shot, `shock` face, `shake` + `punch`.
-5. CHAOS (Shots 13-14): The side effect spreads town-wide! Use `plaza` or `street` with `extras: {{"walkers": 8}}` or `crowd`, animals (`rooster`/`dog`/`cat`), `establishing` high angle or `whip`.
-6. AUTHORITY REACTS (Shots 15-16): `plaza` with `setOpts: {{"stage": true}}`, `mayor` at `podium` holding `gavel`, `angle: "low"`, `slam` action + `shake` + `sign` ("NO ...").
-7. TENSION (Shot 17): Everyone obeys and suffers. `crowd` with `strain` + `tremble`, `move: "track-right"`.
-8. TRIGGER (Shot 18): The most mundane possible thing breaks the ban (e.g. alarm clock, teacher lecture, tiny sneeze). Slow `push` + `mood` or `shake`.
-9. PAYOFF + CALLBACK BUTTON (Shots 19-20): Rule fires at maximum scale (`crowd` + `establishing`), ending with a dry, deadpan callback line to an earlier character/setting + `glint` or `crash` zoom.
+MANDATORY 9-BEAT FILM FORMULA (20-24 crisp shots, 6-8 words per shot = 135-165 total words):
+1. RULE HOOK (Shots 1-2): State the absurd town rule in ONE punchy sentence + immediate reaction ("In this town, when you *clap...* day instantly turns to *night.*" / "Every light dies. People freeze."). Use `walk` + `push` + `punch` + `mood` flip + `crane-up`.
+2. THE EXPLOIT (Shots 3-4): One character spots a loophole ("One lazy kid smiled. He found the ultimate *loophole.*"). Medium shot, `bulb` + `sparkle` FX, `smirk` + `point` up.
+3. RULE OF THREE (Shots 5-12, 8 shots across 3 DIFFERENT sets): 3 fast escalating mini-scenes in `classroom` (`setOpts: {{"board": "POP TEST"}}`), `clinic`, and `office` or `living_room`. Each scene has 2-3 crisp shots (setup + trigger + reaction, e.g. `"Hard pop quiz?" / "He claps *once.*" / "Instant darkness. Class dismissed!"`). Use `stamp` or `sign` + `punch` + `mood` flip!
+4. THE TURN (Shots 13-14): "But he forgot *one* huge problem. Nobody could sleep." Close shot, `shock` face, `shake` + `punch`.
+5. CHAOS (Shots 15-16): The side effect spreads town-wide! Use `plaza` or `street` with `extras: {{"walkers": 8}}` or `crowd`, animals (`rooster`/`dog`/`cat`), `establishing` high angle or `whip`.
+6. AUTHORITY REACTS (Shots 17-18): `plaza` with `setOpts: {{"stage": true}}`, `mayor` at `podium` holding `gavel`, `angle: "low"`, `slam` action + `shake` + `sign` ("NO ...").
+7. TENSION (Shot 19): Everyone obeys and suffers ("Nobody moved a muscle. They held it for *days.*"). `crowd` with `strain` + `tremble`, `move: "track-right"`.
+8. TRIGGER (Shot 20): The most mundane thing breaks the ban ("Then a tiny alarm rang. One kid panicked."). Slow `push` + `shake`.
+9. PAYOFF + CALLBACK BUTTON (Shots 21-22): Rule fires at maximum scale (`crowd` + `establishing`), ending with a dry, deadpan callback line to an earlier character/setting + `glint` or `crash` zoom.
 
-WRITING & PACING RULES (CRITICAL):
-- Deadpan, punchy, staccato. ZERO filler (never write "It sounds cool, but it is actually terrifying").
-- Split "lines" into 1-3 word caption chunks where a speaker breathes. Wrap the punch word in `*...*` (about 1 highlight per shot).
-- Total 135-165 spoken words across 18-20 shots (45-55 seconds). Every shot MUST have non-empty "lines".
+WRITING & PACING RULES (CRITICAL — DO NOT VIOLATE):
+- Deadpan, punchy, visual storytelling. ZERO boring filler.
+- Generate **20 to 24 shots**. Each shot MUST have **3 to 5 caption chunks** in `"lines"` (1-3 words per chunk, totaling **6 to 9 words per shot**).
+- Total spoken words across ALL shots MUST be **135 to 165 words** (so the video is 45-55 seconds long — NEVER under 120 words!).
+- Wrap the punch word in `*...*` (about 1 highlight per shot).
 - Visual richness: Put `extras` (`walkers` or `crowd`) in plaza/street shots. Sync `do` and `fx` to exact words using `"at": "<word>"`. Vary `camera` (`shot`, `angle`, `from`, `move`).
 
 STRICT VISUAL-TO-NARRATION MATCHING (CRITICAL):
@@ -193,8 +194,8 @@ def sanitize_story(story):
             for actor in cast.values():
                 if isinstance(actor, dict) and "do" in actor and not isinstance(actor["do"], list):
                     actor["do"] = [actor["do"]] if isinstance(actor["do"], dict) else []
-    if total_words < 115:
-        raise ValueError(f"Story too short ({total_words} words, need >= 115 for 45-58s)")
+    if total_words < 110:
+        raise ValueError(f"Story too short ({total_words} words across {len(shots)} shots, need >= 110 for 45-58s)")
     return story
 
 
