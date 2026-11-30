@@ -169,11 +169,17 @@ def sanitize_story(story):
     return story
 
 
-def run_cmd(cmd):
-    print(">>", " ".join(cmd))
-    res = subprocess.run(cmd)
-    if res.returncode != 0:
-        raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
+def run_cmd(cmd, retries=1, delay=5):
+    for attempt in range(1, retries + 1):
+        print(">>", " ".join(cmd))
+        res = subprocess.run(cmd)
+        if res.returncode == 0:
+            return
+        if attempt < retries:
+            print(f"Command failed ({res.returncode}), retrying in {delay}s ({attempt}/{retries})...")
+            time.sleep(delay)
+        else:
+            raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
 
 
 def main():
@@ -186,31 +192,36 @@ def main():
             f.write(os.environ["TOKEN_JSON"])
 
     used_topics = load_json(USED_PATH, [])
+    bs_py = os.path.join(ENGINE_DIR, "scripts", "bs.py")
+    render_mjs = os.path.join(ENGINE_DIR, "scripts", "render.mjs")
     try:
         gen = None
+        proj_dir = None
         for attempt in range(1, 6):
             try:
                 gen = generate_story_and_seo(used_topics)
                 gen["story"] = sanitize_story(gen["story"])
+                if not gen.get("topic") or not isinstance(gen.get("youtube"), dict):
+                    raise ValueError("Missing topic or youtube metadata")
+
+                slug = re.sub(r"[^a-z0-9-]+", "-", gen.get("slug", "short").lower()).strip("-") or "short"
+                date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                proj_dir = os.path.join(PROJECTS_DIR, f"{date_str}_{slug}")
+                if os.path.exists(proj_dir):
+                    shutil.rmtree(proj_dir, ignore_errors=True)
+                os.makedirs(proj_dir, exist_ok=True)
+
+                run_cmd([sys.executable, bs_py, "init", proj_dir])
+                save_json(os.path.join(proj_dir, "story.json"), gen["story"])
+                run_cmd(["node", render_mjs, "check", proj_dir])
                 break
             except Exception as exc:
-                print(f"Attempt {attempt} failed: {exc}")
+                print(f"Story/Check attempt {attempt} failed: {exc}")
                 if attempt == 5:
                     raise
                 time.sleep(5)
 
         topic = gen["topic"]
-        slug = re.sub(r"[^a-z0-9-]+", "-", gen.get("slug", "short").lower()).strip("-") or "short"
-        date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        proj_dir = os.path.join(PROJECTS_DIR, f"{date_str}_{slug}")
-        os.makedirs(proj_dir, exist_ok=True)
-
-        bs_py = os.path.join(ENGINE_DIR, "scripts", "bs.py")
-        render_mjs = os.path.join(ENGINE_DIR, "scripts", "render.mjs")
-
-        run_cmd([sys.executable, bs_py, "init", proj_dir])
-        save_json(os.path.join(proj_dir, "story.json"), gen["story"])
-        run_cmd(["node", render_mjs, "check", proj_dir])
         run_cmd([sys.executable, bs_py, "script", proj_dir])
 
         vo_txt = os.path.join(proj_dir, "build", "vo_script.txt")
@@ -221,16 +232,13 @@ def main():
         kokoro = Kokoro("/tmp/kokoro/kokoro-v1.0.int8.onnx", "/tmp/kokoro/voices-v1.0.bin")
         samples, sr = kokoro.create(text, voice="am_adam", speed=1.0, lang="en-us")
         sf.write(vo_wav, samples, sr)
-        run_cmd(["ffmpeg", "-y", "-i", vo_wav, "-b:a", "192k", vo_mp3])
+        run_cmd(["ffmpeg", "-y", "-i", vo_wav, "-b:a", "192k", vo_mp3], retries=2)
 
-        run_cmd([sys.executable, bs_py, "align", proj_dir])
-        run_cmd(["node", render_mjs, "frames", proj_dir, "--fps", "15"])
-        run_cmd([sys.executable, bs_py, "mix", proj_dir])
+        run_cmd([sys.executable, bs_py, "align", proj_dir], retries=2)
+        run_cmd(["node", render_mjs, "frames", proj_dir, "--fps", "15"], retries=3, delay=5)
+        run_cmd([sys.executable, bs_py, "mix", proj_dir], retries=2)
         final_mp4 = os.path.join(proj_dir, "out", "final.mp4")
-        run_cmd([sys.executable, bs_py, "encode", proj_dir, "--out", final_mp4])
-
-        used_topics.append(topic)
-        save_json(USED_PATH, used_topics)
+        run_cmd([sys.executable, bs_py, "encode", proj_dir, "--out", final_mp4], retries=2)
 
         from upload_youtube import upload_video
 
@@ -241,16 +249,32 @@ def main():
         publish_at = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
         yt = gen["youtube"]
-        vid_id = upload_video(
-            final_mp4,
-            yt["title"],
-            yt["description"],
-            yt["tags"],
-            category_id="24",
-            privacy="private",
-            publish_at=publish_at,
-        )
-        notify_phone("BlockyWeird Cloud Uploaded!", f"{yt['title']}\nhttps://youtube.com/shorts/{vid_id}")
+        title = yt.get("title") or f"{topic[:55]} #Shorts"
+        desc = yt.get("description") or "#Shorts #BlockyWeird #3DAnimation #FunnyShorts"
+        tags = yt.get("tags") or ["BlockyWeird", "shorts", "3d animation", "funny shorts"]
+
+        vid_id = None
+        for up_attempt in range(1, 4):
+            try:
+                vid_id = upload_video(
+                    final_mp4,
+                    title,
+                    desc,
+                    tags,
+                    category_id="24",
+                    privacy="private",
+                    publish_at=publish_at,
+                )
+                break
+            except Exception as exc:
+                print(f"YouTube upload attempt {up_attempt} failed: {exc}")
+                if up_attempt == 3:
+                    raise
+                time.sleep(10 * up_attempt)
+
+        used_topics.append(topic)
+        save_json(USED_PATH, used_topics)
+        notify_phone("BlockyWeird Cloud Uploaded!", f"{title}\nhttps://youtube.com/shorts/{vid_id}")
     except Exception as e:
         notify_phone("BlockyWeird Cloud Error", str(e))
         raise
