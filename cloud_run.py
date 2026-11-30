@@ -71,6 +71,13 @@ WRITING & PACING RULES (CRITICAL):
 - Total 135-165 spoken words across 18-20 shots (45-55 seconds). Every shot MUST have non-empty "lines".
 - Visual richness: Put `extras` (`walkers` or `crowd`) in plaza/street shots. Sync `do` and `fx` to exact words using `"at": "<word>"`. Vary `camera` (`shot`, `angle`, `from`, `move`).
 
+STRICT VISUAL-TO-NARRATION MATCHING (CRITICAL):
+- What you SAY = what we SEE on screen! Never mention an object, place, or action in "lines" unless the shot visibly shows it using the engine's exact names below:
+  1. MATCH THE SET: School/test -> `classroom` (with `setOpts: {{"board": "..."}}`); Doctor/dentist -> `clinic`; Work/boss -> `office`; Home/TV -> `living_room`; Bed/alarm -> `bedroom`; Animals/barn -> `farm`; Street/car -> `street`; Town/mayor -> `plaza`.
+  2. MATCH THE OBJECT: Only write about objects/animals that exist in `Props` below (`phone, pizza, gavel, alarm, laptop, car, rooster, dog, cat, cake, money, trophy, mic, cup, book, ball`, etc.) and put them in `hold` or `props` in that shot!
+  3. MATCH THE ACTION & FACE: If the line says someone yawns/claps/runs/falls/panics/slams/laughs/cries, that actor MUST have that exact `do` action and matching `expr` (`shock`, `angry`, `happy`, `scared`, `strain`, `smirk`).
+  4. EXACT WORD TIMING: Every `"at"` value in `do` and `fx` MUST be an exact word/phrase from that shot's `"lines"` (e.g. if line is `"*Clap.*"`, use `"at": "Clap."`) so the animation hits on the exact spoken word!
+
 ENGINE RULES (USE ONLY THESE EXACT NAMES):
 - Sets & spots:
   - plaza: center, front, left, right, fountain, bench, podium (with setOpts {{"stage": true}}), far
@@ -232,7 +239,14 @@ def main():
 
                 run_cmd([sys.executable, bs_py, "init", proj_dir])
                 save_json(os.path.join(proj_dir, "story.json"), gen["story"])
-                run_cmd(["node", render_mjs, "check", proj_dir])
+                chk = subprocess.run(["node", render_mjs, "check", proj_dir], capture_output=True, text=True)
+                print(chk.stdout)
+                if chk.stderr:
+                    print(chk.stderr)
+                if chk.returncode != 0:
+                    raise RuntimeError(f"render.mjs check failed ({chk.returncode})")
+                if "WARNINGS:" in chk.stdout:
+                    raise RuntimeError("render.mjs check reported warnings (mismatched timing/asset)")
                 break
             except Exception as exc:
                 print(f"Story/Check attempt {attempt} failed: {exc}")
