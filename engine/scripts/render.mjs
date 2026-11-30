@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // Blocky Shorts renderer driver â€” zero npm dependencies (talks to headless Chrome over the DevTools protocol).
 //
 //   node render.mjs check   <project>                      validate story, write build/info.json + build/events.json
