@@ -49,10 +49,27 @@ def generate_story_and_seo(used_topics):
         raise RuntimeError("Missing GEMINI_API_KEY env var")
 
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
-    prompt = f"""You are writing a viral 45-58 second vertical 9:16 blocky 3D comedy Short for the US YouTube channel "BlockyWeird".
+    prompt = f"""You are directing a cinematic, viral 45-55 second vertical 9:16 blocky 3D comedy Short for the US YouTube channel "BlockyWeird".
 
 ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY THESE):
 {used_list}
+
+MANDATORY 9-BEAT FILM FORMULA (18-20 tight shots, 2 shots per beat):
+1. RULE HOOK (Shots 1-2): State the absurd town rule in ONE punchy sentence ("In this town, when you *clap...* it turns *night.*"). Use `walk` + `push` + `punch` on the trigger word + `mood` flip or visual payoff + `crane-up` wide shot.
+2. THE EXPLOIT (Shots 3-4): One character finds a clever/lazy loophole ("One kid found a *loophole.*"). Medium shot, `bulb` + `sparkle` FX, `smirk` + `point` up.
+3. RULE OF THREE (Shots 5-10): 3 fast escalating mini-scenes in 3 DIFFERENT sets (e.g. `classroom` with `setOpts: {{"board": "POP TEST"}}`, `clinic`, `office` or `living_room`). Ultra-crisp staccato lines like "Pop test? *Clap.* Class over." Use `stamp` or `sign` + `punch` + `mood` flip in each!
+4. THE TURN (Shots 11-12): "But he forgot *one thing.*" Side effect starts! Close shot, `shock` face, `shake` + `punch`.
+5. CHAOS (Shots 13-14): The side effect spreads town-wide! Use `plaza` or `street` with `extras: {{"walkers": 8}}` or `crowd`, animals (`rooster`/`dog`/`cat`), `establishing` high angle or `whip`.
+6. AUTHORITY REACTS (Shots 15-16): `plaza` with `setOpts: {{"stage": true}}`, `mayor` at `podium` holding `gavel`, `angle: "low"`, `slam` action + `shake` + `sign` ("NO ...").
+7. TENSION (Shot 17): Everyone obeys and suffers. `crowd` with `strain` + `tremble`, `move: "track-right"`.
+8. TRIGGER (Shot 18): The most mundane possible thing breaks the ban (e.g. alarm clock, teacher lecture, tiny sneeze). Slow `push` + `mood` or `shake`.
+9. PAYOFF + CALLBACK BUTTON (Shots 19-20): Rule fires at maximum scale (`crowd` + `establishing`), ending with a dry, deadpan callback line to an earlier character/setting + `glint` or `crash` zoom.
+
+WRITING & PACING RULES (CRITICAL):
+- Deadpan, punchy, staccato. ZERO filler (never write "It sounds cool, but it is actually terrifying").
+- Split "lines" into 1-3 word caption chunks where a speaker breathes. Wrap the punch word in `*...*` (about 1 highlight per shot).
+- Total 135-165 spoken words across 18-20 shots (45-55 seconds). Every shot MUST have non-empty "lines".
+- Visual richness: Put `extras` (`walkers` or `crowd`) in plaza/street shots. Sync `do` and `fx` to exact words using `"at": "<word>"`. Vary `camera` (`shot`, `angle`, `from`, `move`).
 
 ENGINE RULES (USE ONLY THESE EXACT NAMES):
 - Sets & spots:
@@ -67,10 +84,10 @@ ENGINE RULES (USE ONLY THESE EXACT NAMES):
 - Cast presets: kid, girl, boy, dad, mom, grandma, grandpa, teacher, mayor, boss, worker, chef, doctor, dentist, cop, farmer, gamer, noob, king, robot, villain
 - Expressions: smile, grin, happy, laugh, smirk, surprised, shock, scared, sad, cry, angry, furious, sleepy, yawn, strain, sus, love, nervous, blank, evil, cool, dizzy, cringe, talk
 - Actions: walk, run, sneak, clap, wave, point, cheer, jump, dance, bow, slam, facepalm, shrug, think, salute, flex, yawn, tremble, shake, scared, cry, laugh, nod, headshake, look, talk, fall, faint, spin, panic, type, eat
-  - Also supports animated scale in `do`: {{"scale": 0.4, "at": "word", "dur": 0.35}} and `"scale": 1.0` on cast!
+  - Also supports animated scale in `do`: {{"scale": 0.4, "at": "word", "dur": 0.35}}
 - Props: bulb, phone, book, paper, cup, pizza, trophy, money, gavel, mic, balloon, cake, alarm, laptop, sign, box, ball, car, chicken, rooster, dog, cat
-- Camera: on, shot (close/medium/full/wide/establishing), angle (eye/low/high/worm), from (front/front-left/front-right), move (push/pull/track-right/orbit-left), whip, crash
-- FX: punch, shake, mood (day/sunset/night), bulb, sparkle, glint, stamp, sign, icon (exclaim/question/zzz/anger/heart/sweat/dollar/star/skull/check/cross/fire/phone), sfx (pop/boing/alert/riser/impact)
+- Camera: on, shot (close/medium/full/wide/establishing), angle (eye/low/high/worm), from (front/front-left/front-right), move (push/pull/track-right/orbit-left/crane-up), whip, crash
+- FX: punch, shake, mood (day/sunset/night), bulb, sparkle, glint, stamp ({{"stamp": {{"text": "CLOSED"}}, "at": "..."}}), sign ({{"sign": {{"text": "NO\\nRULE"}}, "at": "..."}}), sfx (pop/boing/alert/riser/impact)
 
 Return ONLY valid JSON (no markdown fences) with this exact structure:
 {{
@@ -95,23 +112,25 @@ Return ONLY valid JSON (no markdown fences) with this exact structure:
     }},
     "cast": {{
       "hero": {{"preset": "kid", "shirt": "#2b8cff", "hat": "cap", "hatColor": "#e8352e"}},
+      "teacher": {{"preset": "teacher"}},
       "mayor": {{"preset": "mayor", "hold": "gavel"}}
     }},
     "shots": [
       {{
         "set": "plaza",
         "mood": "day",
-        "lines": ["In this town,", "every time you", "*sneeze...*"],
+        "lines": ["In this town,", "when you", "*clap...*"],
         "cast": {{
-          "hero": {{"spot": "front", "face": "front", "expr": "shock", "do": [{{"do": "shake", "at": "sneeze...", "dur": 0.4}}]}}
+          "hero": {{"spot": "front", "face": "front", "expr": "smile", "do": [{{"do": "clap", "at": "clap...", "dur": 0.5}}]}}
         }},
+        "extras": {{"walkers": 6}},
         "camera": {{"on": "hero", "shot": "full", "move": "push"}},
-        "fx": [{{"punch": 0.18, "at": "sneeze..."}}]
+        "fx": [{{"punch": 0.18, "at": "clap..."}}, {{"shake": 0.08, "at": "clap...+0.05"}}]
       }}
     ]
   }}
 }}
-IMPORTANT: Include 18 to 22 complete shots like the example above. Each shot MUST have 3 to 5 caption chunks in "lines" (around 8-12 words per shot, total 160-190 spoken words across all shots so the video is 45-58 seconds long, NEVER under 45 seconds). Never leave "lines" empty. Do NOT use "camera": {{"on": "crowd"}} unless "extras": {{"crowd": ...}} is in that shot."""
+Do NOT use "camera": {{"on": "crowd"}} unless "extras": {{"crowd": ...}} is in that shot."""
 
     models = ["gemini-flash-latest", "gemini-3.1-flash-lite"]
     last_err = None
