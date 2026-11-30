@@ -72,11 +72,14 @@ WRITING & PACING RULES (CRITICAL):
 - Visual richness: Put `extras` (`walkers` or `crowd`) in plaza/street shots. Sync `do` and `fx` to exact words using `"at": "<word>"`. Vary `camera` (`shot`, `angle`, `from`, `move`).
 
 STRICT VISUAL-TO-NARRATION MATCHING (CRITICAL):
-- What you SAY = what we SEE on screen! Never mention an object, place, or action in "lines" unless the shot visibly shows it using the engine's exact names below:
-  1. MATCH THE SET: School/test -> `classroom` (with `setOpts: {{"board": "..."}}`); Doctor/dentist -> `clinic`; Work/boss -> `office`; Home/TV -> `living_room`; Bed/alarm -> `bedroom`; Animals/barn -> `farm`; Street/car -> `street`; Town/mayor -> `plaza`.
-  2. MATCH THE OBJECT: Only write about objects/animals that exist in `Props` below (`phone, pizza, gavel, alarm, laptop, car, rooster, dog, cat, cake, money, trophy, mic, cup, book, ball`, etc.) and put them in `hold` or `props` in that shot!
-  3. MATCH THE ACTION & FACE: If the line says someone yawns/claps/runs/falls/panics/slams/laughs/cries, that actor MUST have that exact `do` action and matching `expr` (`shock`, `angry`, `happy`, `scared`, `strain`, `smirk`).
-  4. EXACT WORD TIMING: Every `"at"` value in `do` and `fx` MUST be an exact word/phrase from that shot's `"lines"` (e.g. if line is `"*Clap.*"`, use `"at": "Clap."`) so the animation hits on the exact spoken word!
+- What you SAY = what we SEE on screen! Never write about any object, transformation, or action that this 3D engine cannot visibly show:
+  1. ONLY PICK 100% VISUALLY RENDERABLE RULES:
+     - ALLOWED rules: day/night/sunset flips (`mood`), growing/shrinking (`scale` like 0.35 or 2.2), forced physical actions (`dance`, `jump`, `spin`, `fall`, `faint`, `yawn`, `clap`, `tremble`, `run`), color tinting (`tint`), or spawning/holding exact `Props` (`pizza`, `phone`, `money`, `car`, `rooster`, `dog`, `cat`, `alarm`, `cake`, `gavel`, `balloon`).
+     - FORBIDDEN rules: NEVER pick "turn into an animal", "swap bodies/clothes", "read minds", "car keys", or any object/magic NOT in the exact `Props`/`Actions` list below! If the voice says it, the viewer MUST literally see it happen in that shot.
+  2. MATCH THE SET: School/test -> `classroom` (with `setOpts: {{"board": "..."}}`); Doctor/dentist -> `clinic`; Work/boss -> `office`; Home/TV -> `living_room`; Bed/alarm -> `bedroom`; Animals/barn -> `farm`; Street/car -> `street`; Town/mayor -> `plaza`.
+  3. MATCH THE OBJECT: Only mention objects/animals from `Props` below (`phone, pizza, gavel, alarm, laptop, car, rooster, dog, cat, cake, money, trophy, mic, cup, book, ball, balloon, box`, etc.) and put them in `hold` or `props` in that shot!
+  4. MATCH THE ACTION & FACE: If the line says someone yawns/claps/runs/falls/panics/slams/laughs/cries/shrinks/grows, that actor MUST have that exact `do` action (or `scale`) and matching `expr` (`shock`, `angry`, `happy`, `scared`, `strain`, `smirk`).
+  5. EXACT WORD TIMING: Every `"at"` value in `do` and `fx` MUST be an exact word/phrase from that shot's `"lines"` (e.g. if line is `"*Clap.*"`, use `"at": "Clap."`) so the animation hits on the exact spoken word!
 
 ENGINE RULES (USE ONLY THESE EXACT NAMES):
 - Sets & spots:
