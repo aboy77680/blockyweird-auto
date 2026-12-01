@@ -146,7 +146,13 @@ Return ONLY valid JSON (no markdown fences):
   }}
 }}"""
 
-    models = ["gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-flash-latest"]
+    models = [
+        "gemini-3.1-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-flash-latest",
+    ]
     last_err = None
     for m in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
@@ -161,7 +167,7 @@ Return ONLY valid JSON (no markdown fences):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=90) as resp:
+            with urllib.request.urlopen(req, timeout=45) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             raw = data["candidates"][0]["content"]["parts"][0]["text"]
             raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
@@ -215,43 +221,34 @@ def sanitize_plan(plan):
                     fixed_props.append(p)
         b["props"] = fixed_props
 
-        # Enforce safe placement: >= 4 studs apart on x, facing camera (+y)
+        # Enforce safe placement: >= 4.5 studs apart on x, facing camera (+y, yaw 0)
         if not isinstance(b.get("place"), dict) or not b["place"]:
             first_role = next(iter(cast.keys()))
-            b["place"] = {first_role: [0.0, 0.0, 0]}
+            b["place"] = {first_role: [0.0, 0.0, 0.0]}
         else:
-            roles = list(b["place"].keys())
-            for ri, role in enumerate(roles):
-                if role not in cast:
-                    b["place"].pop(role, None)
-                    continue
-                pos = b["place"][role]
-                if not isinstance(pos, list) or len(pos) < 2:
-                    pos = [0.0, 0.0, 0]
-                x = float(pos[0])
-                y = float(pos[1])
-                yaw = float(pos[2]) if len(pos) > 2 else 0.0
-                # Keep Beat 0 runner far left for hook motion, others spaced cleanly
-                if not (idx == 0 and ri == 0 and abs(x) >= 6):
-                    x = (ri - (len(roles) - 1) / 2.0) * 4.5
-                    y = 0.0
-                    yaw = max(-30.0, min(30.0, yaw))
-                b["place"][role] = [round(x, 2), round(y, 2), round(yaw, 1)]
+            roles = [r for r in b["place"].keys() if r in cast]
+            if not roles:
+                roles = [next(iter(cast.keys()))]
+            b["place"] = {
+                role: [round((ri - (len(roles) - 1) / 2.0) * 4.5, 2), 0.0, 0.0]
+                for ri, role in enumerate(roles)
+            }
 
-        # Keep extras safe so walkers don't clip each other
-        if b["set"] in ("bedroom", "cafeteria", "baseplate_night", "school_hall_night"):
-            b["life"] = [0, 0]
-        else:
-            b["life"] = [1, 1]
+        # Disable background walkers so extras never clip each other or actors
+        b["life"] = [0, 0]
 
         if not isinstance(b.get("do"), list):
             b["do"] = []
-        # Clamp word indices wN and sanitize hold/give/eat items
+        # Clamp word indices wN, strip turning/walking verbs that cause BACK/overlap, sanitize items
         fixed_do = []
         for d in b["do"]:
             if not isinstance(d, dict) or d.get("who") not in cast:
                 continue
             verb = d.get("do")
+            if verb in ("walk", "run", "scurry", "turn"):
+                continue
+            if verb == "point":
+                d["xy"] = [0.0, 8.0]
             if verb in ("hold", "give", "eat"):
                 item = d.get("item", "phone")
                 if item not in picture_check.RENDERABLE_HELD:
@@ -268,6 +265,10 @@ def sanitize_plan(plan):
         b["do"] = fixed_do
 
         focus_role = fixed_do[0]["who"] if fixed_do else next(iter(b["place"].keys()))
+
+        # Ensure Beat 0 has guaranteed vertical hook motion (>= 2.5 studs) without turning sideways
+        if idx == 0 and not any(d.get("do") in ("drop", "fall", "fall_back", "launch") for d in b["do"]):
+            b["do"].insert(0, {"who": focus_role, "do": "drop", "height": 8, "at": "w0"})
 
         # Auto-stage or waive any missing picture_check words so check passes cleanly
         missing, _, _ = picture_check.check_beat(b)
@@ -294,19 +295,11 @@ def sanitize_plan(plan):
                 b.setdefault("not_shown", {})[word] = "figurative or off-screen"
 
         # Add 2 front-facing shots per beat so cuts stay <= 2s, never BACK or BLOCK
-        runner_yaw = b["place"].get(focus_role, [0, 0, 0])[2]
-        if idx == 0 and abs(runner_yaw) > 45:
-            # Runner runs along x: place camera in front of their travel direction so never BACK
-            az = -70 if runner_yaw < 0 else 70
-        else:
-            az = 15 if idx % 2 == 0 else -18
-        size1 = "wide" if (idx == 0 or idx % 3 == 2) else "medium"
+        az = 15 if idx % 2 == 0 else -18
+        size1 = "wide" if (idx == 0 or idx % 3 == 2 or b["props"]) else "medium"
         size2 = "wide" if idx == 0 else ("medium" if size1 == "wide" else "wide")
-        on1 = focus_role
-        if isinstance(b.get("props"), list) and b["props"]:
-            pname = b["props"][0].get("name") or b["props"][0].get("prop")
-            if pname:
-                on1 = [focus_role, f"prop:{pname}"]
+        prop_targets = [f"prop:{p.get('name') or p.get('prop')}" for p in b["props"] if (p.get("name") or p.get("prop"))]
+        on1 = [focus_role] + prop_targets if prop_targets else focus_role
         b["shots"] = [
             {"at": 0, "on": on1, "size": size1, "height": "chest", "az": az, "follow": True},
             {"at": 1.6, "on": focus_role, "size": size2, "height": "chest", "az": 15 if idx == 0 else -az},
