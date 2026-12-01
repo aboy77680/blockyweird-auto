@@ -57,7 +57,7 @@ def ensure_settings():
     cfg = {
         "voice": {
             "provider": "edge",
-            "speed": 1.1,
+            "speed": 1.0,
             "edge_voice": "en-US-AndrewNeural",
             "kokoro_voice": "am_puck",
             "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ",
@@ -109,10 +109,12 @@ ENGINE RULES (STRICT — ONLY USE THESE EXACT NAMES):
 6. MANDATORY HOOK RULE (BEAT 0):
    - Beat 0 MUST have BIG motion in the first second ("at": "w0")! For example: character runs from [-10, 0.5, -90] to [0, 0.5] and falls at "w8", OR drops from sky, OR jumps/runs across frame!
 7. PACING & PICTURE = LINE RULE:
-   - Write 14 to 17 short punchy beats (7-10 words per beat, total 115-145 words = 45-55 seconds).
+   - Write 16 to 19 short punchy beats (9-11 words per beat, total 160-185 words = 45-55 seconds).
    - Every beat's "text" MUST be one short sentence (under 2.8s spoken) so cuts stay fast!
-   - Whatever place, object, or action the beat's "text" mentions MUST be staged in that beat's "set", "do", or "props"! Never mention things not on screen.
-   - Include "life": [3, 1] on outdoor/school/park beats (use [0, 0] in bedroom).
+   - Whatever place, object, or action the beat's "text" mentions MUST be staged in that beat's "set", "do", or "props"! Never mention things not on screen (avoid words like "door", "mirror", "car", "bus" unless that exact prop/set is used).
+   - Every item in "props" MUST be an object like {{"prop": "skateboard", "pos": [3.0, 0.0, 0.0]}}, NEVER a plain string.
+   - Keep "place" yaws between -30 and 30 (facing camera +y) and keep characters at least 4 studs apart on x!
+   - Include "life": [1, 1] on outdoor/school beats (use [0, 0] in bedroom/cafeteria).
    - Include "sfx": [["sparkle", "w2", 0.5]] or [["boing", "w3", 0.5]] or [["thud", "w5", 0.6]] on key beats.
    - "at": "wN" = 0-based word index in that beat's "text" (must be < number of words in that beat!).
 
@@ -194,9 +196,46 @@ def sanitize_plan(plan):
         total_words += len(words)
         if b.get("set") not in VALID_SETS:
             b["set"] = "school_front"
+
+        # Fix props: convert plain strings to dict format required by picture_check.py
+        if isinstance(b.get("props"), list):
+            fixed_props = []
+            for pi, p in enumerate(b["props"]):
+                if isinstance(p, str):
+                    fixed_props.append({"prop": p, "pos": [3.5 + pi * 2.0, 0.5, 0.0]})
+                elif isinstance(p, dict) and p.get("prop"):
+                    fixed_props.append(p)
+            b["props"] = fixed_props
+
+        # Enforce safe placement: >= 4 studs apart on x, facing camera (+y)
         if not isinstance(b.get("place"), dict) or not b["place"]:
             first_role = next(iter(cast.keys()))
-            b["place"] = {first_role: [0, 0, 0]}
+            b["place"] = {first_role: [0.0, 0.0, 0]}
+        else:
+            roles = list(b["place"].keys())
+            for ri, role in enumerate(roles):
+                if role not in cast:
+                    b["place"].pop(role, None)
+                    continue
+                pos = b["place"][role]
+                if not isinstance(pos, list) or len(pos) < 2:
+                    pos = [0.0, 0.0, 0]
+                x = float(pos[0])
+                y = float(pos[1])
+                yaw = float(pos[2]) if len(pos) > 2 else 0.0
+                # Keep Beat 0 runner far left for hook motion, others spaced cleanly
+                if not (idx == 0 and ri == 0 and abs(x) >= 6):
+                    x = (ri - (len(roles) - 1) / 2.0) * 4.5
+                    y = 0.0
+                    yaw = max(-30.0, min(30.0, yaw))
+                b["place"][role] = [round(x, 2), round(y, 2), round(yaw, 1)]
+
+        # Keep extras safe so walkers don't clip each other
+        if b["set"] in ("bedroom", "cafeteria", "baseplate_night", "school_hall_night"):
+            b["life"] = [0, 0]
+        else:
+            b["life"] = [1, 1]
+
         if not isinstance(b.get("do"), list):
             b["do"] = []
         # Clamp word indices wN so they never exceed beat word count
@@ -213,8 +252,18 @@ def sanitize_plan(plan):
             fixed_do.append(d)
         b["do"] = fixed_do
 
-    if total_words < 95:
-        raise ValueError(f"Script too short ({total_words} words across {len(beats)} beats, need >= 95)")
+        # Add 2 front-facing shots per beat so cuts stay <= 2s, never BACK or BLOCK
+        focus_role = fixed_do[0]["who"] if fixed_do else next(iter(b["place"].keys()))
+        az = 15 if idx % 2 == 0 else -18
+        size1 = "medium" if idx % 3 != 2 else "wide"
+        size2 = "close" if size1 == "medium" else "medium"
+        b["shots"] = [
+            {"at": 0, "on": focus_role, "size": size1, "height": "chest", "az": az},
+            {"at": 1.6, "on": focus_role, "size": size2, "height": "chest", "az": -az},
+        ]
+
+    if total_words < 105:
+        raise ValueError(f"Script too short ({total_words} words across {len(beats)} beats, need >= 105)")
     return plan
 
 
