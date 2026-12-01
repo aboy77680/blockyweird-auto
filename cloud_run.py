@@ -111,7 +111,7 @@ ENGINE RULES (STRICT — ONLY USE THESE EXACT NAMES):
 7. PACING & PICTURE = LINE RULE:
    - Write 16 to 19 short punchy beats (9-11 words per beat, total 160-185 words = 45-55 seconds).
    - Every beat's "text" MUST be one short sentence (under 2.8s spoken) so cuts stay fast!
-   - Whatever place, object, or action the beat's "text" mentions MUST be staged in that beat's "set", "do", or "props"! Never mention things not on screen (avoid words like "door", "mirror", "car", "bus" unless that exact prop/set is used).
+   - Whatever place, object, or action the beat's "text" mentions MUST be staged in that beat's "set", "do", or "props"! Never mention things not on screen (avoid words like "door", "mirror", "car", "bus", "ride", "walk", "sitting", "flying", "laughing", "hands" unless that exact verb/face/prop is staged in that beat!).
    - Every item in "props" MUST be an object like {{"prop": "skateboard", "pos": [3.0, 0.0, 0.0]}}, NEVER a plain string.
    - Keep "place" yaws between -30 and 30 (facing camera +y) and keep characters at least 4 studs apart on x!
    - Include "life": [1, 1] on outdoor/school beats (use [0, 0] in bedroom/cafeteria).
@@ -254,11 +254,16 @@ def sanitize_plan(plan):
 
         # Add 2 front-facing shots per beat so cuts stay <= 2s, never BACK or BLOCK
         focus_role = fixed_do[0]["who"] if fixed_do else next(iter(b["place"].keys()))
-        az = 15 if idx % 2 == 0 else -18
-        size1 = "medium" if idx % 3 != 2 else "wide"
-        size2 = "close" if size1 == "medium" else "medium"
+        az = 10 if idx == 0 else (15 if idx % 2 == 0 else -18)
+        size1 = "wide" if (idx == 0 or idx % 3 == 2) else "medium"
+        size2 = "medium" if size1 == "wide" else "wide"
+        on1 = focus_role
+        if isinstance(b.get("props"), list) and b["props"]:
+            pname = b["props"][0].get("name") or b["props"][0].get("prop")
+            if pname:
+                on1 = [focus_role, f"prop:{pname}"]
         b["shots"] = [
-            {"at": 0, "on": focus_role, "size": size1, "height": "chest", "az": az},
+            {"at": 0, "on": on1, "size": size1, "height": "chest", "az": az, "follow": True},
             {"at": 1.6, "on": focus_role, "size": size2, "height": "chest", "az": -az},
         ]
 
@@ -326,7 +331,7 @@ def main():
                 run_cmd([sys.executable, make_video, "voice", clip_name, "--target", "48"], retries=2)
 
                 chk = run_cmd([sys.executable, make_video, "check", clip_name], capture=True)
-                if "0 problem(s)" not in chk.stdout:
+                if not re.search(r"(?m)^0 problem\(s\)", chk.stdout):
                     raise RuntimeError("make_video.py check found staging/picture problems")
                 break
             except Exception as exc:
