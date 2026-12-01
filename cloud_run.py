@@ -177,6 +177,7 @@ def sanitize_story(story):
     shots = story.get("shots")
     if not isinstance(shots, list) or len(shots) < 8:
         raise ValueError("Story must have at least 8 shots")
+    valid_moves = {"push", "pull", "track-right", "track-left", "orbit-left", "orbit-right", "crane-up", "crane-down", "none"}
     total_words = 0
     for sh in shots:
         if not isinstance(sh, dict) or not sh.get("set"):
@@ -190,12 +191,37 @@ def sanitize_story(story):
         if "props" in sh and not isinstance(sh["props"], list):
             sh["props"] = [sh["props"]] if isinstance(sh["props"], dict) else []
         cast = sh.get("cast")
+        first_actor = next(iter(cast.keys()), None) if isinstance(cast, dict) and cast else None
         if isinstance(cast, dict):
             for actor in cast.values():
                 if isinstance(actor, dict) and "do" in actor and not isinstance(actor["do"], list):
                     actor["do"] = [actor["do"]] if isinstance(actor["do"], dict) else []
-    if total_words < 110:
-        raise ValueError(f"Story too short ({total_words} words across {len(shots)} shots, need >= 110 for 45-58s)")
+
+        # Auto-fix common camera quirks
+        cam = sh.get("camera")
+        if isinstance(cam, dict):
+            on = cam.get("on")
+            has_crowd = isinstance(sh.get("extras"), dict) and "crowd" in sh["extras"]
+            if on and (not isinstance(cast, dict) or on not in cast) and not (on == "crowd" and has_crowd):
+                if first_actor:
+                    cam["on"] = first_actor
+                else:
+                    cam.pop("on", None)
+            mv = cam.get("move")
+            if mv and mv not in valid_moves:
+                cam.pop("move", None)
+                if mv == "shake":
+                    sh["fx"].append({"shake": 0.12, "at": "start"})
+
+        # Auto-fix boolean bulb/sparkle/glint targets in fx
+        for fx_item in sh["fx"]:
+            if isinstance(fx_item, dict):
+                for key in ("bulb", "sparkle", "glint"):
+                    if fx_item.get(key) is True:
+                        fx_item[key] = first_actor or "hero"
+
+    if total_words < 105:
+        raise ValueError(f"Story too short ({total_words} words across {len(shots)} shots, need >= 105 for 45-58s)")
     return story
 
 
