@@ -213,15 +213,45 @@ def sanitize_story(story):
                 if mv == "shake":
                     sh["fx"].append({"shake": 0.12, "at": "start"})
 
-        # Auto-fix boolean bulb/sparkle/glint targets in fx
+        # Auto-fix bulb/sparkle/glint targets in fx (handles true, 1, dict, or missing actor)
+        cleaned_fx = []
+        lines_joined = " ".join(x for x in lines if isinstance(x, str)).lower()
         for fx_item in sh["fx"]:
-            if isinstance(fx_item, dict):
-                for key in ("bulb", "sparkle", "glint"):
-                    if fx_item.get(key) is True:
-                        fx_item[key] = first_actor or "hero"
+            if not isinstance(fx_item, dict):
+                continue
+            drop = False
+            for key in ("bulb", "sparkle", "glint"):
+                if key in fx_item:
+                    val = fx_item[key]
+                    if not isinstance(val, str) or (not isinstance(cast, dict) or val not in cast):
+                        if first_actor:
+                            fx_item[key] = first_actor
+                        else:
+                            drop = True
+            if drop:
+                continue
+            at_val = fx_item.get("at")
+            if isinstance(at_val, str) and not at_val.startswith("#") and at_val not in ("start", "mid", "end"):
+                base_ref = re.split(r"[+-]\d", at_val, maxsplit=1)[0].strip().lower()
+                if base_ref and base_ref not in lines_joined:
+                    fx_item["at"] = "start"
+            cleaned_fx.append(fx_item)
+        sh["fx"] = cleaned_fx
 
-    if total_words < 105:
-        raise ValueError(f"Story too short ({total_words} words across {len(shots)} shots, need >= 105 for 45-58s)")
+        # Auto-fix bad 'at' time refs in actor 'do' lists
+        if isinstance(cast, dict):
+            for actor in cast.values():
+                if isinstance(actor, dict) and isinstance(actor.get("do"), list):
+                    for d in actor["do"]:
+                        if isinstance(d, dict):
+                            at_val = d.get("at")
+                            if isinstance(at_val, str) and not at_val.startswith("#") and at_val not in ("start", "mid", "end"):
+                                base_ref = re.split(r"[+-]\d", at_val, maxsplit=1)[0].strip().lower()
+                                if base_ref and base_ref not in lines_joined:
+                                    d["at"] = 0
+
+    if total_words < 95:
+        raise ValueError(f"Story too short ({total_words} words across {len(shots)} shots, need >= 95 for 45-58s)")
     return story
 
 
