@@ -254,17 +254,22 @@ def sanitize_plan(plan):
 
         # Add 2 front-facing shots per beat so cuts stay <= 2s, never BACK or BLOCK
         focus_role = fixed_do[0]["who"] if fixed_do else next(iter(b["place"].keys()))
-        az = 10 if idx == 0 else (15 if idx % 2 == 0 else -18)
+        runner_yaw = b["place"].get(focus_role, [0, 0, 0])[2]
+        if idx == 0 and abs(runner_yaw) > 45:
+            # Runner runs along x: place camera in front of their travel direction so never BACK
+            az = -70 if runner_yaw < 0 else 70
+        else:
+            az = 15 if idx % 2 == 0 else -18
         size1 = "wide" if (idx == 0 or idx % 3 == 2) else "medium"
-        size2 = "medium" if size1 == "wide" else "wide"
+        size2 = "wide" if idx == 0 else ("medium" if size1 == "wide" else "wide")
         on1 = focus_role
         if isinstance(b.get("props"), list) and b["props"]:
             pname = b["props"][0].get("name") or b["props"][0].get("prop")
             if pname:
                 on1 = [focus_role, f"prop:{pname}"]
         b["shots"] = [
-            {"at": 0, "on": on1, "size": size1, "height": "chest", "az": az, "follow": True},
-            {"at": 1.6, "on": focus_role, "size": size2, "height": "chest", "az": -az},
+            {"at": 0, "on": on1, "size": size1, "height": "mid" if idx == 0 else "chest", "az": az, "follow": True},
+            {"at": 1.6, "on": focus_role, "size": size2, "height": "chest", "az": 15 if idx == 0 else -az},
         ]
 
     if total_words < 105:
