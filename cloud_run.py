@@ -378,9 +378,9 @@ def main():
                     raise
                 time.sleep(5)
 
-        # Render with Blender (720x1280 HD, 12 samples -> crisp quality + fast CPU render)
+        # Render with Blender (540x960, 4 samples, 4 jobs -> fast CPU render within GitHub Actions limits)
         run_cmd(
-            [sys.executable, story_render, clip_dir, "--res", "720x1280", "--samples", "12", "--jobs", "2"],
+            [sys.executable, story_render, clip_dir, "--res", "540x960", "--samples", "4", "--jobs", "4"],
             retries=2,
             delay=10,
         )
