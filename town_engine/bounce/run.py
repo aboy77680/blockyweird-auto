@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--sheet-only", action="store_true")
     ap.add_argument("--quality", default=None, help="preview | final (renderer default: auto by resolution)")
     ap.add_argument("--look", default=None, help="look preset override: day | night | interior")
+    ap.add_argument("--engine", default=None, help="Blender render engine override: BLENDER_EEVEE | CYCLES")
     args = ap.parse_args()
 
     sc = load_scene(args.scene)
@@ -88,10 +89,27 @@ def main():
         cmd += ["--quality", args.quality]
     if args.look:
         cmd += ["--look", args.look]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if "RENDERED" not in r.stdout:
-        print(r.stdout[-4000:])
-        print(r.stderr[-4000:])
+    if args.engine:
+        cmd += ["--engine", args.engine]
+    seg_tag = f"[seg {os.environ['SEG']}] " if "SEG" in os.environ else ""
+    live = os.environ.get("LIVE_RENDER_LOG") == "1"
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    lines = []
+    fra_count = 0
+    for line in proc.stdout:
+        lines.append(line)
+        s = line.strip()
+        if live and s:
+            if s.startswith("Fra:"):
+                fra_count += 1
+                if fra_count <= 2 or fra_count % 10 == 0:
+                    print(seg_tag + s, flush=True)
+            elif any(k in s for k in ("Error", "Traceback", "LOOK ", "RENDERED ", "Blender ")):
+                print(seg_tag + s, flush=True)
+    proc.wait()
+    stdout_all = "".join(lines)
+    if proc.returncode != 0 or "RENDERED" not in stdout_all:
+        print(stdout_all[-4000:], flush=True)
         sys.exit("render failed")
     import post
     post.captions(fdir, data)

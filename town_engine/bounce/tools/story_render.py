@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.dirname(HERE)
@@ -34,6 +35,8 @@ ap.add_argument("--ambience", action="store_true", help="add per-set ambience be
 ap.add_argument("--jobs", type=int, default=3, help="segments rendered at the same time")
 ap.add_argument("--grade", default="vivid", help="colour grade preset from grade.py, or none")
 ap.add_argument("--music-db", default="21", help="music bed level under the voice, dB")
+ap.add_argument("--dof", default=None, help="DOF f-stop override (-1 off)")
+ap.add_argument("--engine", default=None, help="Blender engine override: BLENDER_EEVEE | CYCLES")
 args = ap.parse_args()
 clip = os.path.abspath(args.clip)
 
@@ -49,16 +52,30 @@ if not args.only_post:
 
     def render_seg(i):
         out = os.path.join(clip, "segs", str(i))
-        cmd = [sys.executable, os.path.join(B, "run.py"), os.path.join(clip, "story.py"), "--fps", str(FPS),
+        cmd = [sys.executable, "-u", os.path.join(B, "run.py"), os.path.join(clip, "story.py"), "--fps", str(FPS),
                "--res", args.res, "--samples", str(args.samples), "--sheet-only", "--out", out]
         if args.quality:
             cmd += ["--quality", args.quality]
+        if args.dof is not None:
+            cmd += ["--dof", str(args.dof)]
+        if args.engine:
+            cmd += ["--engine", args.engine]
         env = dict(os.environ, SEG=str(i))
-        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        ok = "done ->" in r.stdout
-        print("segment %d %s %s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED"), flush=True)
-        if not ok:
-            print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
+        t0_seg = time.time()
+        print("segment %d %s started" % (i, story.SEGMENTS[i][0]), flush=True)
+        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        out_lines = []
+        for line in proc.stdout:
+            out_lines.append(line)
+            if os.environ.get("LIVE_RENDER_LOG") == "1":
+                sys.stdout.write(line)
+                sys.stdout.flush()
+        proc.wait()
+        stdout_all = "".join(out_lines)
+        ok = proc.returncode == 0 and "done ->" in stdout_all
+        print("segment %d %s %s (%.1fs)" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED", time.time() - t0_seg), flush=True)
+        if not ok and os.environ.get("LIVE_RENDER_LOG") != "1":
+            print(stdout_all[-3000:], flush=True)
         return ok
 
     with ThreadPoolExecutor(max(1, args.jobs)) as ex:

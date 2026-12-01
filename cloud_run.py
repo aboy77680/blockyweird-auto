@@ -2,6 +2,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -296,8 +297,9 @@ def sanitize_plan(plan):
 
         # Add 2 front-facing shots per beat so cuts stay <= 2s, never BACK or BLOCK
         az = 15 if idx % 2 == 0 else -18
-        size1 = "wide" if (idx == 0 or idx % 3 == 2 or b["props"]) else "medium"
-        size2 = "wide" if idx == 0 else ("medium" if size1 == "wide" else "wide")
+        has_vert = any(d.get("do") in ("jump", "hop", "drop", "fall", "fall_back", "sit", "fly", "launch") for d in b["do"])
+        size1 = "wide" if (idx == 0 or idx % 3 == 2 or b["props"] or has_vert) else "medium"
+        size2 = "wide" if (idx == 0 or has_vert) else ("medium" if size1 == "wide" else "wide")
         prop_targets = [f"prop:{p.get('name') or p.get('prop')}" for p in b["props"] if (p.get("name") or p.get("prop"))]
         on1 = [focus_role] + prop_targets if prop_targets else focus_role
         b["shots"] = [
@@ -308,6 +310,67 @@ def sanitize_plan(plan):
     if total_words < 105:
         raise ValueError(f"Script too short ({total_words} words across {len(beats)} beats, need >= 105)")
     return plan
+
+
+def choose_fast_engine(clip_dir):
+    """Benchmark 2 frames on Segment 0 so we detect hangs immediately and pick the fastest engine."""
+    run_py = os.path.join(TOWN_DIR, "bounce", "run.py")
+    story_py = os.path.join(clip_dir, "story.py")
+    test_out = os.path.join(clip_dir, "segs", "_preflight")
+
+    def _bench(engine, samples, timeout_s=60):
+        shutil.rmtree(test_out, ignore_errors=True)
+        cmd = [
+            sys.executable, "-u", run_py, story_py,
+            "--fps", "24", "--res", "540x960", "--samples", str(samples),
+            "--dof", "-1", "--frames", "1-2", "--sheet-only",
+            "--engine", engine, "--out", test_out,
+        ]
+        env = dict(os.environ, SEG="0", FAST_RENDER="1", LIVE_RENDER_LOG="1")
+        t0 = time.time()
+        print(f">> Preflight benchmark: {engine} (samples={samples}, frames 1-2)...", flush=True)
+        proc = subprocess.Popen(
+            cmd,
+            cwd=TOWN_DIR,
+            env=env,
+            start_new_session=(os.name != "nt"),
+        )
+        try:
+            rc = proc.wait(timeout=timeout_s)
+            dt = time.time() - t0
+            ok = rc == 0
+            print(f">> Preflight {engine}: {'OK' if ok else 'FAILED'} in {dt:.1f}s", flush=True)
+            return dt if ok else None
+        except subprocess.TimeoutExpired:
+            if os.name != "nt":
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except OSError:
+                    proc.kill()
+            else:
+                proc.kill()
+            proc.wait()
+            print(f">> Preflight {engine}: TIMED OUT after {timeout_s}s", flush=True)
+            return None
+        finally:
+            shutil.rmtree(test_out, ignore_errors=True)
+
+    ee_dt = _bench("eevee", 4, timeout_s=60)
+    if ee_dt is not None and ee_dt <= 20.0:
+        est = ee_dt / 2.0 * 1050 / 2.0 / 60.0
+        print(f">> Selected EEVEE (samples=4, jobs=2, ~{ee_dt/2:.1f}s/frame, est ~{est:.1f} min total)", flush=True)
+        return "eevee", 4, "2"
+
+    cy_dt = _bench("CYCLES", 4, timeout_s=75)
+    if cy_dt is not None and (ee_dt is None or cy_dt < ee_dt):
+        samples = 2 if cy_dt > 24.0 else 4
+        est = cy_dt / 2.0 * (samples / 4.0) * 1050 / 60.0
+        print(f">> Selected CYCLES (samples={samples}, jobs=1, est ~{est:.1f} min total)", flush=True)
+        return "CYCLES", samples, "1"
+
+    if ee_dt is not None:
+        return "eevee", 2, "2"
+    return "CYCLES", 2, "1"
 
 
 def run_cmd(cmd, cwd=TOWN_DIR, retries=1, delay=5, capture=False):
@@ -329,6 +392,8 @@ def run_cmd(cmd, cwd=TOWN_DIR, retries=1, delay=5, capture=False):
 
 
 def main():
+    os.environ["FAST_RENDER"] = "1"
+    os.environ["LIVE_RENDER_LOG"] = "1"
     ensure_settings()
 
     if os.environ.get("CLIENT_SECRETS_JSON"):
@@ -378,9 +443,16 @@ def main():
                     raise
                 time.sleep(5)
 
-        # Render with Blender (540x960, 4 samples, 4 jobs -> fast CPU render within GitHub Actions limits)
+        # 2-frame preflight benchmark -> pick fastest working engine (EEVEE vs CPU Cycles) & log live speed
+        engine, samples, jobs = choose_fast_engine(clip_dir)
+
+        # Render with Blender (540x960, no DOF, adaptive jobs -> fast CPU render with live per-frame logs)
         run_cmd(
-            [sys.executable, story_render, clip_dir, "--res", "540x960", "--samples", "4", "--jobs", "4"],
+            [
+                sys.executable, "-u", story_render, clip_dir,
+                "--res", "540x960", "--samples", str(samples),
+                "--dof", "-1", "--engine", engine, "--jobs", jobs,
+            ],
             retries=2,
             delay=10,
         )

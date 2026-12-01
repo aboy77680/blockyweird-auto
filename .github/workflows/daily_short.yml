@@ -37,21 +37,23 @@ jobs:
             sleep 5
           done
 
-      - name: Cache Blender 4.2.5 LTS
+      - name: Cache Blender 4.1.1 (Fast Legacy EEVEE + Cycles CPU)
         id: cache-blender
         uses: actions/cache@v4
         with:
           path: /opt/blender
-          key: blender-4.2.5-linux-x64
+          key: blender-4.1.1-linux-x64
 
-      - name: Install Blender 4.2.5 LTS if not cached
+      - name: Install Blender 4.1.1 if not cached
         if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
           sudo mkdir -p /opt/blender
-          curl -fsSL --retry 3 --retry-delay 5 -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz"
+          curl -fsSL --retry 3 --retry-delay 5 -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender4.1/blender-4.1.1-linux-x64.tar.xz"
           sudo tar -xf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
           rm -f /tmp/blender.tar.xz
-          /opt/blender/blender --version
+
+      - name: Verify Blender startup
+        run: /opt/blender/blender -b --factory-startup --python-expr "import bpy; print('BLENDER_OK', bpy.app.version_string)"
 
       - name: Install Python packages
         run: |
@@ -69,6 +71,8 @@ jobs:
           BLENDER_PATH: /opt/blender/blender
           DISPLAY: :99
           LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+          LP_NUM_THREADS: "2"
         run: |
           Xvfb :99 -screen 0 1280x720x24 &
           sleep 2

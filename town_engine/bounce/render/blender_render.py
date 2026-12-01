@@ -44,6 +44,7 @@ BLUR = float(opt("--blur", 0.5))
 DOF = float(opt("--dof", 0))          # 0 = auto from the look, >0 fixed f-stop, <0 off
 FR = opt("--frames", None)
 QUALITY = opt("--quality", "auto")
+ENGINE = opt("--engine", "auto")
 if QUALITY == "auto":
     QUALITY = "final" if (RES[0] >= 1080 or SAMPLES >= 32) else "preview"
 FACES = os.path.join(ROOT, "assets", "generated", "faces")
@@ -57,10 +58,15 @@ LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-try:
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
-except TypeError:
-    scene.render.engine = "BLENDER_EEVEE"
+final = QUALITY == "final"
+fast_cloud = os.environ.get("FAST_RENDER") == "1" and not final
+if ENGINE == "CYCLES":
+    scene.render.engine = "CYCLES"
+else:
+    try:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    except TypeError:
+        scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.fps = data["fps"]
@@ -68,21 +74,38 @@ scene.frame_start, scene.frame_end = 1, len(frames)
 if FR:
     a, b = FR.split("-")
     scene.frame_start, scene.frame_end = int(a), int(b)
-ee = scene.eevee
-ee.taa_render_samples = SAMPLES
-final = QUALITY == "final"
-for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", 3 if final else 1),
-                  ("shadow_step_count", 12 if final else 6), ("use_fast_gi", True),
-                  ("fast_gi_distance", 6.0), ("shadow_resolution_scale", 1.0 if final else 0.5),
-                  ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 2)):
+if scene.render.engine == "CYCLES":
+    cy = scene.cycles
+    cy.device = "CPU"
+    cy.samples = max(1, SAMPLES)
+    cy.use_adaptive_sampling = False
+    cy.use_denoising = False
+    cy.max_bounces = 1
+    cy.diffuse_bounces = 0
+    cy.glossy_bounces = 0
+    cy.transmission_bounces = 0
+    cy.volume_bounces = 0
+    cy.transparent_max_bounces = 2
+else:
+    ee = scene.eevee
+    ee.taa_render_samples = SAMPLES
+    for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", 3 if final else 1),
+                      ("shadow_step_count", 12 if final else (2 if fast_cloud else 6)),
+                      ("use_fast_gi", not fast_cloud),
+                      ("fast_gi_distance", 6.0), ("shadow_resolution_scale", 1.0 if final else (0.25 if fast_cloud else 0.5)),
+                      ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 2),
+                      ("use_gtao", final), ("use_ssr", False), ("use_soft_shadows", final),
+                      ("use_bloom", False if fast_cloud else True),
+                      ("shadow_cube_size", "256" if fast_cloud else "512"),
+                      ("shadow_cascade_size", "512" if fast_cloud else "1024")):
+        try:
+            setattr(ee, attr, val)
+        except Exception:
+            pass
     try:
-        setattr(ee, attr, val)
+        ee.ray_tracing_options.resolution_scale = "2"
     except Exception:
         pass
-try:
-    ee.ray_tracing_options.resolution_scale = "2"
-except Exception:
-    pass
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.look = "None"
 scene.view_settings.exposure = 0.0
@@ -90,12 +113,12 @@ scene.render.use_motion_blur = BLUR > 0
 if BLUR > 0:
     scene.render.motion_blur_shutter = BLUR
     try:
-        ee.motion_blur_steps = 2
+        scene.eevee.motion_blur_steps = 2
     except Exception:
         pass
 scene.render.image_settings.file_format = "PNG"
 try:
-    bpy.context.preferences.system.anisotropic_filter = "FILTER_16"   # keeps the stud grid crisp to the horizon
+    bpy.context.preferences.system.anisotropic_filter = "FILTER_2" if fast_cloud else "FILTER_16"
 except Exception:
     pass
 scene.render.film_transparent = False
@@ -442,7 +465,7 @@ def build_compositor(lk):
         ex.inputs["Exposure"].default_value = lk["exposure"]
         L(cur, ex.inputs["Image"])
         cur = ex.outputs["Image"]
-    if lk.get("bloom"):
+    if lk.get("bloom") and not fast_cloud:
         g = N.new("CompositorNodeGlare")
         if "Type" in g.inputs:
             g.inputs["Type"].default_value = "Bloom"
