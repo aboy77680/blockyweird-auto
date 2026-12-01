@@ -1,6 +1,9 @@
 client_secrets.json
 token.json
 projects/
+town_engine/bounce/clips/
+town_engine/settings.json
+town_engine/keys.env
 __pycache__/
 *.wav
 *.mp3
