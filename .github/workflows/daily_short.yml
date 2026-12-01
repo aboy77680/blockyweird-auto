@@ -32,7 +32,7 @@ jobs:
       - name: Install system tools (FFmpeg, Xvfb, Blender OpenGL libs)
         run: |
           for i in 1 2 3; do
-            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg xvfb xz-utils libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglu1-mesa libsm6 libxkbcommon0 && break
+            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg xvfb xz-utils libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglu1-mesa libegl1 libegl-mesa0 libgl1-mesa-dri libglx0 libopengl0 libsm6 libxkbcommon0 && break
             echo "apt-get retry $i..."
             sleep 5
           done
@@ -68,6 +68,7 @@ jobs:
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
           BLENDER_PATH: /opt/blender/blender
           DISPLAY: :99
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           Xvfb :99 -screen 0 1280x720x24 &
           sleep 2
