@@ -39,7 +39,7 @@ jobs:
       - name: Install system tools (FFmpeg + Chromium libs for Remotion)
         run: |
           for i in 1 2 3; do
-            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 && break
+            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libgl1 libegl1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 && break
             echo "apt-get retry $i..."
             sleep 5
           done

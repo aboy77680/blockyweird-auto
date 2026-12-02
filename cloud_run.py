@@ -297,8 +297,19 @@ def sanitize_story(gen, word_count, project_name):
     sfx_avail = valid_sfx_set()
 
     raw_shots = gen.get("shots")
-    if not isinstance(raw_shots, list) or len(raw_shots) < 6:
-        raise ValueError("Story must have at least 6 shots")
+    if not isinstance(raw_shots, list) or not raw_shots:
+        raise ValueError("Story must have at least 1 shot")
+    # If Gemini returned fewer than 8 shots, duplicate/split shots evenly across the script
+    if len(raw_shots) < 8 and word_count >= 60:
+        target_n = min(14, max(8, word_count // 12))
+        step = max(4, (word_count - 4) // target_n)
+        expanded = []
+        for i in range(target_n):
+            base = dict(raw_shots[min(len(raw_shots) - 1, (i * len(raw_shots)) // target_n)])
+            base["id"] = f"shot_{i + 1}"
+            base["cue"] = 0 if i == 0 else min(word_count - 4, i * step)
+            expanded.append(base)
+        raw_shots = expanded
 
     clean_shots = []
     prev_cue = -1
@@ -553,19 +564,30 @@ def main():
             "--sfx-dir", "sfx",
         ])
 
-        # 5. Render Three.js + Remotion MP4 (zero Blender!)
+        # 5. Render Three.js + Remotion MP4 (zero Blender!) using CPU WebGL on headless Linux
         os.makedirs(OUT_DIR, exist_ok=True)
         rel_out = os.path.join("out", f"{proj_name}.mp4")
         rel_props = os.path.join("projects", proj_name, "final.json")
-        run_cmd(
-            [
-                npx_bin, "remotion", "render", "src/index.ts", "Final", rel_out,
-                f"--props={rel_props}", "--gl=angle", "--crf=18",
-                "--concurrency=2", "--timeout=300000",
-            ],
-            retries=2,
-            delay=10,
-        )
+        gl_modes = ["swiftshader", "swangle", "angle-egl"]
+        rendered_ok = False
+        last_render_err = None
+        for gl_mode in gl_modes:
+            try:
+                run_cmd(
+                    [
+                        npx_bin, "remotion", "render", "src/index.ts", "Final", rel_out,
+                        f"--props={rel_props}", f"--gl={gl_mode}", "--crf=18",
+                        "--concurrency=2", "--timeout=300000",
+                    ],
+                    retries=1,
+                )
+                rendered_ok = True
+                break
+            except Exception as exc:
+                print(f"Remotion --gl={gl_mode} failed: {exc}", flush=True)
+                last_render_err = exc
+        if not rendered_ok:
+            raise last_render_err
 
         final_mp4 = os.path.join(OUT_DIR, f"{proj_name}.mp4")
         if not os.path.exists(final_mp4):
