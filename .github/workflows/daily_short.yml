@@ -51,10 +51,16 @@ jobs:
           npm run typecheck
           npx remotion browser ensure
 
+      - name: Cache Kokoro TTS models (am_adam)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/kokoro
+          key: kokoro-v1.0-models
+
       - name: Install Python packages
         run: |
           for i in 1 2 3; do
-            pip install -r studio/requirements.txt edge-tts google-api-python-client google-auth-oauthlib && break
+            pip install -r studio/requirements.txt kokoro-onnx soundfile edge-tts google-api-python-client google-auth-oauthlib && break
             echo "pip retry $i..."
             sleep 5
           done

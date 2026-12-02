@@ -480,10 +480,33 @@ def run_cmd(cmd, cwd=STUDIO_DIR, retries=1, delay=5):
             raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
 
 
-async def synthesize_voice(text, mp3_path):
+async def synthesize_edge(text, mp3_path):
     import edge_tts
     communicate = edge_tts.Communicate(text, "en-US-AndrewNeural", rate="+5%")
     await communicate.save(mp3_path)
+
+
+def synthesize_kokoro_adam(text, wav_path):
+    import numpy as np
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+
+    kdir = os.path.join(os.path.expanduser("~"), ".cache", "kokoro")
+    os.makedirs(kdir, exist_ok=True)
+    files = {
+        "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+        "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
+    }
+    for fname, url in files.items():
+        dst = os.path.join(kdir, fname)
+        if not os.path.exists(dst):
+            print(f"Downloading Kokoro model {fname}...", flush=True)
+            urllib.request.urlretrieve(url, dst + ".part")
+            os.replace(dst + ".part", dst)
+
+    tts = Kokoro(os.path.join(kdir, "kokoro-v1.0.onnx"), os.path.join(kdir, "voices-v1.0.bin"))
+    samples, sr = tts.create(text, voice="am_adam", speed=1.05, lang="en-us")
+    sf.write(wav_path, np.asarray(samples, dtype=np.float32), sr)
 
 
 def main():
@@ -531,12 +554,19 @@ def main():
                     raise
                 time.sleep(4)
 
-        # 1. Generate voiceover with Edge-TTS & convert to 48kHz mono WAV
+        # 1. Generate voiceover with Kokoro (am_adam), fallback to Edge-TTS, convert to 48kHz mono WAV
         raw_mp3 = os.path.join(proj_dir, "audio", "narration_raw.mp3")
+        raw_koko = os.path.join(proj_dir, "audio", "narration_kokoro.wav")
         raw_wav = os.path.join(proj_dir, "audio", "narration_raw.wav")
         nar_wav = os.path.join(proj_dir, "audio", "narration.wav")
-        asyncio.run(synthesize_voice(script_text, raw_mp3))
-        run_cmd(["ffmpeg", "-v", "error", "-y", "-i", raw_mp3, "-ac", "1", "-ar", "48000", raw_wav])
+        try:
+            synthesize_kokoro_adam(script_text, raw_koko)
+            print("Voice generated using Kokoro (am_adam)", flush=True)
+            run_cmd(["ffmpeg", "-v", "error", "-y", "-i", raw_koko, "-ac", "1", "-ar", "48000", raw_wav])
+        except Exception as kexc:
+            print(f"Kokoro voice failed ({kexc}), falling back to Edge-TTS...", flush=True)
+            asyncio.run(synthesize_edge(script_text, raw_mp3))
+            run_cmd(["ffmpeg", "-v", "error", "-y", "-i", raw_mp3, "-ac", "1", "-ar", "48000", raw_wav])
 
         # 2. Align with faster-whisper & tighten pauses
         words_json = os.path.join(proj_dir, "words.json")
