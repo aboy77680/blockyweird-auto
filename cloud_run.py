@@ -97,11 +97,17 @@ def generate_story(used_topics):
 ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY):
 {used_list}
 
-STORY RULES (VIRAL SHORTS STRUCTURE):
-1. Start with: "In this town, [one strange concrete rule + cartoon-deadly/permanent consequence]." (<= 12 words).
-2. Write 16 to 20 short, punchy sentences (130-180 words total, ~45-58 seconds spoken).
-3. Include: quick world examples -> narrator ("I") on the losing side -> a loved one/friend at risk -> a funny loophole -> action climax -> a funny callback ending line. NEVER end with "Subscribe", "Like", or a moral.
-4. Keep every word plain spoken English (no stage directions, no emojis, no asterisks).
+STORY RULES (STRICT VISUAL = VOICE):
+1. Every shot in "shots" MUST include `"line"` (one short, punchy 6-11 word sentence) AND the visuals in that shot MUST show EXACTLY what `"line"` says!
+   - NEVER mention objects or places in `"line"` that are not visible in that shot (no schools, lockers, skateboards, controllers, or pizza unless built in this engine!).
+   - Write the story ONLY around what this 3D engine shows:
+     * Sets: fireStreet (stone houses & flaming fire bowls), waterStreet (pale town), tabletPlaza (tall dark stone sign wall), kitchen (home table, chairs & window), nightField (dark field & houses), aerialKingdoms (bird's-eye map of two towns & canal), fireCourtyard / waterCourtyard (royal castle courtyard & banners), volcano (glowing volcano that can erupt!).
+     * Visual VFX you CAN show: personal rain `cloud` following an actor (`"follow": 0`), heavy `rain`, `flame` in hand, `jet` of fire thrown (`castForward`), `fireballs` in the sky, `embers`, `steam`, `water`, and `crowds` (walking, panicking, or cheering)!
+2. Write 16 to 20 shots (~130-175 words total, ~45-58 seconds spoken).
+3. Story arc:
+   - Shot 1 (`"In this town, [rule + cartoon-deadly consequence]."` <= 12 words) -> immediately show the rule happening!
+   - Quick world examples -> narrator ("I") on the losing side -> friend/family at risk -> clever loophole -> action climax -> funny callback ending line. NEVER end with "Subscribe", "Like", or a moral.
+4. Keep every `"line"` plain spoken English (no stage directions, no emojis, no asterisks).
 
 ENGINE CATALOGUE (STRICT — USE ONLY THESE EXACT IDS):
 - CAST ("cast"): 2 to 4 characters with lowercase keys (e.g. "hero", "mia", "mayor").
@@ -115,8 +121,7 @@ ENGINE CATALOGUE (STRICT — USE ONLY THESE EXACT IDS):
 - FACES: neutralTalk, bigHappy, laugh, happyArcs, dotSmile, smug, angryTalk, angryFrown, grittedAngry, hollowShock, scream, worried, nervous, disgust, deadpan, blank
 - SFX: {sfx_list}
 - VFX types: embers, flame, fireballs, rain, steam, cloud, water
-- SHOTS: Create 16 to 20 fast shots covering the script (1 shot per sentence, ~2-3s per shot!).
-  - Shot 0 has "cue": 0. Every next shot has "cue": <increasing integer word index, 6-10 words after previous cue>.
+- SHOTS: Create 16 to 20 fast shots (~2-3s per shot). Each shot MUST have `"line"` (its exact spoken sentence) + matching visuals!
   - Include "sound": "hit" on reveals/impacts (every ~3rd shot) and "whoosh" on location switches, plus "sfx": [{{"type": "pop_soft", "at": 0}}] / "pop_b" / "bell_pop" / "whoosh_quick".
   - Each actor in a shot has: "character", "pos": [x, z], "yaw": degrees (0 faces +Z toward camera), "talk": true (for speaking character), optional "to": [x2, z2] for walking/running across the scene, "clips": [{{"clip": "...", "at": 0}}], "faces": [{{"f": 0, "v": "..."}}, {{"f": 25, "v": "..."}}].
   - Keep characters >= 3.5 studs apart! Add "crowds" on outdoor street/courtyard shots for life.
@@ -159,10 +164,11 @@ Return ONLY valid JSON (no markdown fences):
   "shots": [
     {{
       "id": "1_hook",
-      "cue": 0,
+      "line": "In this town, a storm cloud follows every single lie.",
       "set": "fireStreet",
       "look": "DAY_SUN",
       "sound": "hit",
+      "vfx": [{{"type": "cloud", "pos": [0, 7.3, 0], "size": 3.2, "dark": 0.9, "rain": 1.0, "follow": 0}}],
       "actors": [
         {{
           "character": "hero",
@@ -300,8 +306,17 @@ def sanitize_story(gen, word_count, project_name):
     raw_shots = gen.get("shots")
     if not isinstance(raw_shots, list) or not raw_shots:
         raise ValueError("Story must have at least 1 shot")
-    # Ensure 14-18 fast-paced shots (~2.5s each) so cuts stay snappy
-    if len(raw_shots) < 14 and word_count >= 70:
+
+    # If shots carry per-shot "line", compute exact cumulative word cues (100% Visual = Voice sync!)
+    has_lines = all(isinstance(s, dict) and isinstance(s.get("line"), str) and s["line"].strip() for s in raw_shots)
+    if has_lines:
+        cum = 0
+        for s in raw_shots:
+            s["cue"] = cum
+            cum += len([w for w in s["line"].split() if re.sub(r"[^a-zA-Z0-9']", "", w)])
+        word_count = cum
+    elif len(raw_shots) < 14 and word_count >= 70:
+        # Ensure 14-18 fast-paced shots (~2.5s each) when cues aren't line-bound
         target_n = min(18, max(12, word_count // 9))
         step = max(4, (word_count - 4) // target_n)
         expanded = []
@@ -315,7 +330,7 @@ def sanitize_story(gen, word_count, project_name):
     clean_shots = []
     prev_cue = -1
     prev_set = None
-    max_cue = max(0, word_count - 4)
+    max_cue = max(0, word_count - 2)
     sfx_cycle = ["pop_soft", "pop_b", "whoosh_quick", "pop_c", "bell_pop"]
 
     for idx, s in enumerate(raw_shots):
@@ -324,8 +339,8 @@ def sanitize_story(gen, word_count, project_name):
         if idx == 0:
             cue = 0
         else:
-            raw_cue = int(s.get("cue", prev_cue + 8)) if isinstance(s.get("cue"), (int, float)) else (prev_cue + 8)
-            cue = max(prev_cue + 4, raw_cue)
+            raw_cue = int(s.get("cue", prev_cue + 6)) if isinstance(s.get("cue"), (int, float)) else (prev_cue + 6)
+            cue = max(prev_cue + 2, raw_cue)
             if cue > max_cue:
                 break
         prev_cue = cue
@@ -343,6 +358,8 @@ def sanitize_story(gen, word_count, project_name):
             "set": set_name,
             "look": look_name,
         }
+        if isinstance(s.get("setParams"), dict):
+            shot["setParams"] = s["setParams"]
 
         if look_name == "INTERIOR_NEUTRAL":
             shot["lookOverrides"] = {
@@ -584,7 +601,9 @@ def main():
         for attempt in range(1, 5):
             try:
                 gen = generate_story(used_topics)
-                script_text = (gen.get("script") or "").strip()
+                shots_raw = gen.get("shots") or []
+                lines = [s["line"].strip() for s in shots_raw if isinstance(s, dict) and isinstance(s.get("line"), str) and s["line"].strip()]
+                script_text = " ".join(lines) if len(lines) == len(shots_raw) and lines else (gen.get("script") or "").strip()
                 words = [w for w in script_text.split() if w.strip()]
                 if len(words) < 70:
                     raise ValueError(f"Script too short ({len(words)} words)")
