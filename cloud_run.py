@@ -115,11 +115,12 @@ ENGINE CATALOGUE (STRICT — USE ONLY THESE EXACT IDS):
 - FACES: neutralTalk, bigHappy, laugh, happyArcs, dotSmile, smug, angryTalk, angryFrown, grittedAngry, hollowShock, scream, worried, nervous, disgust, deadpan, blank
 - SFX: {sfx_list}
 - VFX types: embers, flame, fireballs, rain, steam, cloud, water
-- SHOTS: Create 12 to 18 shots covering the script.
-  - Shot 0 has "cue": 0. Every next shot has "cue": <increasing integer word index, at least 5 words after previous cue>.
-  - Each actor in a shot has: "character", "pos": [x, z], "yaw": degrees (0 faces +Z toward camera), "talk": true (for speaking character), "clips": [{{"clip": "...", "at": 0}}], "faces": [{{"f": 0, "v": "..."}}, {{"f": 25, "v": "..."}}].
-  - Keep characters >= 3.5 studs apart!
-  - Camera: 2 keys with "u": 0 and "u": 1 ("ease": "linear") for smooth creep-in!
+- SHOTS: Create 16 to 20 fast shots covering the script (1 shot per sentence, ~2-3s per shot!).
+  - Shot 0 has "cue": 0. Every next shot has "cue": <increasing integer word index, 6-10 words after previous cue>.
+  - Include "sound": "hit" on reveals/impacts (every ~3rd shot) and "whoosh" on location switches, plus "sfx": [{{"type": "pop_soft", "at": 0}}] / "pop_b" / "bell_pop" / "whoosh_quick".
+  - Each actor in a shot has: "character", "pos": [x, z], "yaw": degrees (0 faces +Z toward camera), "talk": true (for speaking character), optional "to": [x2, z2] for walking/running across the scene, "clips": [{{"clip": "...", "at": 0}}], "faces": [{{"f": 0, "v": "..."}}, {{"f": 25, "v": "..."}}].
+  - Keep characters >= 3.5 studs apart! Add "crowds" on outdoor street/courtyard shots for life.
+  - Camera: 2 keys with "u": 0 and "u": 1 ("ease": "linear") for smooth creep-in, orbit, or pull-back reveal!
     - Medium shot: pos [x, 4.1, z+12], target [x, 4.0, z] -> creep to [x, 4.1, z+10.5]
     - Close-up: pos [x, 4.6, z+8.0], target [x, 4.6, z] -> creep to [x, 4.6, z+7.0]
     - Wide shot: pos [0, 7.5, 26], target [0, 3.8, 0]
@@ -299,9 +300,9 @@ def sanitize_story(gen, word_count, project_name):
     raw_shots = gen.get("shots")
     if not isinstance(raw_shots, list) or not raw_shots:
         raise ValueError("Story must have at least 1 shot")
-    # If Gemini returned fewer than 8 shots, duplicate/split shots evenly across the script
-    if len(raw_shots) < 8 and word_count >= 60:
-        target_n = min(14, max(8, word_count // 12))
+    # Ensure 14-18 fast-paced shots (~2.5s each) so cuts stay snappy
+    if len(raw_shots) < 14 and word_count >= 70:
+        target_n = min(18, max(12, word_count // 9))
         step = max(4, (word_count - 4) // target_n)
         expanded = []
         for i in range(target_n):
@@ -313,7 +314,9 @@ def sanitize_story(gen, word_count, project_name):
 
     clean_shots = []
     prev_cue = -1
+    prev_set = None
     max_cue = max(0, word_count - 4)
+    sfx_cycle = ["pop_soft", "pop_b", "whoosh_quick", "pop_c", "bell_pop"]
 
     for idx, s in enumerate(raw_shots):
         if not isinstance(s, dict):
@@ -353,9 +356,14 @@ def sanitize_story(gen, word_count, project_name):
 
         if s.get("sound") in ("hit", "whoosh"):
             shot["sound"] = s["sound"]
+        elif prev_set and prev_set != set_name:
+            shot["sound"] = "whoosh"
+        elif idx % 3 == 0:
+            shot["sound"] = "hit"
+        prev_set = set_name
 
+        clean_sfx = []
         if isinstance(s.get("sfx"), list):
-            clean_sfx = []
             for sx in s["sfx"]:
                 if isinstance(sx, dict) and sx.get("type") in sfx_avail:
                     item = {"type": sx["type"]}
@@ -370,15 +378,31 @@ def sanitize_story(gen, word_count, project_name):
                     if isinstance(sx.get("gain"), (int, float)):
                         item["gain"] = float(sx["gain"])
                     clean_sfx.append(item)
-            if clean_sfx:
-                shot["sfx"] = clean_sfx
+        if not clean_sfx and idx % 2 == 1:
+            clean_sfx.append({"type": sfx_cycle[idx % len(sfx_cycle)], "at": 0})
+        if clean_sfx:
+            shot["sfx"] = clean_sfx
 
         if isinstance(s.get("vfx"), list):
             clean_vfx = [v for v in s["vfx"] if isinstance(v, dict) and v.get("type") in VALID_VFX]
             if clean_vfx:
                 shot["vfx"] = clean_vfx
 
-        # Actors
+        if isinstance(s.get("crowds"), list) and set_name not in ("kitchen", "aerialKingdoms"):
+            clean_crowds = []
+            for cr in s["crowds"][:2]:
+                if isinstance(cr, dict) and isinstance(cr.get("area"), list) and len(cr["area"]) == 4:
+                    clean_crowds.append({
+                        "palette": cr.get("palette") if cr.get("palette") in ("fire", "water") else "fire",
+                        "count": max(4, min(80, int(cr.get("count", 24)))),
+                        "area": [float(v) for v in cr["area"]],
+                        **({"walk": float(cr["walk"])} if isinstance(cr.get("walk"), (int, float)) else {}),
+                        **({"mood": cr["mood"]} if cr.get("mood") in VALID_FACES else {}),
+                    })
+            if clean_crowds:
+                shot["crowds"] = clean_crowds
+
+        # Actors (preserve real positions & walking paths while preventing collisions)
         clean_actors = []
         if set_name != "aerialKingdoms":
             raw_actors = s.get("actors") if isinstance(s.get("actors"), list) and s["actors"] else [{"character": cast_keys[0], "pos": [0, 0]}]
@@ -388,15 +412,24 @@ def sanitize_story(gen, word_count, project_name):
                 ch = str(a.get("character", "")).lower()
                 if ch not in cast:
                     ch = cast_keys[ai % len(cast_keys)]
+                raw_pos = a.get("pos")
                 if set_name == "kitchen":
                     pos = [-4.0 + ai * 3.8, -3.0]
                     yaw = 20.0
+                elif isinstance(raw_pos, list) and len(raw_pos) == 2 and all(isinstance(v, (int, float)) for v in raw_pos):
+                    pos = [round(max(-14.0, min(14.0, float(raw_pos[0]))), 2), round(max(-14.0, min(14.0, float(raw_pos[1]))), 2)]
+                    yaw = float(a.get("yaw", 0.0)) if isinstance(a.get("yaw"), (int, float)) else 0.0
+                    yaw = max(-60.0, min(60.0, yaw))
                 else:
                     pos = [round((ai - (len(raw_actors) - 1) / 2.0) * 4.0, 2), 0.0]
                     yaw = float(a.get("yaw", 0.0)) if isinstance(a.get("yaw"), (int, float)) else 0.0
-                    yaw = max(-40.0, min(40.0, yaw))
+                    yaw = max(-60.0, min(60.0, yaw))
 
                 actor = {"character": ch, "pos": pos, "yaw": yaw, "talk": bool(a.get("talk", ai == 0))}
+
+                raw_to = a.get("to")
+                if set_name != "kitchen" and isinstance(raw_to, list) and len(raw_to) == 2 and all(isinstance(v, (int, float)) for v in raw_to):
+                    actor["to"] = [round(max(-16.0, min(16.0, float(raw_to[0]))), 2), round(max(-16.0, min(16.0, float(raw_to[1]))), 2)]
 
                 clips = []
                 for cl in a.get("clips", []):
@@ -417,10 +450,29 @@ def sanitize_story(gen, word_count, project_name):
 
         shot["actors"] = clean_actors
 
-        # Camera
+        # Camera (preserve valid Gemini camera keys; fallback to varied framing recipes)
         cam = s.get("camera") if isinstance(s.get("camera"), dict) else {}
         fov = float(cam.get("fov", 47)) if isinstance(cam.get("fov"), (int, float)) else 47.0
         fov = max(20.0, min(85.0, fov))
+
+        valid_keys = []
+        for ck in cam.get("keys", []):
+            if (
+                isinstance(ck, dict)
+                and isinstance(ck.get("pos"), list) and len(ck["pos"]) == 3
+                and isinstance(ck.get("target"), list) and len(ck["target"]) == 3
+                and all(isinstance(v, (int, float)) for v in ck["pos"] + ck["target"])
+            ):
+                k_out = {"pos": [float(v) for v in ck["pos"]], "target": [float(v) for v in ck["target"]]}
+                if isinstance(ck.get("u"), (int, float)):
+                    k_out["u"] = max(0.0, min(1.0, float(ck["u"])))
+                elif isinstance(ck.get("f"), (int, float)):
+                    k_out["f"] = float(ck["f"])
+                else:
+                    k_out["u"] = 0.0 if not valid_keys else 1.0
+                if isinstance(ck.get("ease"), str):
+                    k_out["ease"] = ck["ease"]
+                valid_keys.append(k_out)
 
         if set_name == "aerialKingdoms":
             keys = [
@@ -429,27 +481,31 @@ def sanitize_story(gen, word_count, project_name):
             ]
             shot["shadow"] = {"focus": [0, 0, -600], "extent": 700}
         elif set_name == "kitchen":
-            keys = [
+            keys = valid_keys if len(valid_keys) >= 2 else [
                 {"u": 0, "pos": [9, 4.5, 2.5], "target": [-3.0, 3.8, -3.0]},
                 {"u": 1, "pos": [7.8, 4.4, 1.8], "target": [-3.0, 3.8, -3.0], "ease": "linear"},
             ]
         elif set_name == "volcano":
-            keys = [
+            keys = valid_keys if len(valid_keys) >= 2 else [
                 {"u": 0, "pos": [0, 4.5, 13], "target": [0, 4.0, 0]},
                 {"u": 1, "pos": [0, 4.4, 11.2], "target": [0, 4.0, 0], "ease": "linear"},
             ]
             shot["shadow"] = {"focus": [0, 0, -200], "extent": 260}
+        elif len(valid_keys) >= 2:
+            keys = valid_keys
         else:
             tx = clean_actors[0]["pos"][0] if clean_actors else 0.0
-            dist = 12.2 if idx % 3 != 1 else 8.2
+            tz = clean_actors[0]["pos"][1] if clean_actors else 0.0
+            dist = 12.2 if idx % 3 != 1 else 8.4
             ty = 4.0 if dist > 10 else 4.6
             if len(clean_actors) >= 2 and idx % 4 == 2:
                 tx = 0.0
                 dist = 16.0
-            x_off = 1.5 if idx % 2 == 0 else -1.5
+            x0 = 2.0 if idx % 2 == 0 else -2.0
+            x1 = -1.2 if idx % 3 == 0 else x0 * 0.8
             keys = [
-                {"u": 0, "pos": [round(tx + x_off, 2), ty + 0.2, dist], "target": [tx, ty, 0]},
-                {"u": 1, "pos": [round(tx + x_off * 0.85, 2), ty + 0.15, round(dist * 0.88, 2)], "target": [tx, ty, 0], "ease": "linear"},
+                {"u": 0, "pos": [round(tx + x0, 2), ty + 0.2, tz + dist], "target": [tx, ty, tz]},
+                {"u": 1, "pos": [round(tx + x1, 2), ty + 0.15, round(tz + dist * 0.86, 2)], "target": [tx, ty, tz], "ease": "linear"},
             ]
 
         shot["camera"] = {"fov": fov, "keys": keys}
@@ -459,7 +515,7 @@ def sanitize_story(gen, word_count, project_name):
     story = {
         "audio": f"audio/{project_name}.wav",
         "width": 720,
-        "height": 960,
+        "height": 1280,
         "names": names,
         "sfx": [],
         "shots": clean_shots,
