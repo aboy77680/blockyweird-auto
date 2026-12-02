@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repo
@@ -24,59 +24,47 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'studio/package-lock.json'
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install system tools (FFmpeg, Xvfb, Blender OpenGL libs)
+      - name: Install system tools (FFmpeg + Chromium libs for Remotion)
         run: |
           for i in 1 2 3; do
-            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg xvfb xz-utils libxi6 libxrender1 libxxf86vm1 libxfixes3 libgl1 libglu1-mesa libegl1 libegl-mesa0 libgl1-mesa-dri libglx0 libopengl0 libsm6 libxkbcommon0 && break
+            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 && break
             echo "apt-get retry $i..."
             sleep 5
           done
 
-      - name: Cache Blender 4.1.1 (Fast Legacy EEVEE + Cycles CPU)
-        id: cache-blender
-        uses: actions/cache@v4
-        with:
-          path: /opt/blender
-          key: blender-4.1.1-linux-x64
-
-      - name: Install Blender 4.1.1 if not cached
-        if: steps.cache-blender.outputs.cache-hit != 'true'
+      - name: Install Node packages & Remotion Chromium
+        working-directory: studio
         run: |
-          sudo mkdir -p /opt/blender
-          curl -fsSL --retry 3 --retry-delay 5 -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender4.1/blender-4.1.1-linux-x64.tar.xz"
-          sudo tar -xf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
-          rm -f /tmp/blender.tar.xz
-
-      - name: Verify Blender startup
-        run: /opt/blender/blender -b --factory-startup --python-expr "import bpy; print('BLENDER_OK', bpy.app.version_string)"
+          npm install
+          npm run typecheck
+          npx remotion browser ensure
 
       - name: Install Python packages
         run: |
           for i in 1 2 3; do
-            pip install -r town_engine/requirements.txt google-api-python-client google-auth-oauthlib && break
+            pip install -r studio/requirements.txt edge-tts google-api-python-client google-auth-oauthlib && break
             echo "pip retry $i..."
             sleep 5
           done
 
-      - name: Run daily Blender video generation & YouTube upload
+      - name: Run daily Three.js + Remotion video generation & YouTube upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
-          BLENDER_PATH: /opt/blender/blender
-          DISPLAY: :99
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          GALLIUM_DRIVER: llvmpipe
-          LP_NUM_THREADS: "2"
-        run: |
-          Xvfb :99 -screen 0 1280x720x24 &
-          sleep 2
-          python -u cloud_run.py
+        run: python -u cloud_run.py
 
       - name: Save updated used_topics.json
         if: always()

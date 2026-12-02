@@ -1,8 +1,0 @@
-# Installed for you by:  python setup_check.py --fix
-numpy
-scipy
-pillow
-opencv-python-headless
-soundfile
-pocketsphinx
-edge-tts

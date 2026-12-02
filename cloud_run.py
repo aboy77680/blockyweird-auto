@@ -1,8 +1,8 @@
+import asyncio
 import json
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import time
@@ -10,21 +10,38 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TOWN_DIR = os.path.join(BASE_DIR, "town_engine")
-CLIPS_DIR = os.path.join(TOWN_DIR, "bounce", "clips")
+STUDIO_DIR = os.path.join(BASE_DIR, "studio")
+PROJECTS_DIR = os.path.join(STUDIO_DIR, "projects")
+OUT_DIR = os.path.join(STUDIO_DIR, "out")
+SFX_DIR = os.path.join(STUDIO_DIR, "sfx")
+PUBLIC_AUDIO_DIR = os.path.join(STUDIO_DIR, "public", "audio")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
 
-VALID_AVATARS = {
-    "red", "mia", "jax", "nora", "theo", "zoe", "ben", "kai", "lily", "remy",
-    "tess", "skye", "rosa", "milo", "ivy", "dex", "mom", "dad", "dad_rain",
-    "teacher", "principal", "lunchlady", "mayor", "grandma", "doctor",
-    "doctor_suit", "fogg", "gary", "pizza_guy",
-}
 VALID_SETS = {
-    "baseplate", "baseplate_night", "driveway", "school_front",
-    "school_hall", "school_hall_night", "cafeteria", "bedroom", "park",
+    "tabletPlaza", "fireStreet", "waterStreet", "kitchen", "nightField",
+    "aerialKingdoms", "fireCourtyard", "waterCourtyard", "volcano",
 }
+VALID_LOOKS = {
+    "DAY_COOL", "DAY_SUN", "NIGHT_EMBER", "DUSK_MAGENTA",
+    "RAIN_OVERCAST", "FIRE_WARM", "PEACH_HIGHKEY", "INTERIOR_NEUTRAL",
+}
+VALID_CLIPS = {
+    "rest", "shrugOut", "handUpQuick", "pointUp", "armsUp", "wave",
+    "reachForward", "presentPlate", "castForward", "castUpBoth",
+    "cheerLoop", "walk", "runLeaning",
+}
+VALID_FACES = {
+    "neutralTalk", "bigHappy", "laugh", "happyArcs", "dotSmile", "smug",
+    "angryTalk", "angryFrown", "grittedAngry", "hollowShock", "scream",
+    "worried", "nervous", "disgust", "deadpan", "blank",
+    "eyesClosedTalk", "mouthSmall",
+}
+VALID_HAIRS = {
+    "sidePart", "bob", "long", "ponytail", "tufts", "bun",
+    "curly", "spikyTop", "bald", "beanie", "rainHat",
+}
+VALID_VFX = {"embers", "flame", "jet", "fireballs", "rain", "steam", "cloud", "props", "water"}
 
 
 def load_json(path, default=None):
@@ -35,6 +52,7 @@ def load_json(path, default=None):
 
 
 def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
@@ -52,25 +70,19 @@ def notify_phone(title, message):
         print(f"Notification warning: {e}")
 
 
-def ensure_settings():
-    blender_bin = os.environ.get("BLENDER_PATH") or shutil.which("blender") or "/opt/blender/blender"
-    settings_path = os.path.join(TOWN_DIR, "settings.json")
-    cfg = {
-        "voice": {
-            "provider": "edge",
-            "speed": 1.0,
-            "edge_voice": "en-US-AndrewNeural",
-            "kokoro_voice": "am_puck",
-            "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ",
-        },
-        "blender": blender_bin,
-        "render_jobs": 2,
-    }
-    save_json(settings_path, cfg)
-    keys_path = os.path.join(TOWN_DIR, "keys.env")
-    if not os.path.exists(keys_path):
-        with open(keys_path, "w", encoding="utf-8") as f:
-            f.write("")
+def valid_sfx_set():
+    s = {"hit", "whoosh"}
+    if os.path.isdir(SFX_DIR):
+        for fn in os.listdir(SFX_DIR):
+            if fn.endswith(".wav"):
+                s.add(fn[:-4])
+    return s
+
+
+def sanitize_hex(val, fallback="#ffffff"):
+    if isinstance(val, str) and re.match(r"^#[0-9a-fA-F]{6}$", val.strip()):
+        return val.strip()
+    return fallback
 
 
 def generate_story(used_topics):
@@ -79,72 +91,96 @@ def generate_story(used_topics):
         raise RuntimeError("Missing GEMINI_API_KEY env var")
 
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
-    prompt = f"""You are directing a viral 45-55 second vertical 9:16 Roblox-style "In this town..." comedy Short for the YouTube channel "BlockyWeird" using the Town Story Engine (Blender 3D).
+    sfx_list = ", ".join(sorted(valid_sfx_set()))
+    prompt = f"""You are directing a viral 45-60 second vertical 9:16 Roblox-style "In this town..." comedy Short for YouTube Shorts ("BlockyWeird") using the Three.js + Remotion Blocky Story Engine.
 
 ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY):
 {used_list}
 
-ENGINE RULES (STRICT — ONLY USE THESE EXACT NAMES):
-1. CAST AVATARS (map role -> avatar):
-   Kids: red, mia, jax, nora, theo, zoe, ben, kai, lily, remy, tess, skye, rosa, milo, ivy, dex
-   Adults: mom, dad, teacher, principal, lunchlady, mayor, grandma, doctor, gary, pizza_guy
-2. SETS (every beat MUST match the place its text mentions):
-   - school_front (outside school, sidewalk, bus, street; stage x:-20..20, y:-3..3)
-   - school_hall (inside school, hallway, lockers; stage x:-30..30, y:-4..4)
-   - cafeteria (lunch, lunch lady, food; stage x:-10..10, y:-2..3)
-   - driveway (home exterior, yard, leaving home; stage x:-6..6, y:-12..12)
-   - bedroom (at home inside, bed, mirror, alone; stage x:-4..4, y:-5..4)
-   - park (park, playground, outside fun; stage x:-14..14, y:-2..6)
-   - baseplate / baseplate_night (abstract town rule explainer / night)
-3. PLACEMENT & COLLISIONS:
-   - "place": {{"leo": [x, y, yaw]}} — yaw 0 faces camera (+y), 90 faces -x, -90 faces +x.
-   - Keep characters at least 2.5 studs apart so they NEVER collide!
-4. VERBS in "do":
-   - walk, run, scurry (with "to": [x, y], "at": "w0")
-   - fall, fall_back, drop ("height": 8), get_up, jump, hop, nod, shock, wave, point ("xy": [x, y]), turn ("yaw": 90)
-   - face ("face": "happy"|"shock"|"angry"|"worried"|"sad"|"love"|"smirk"|"sleep")
-   - hold ("item": "<hand_prop>", "at": "w0"), eat ("item": "cookie"|"pizza_slice"), give ("to": "<role>", "item": "<hand_prop>")
-   - sit ("on": "bench1"|"chair3"|"bed"|"floor"), sleep ("on": "bed")
-5. HAND PROPS: controller, mug, knife, soda, toothbrush, ticket, remote, cookie, pizza_slice, homework, phone, camera, pizza_box, tray
-   PLACED PROPS ("props"): cookie_jar, lamp, lamp_broken, pizza_box_open, skateboard, bike, soccer_ball, console
-6. MANDATORY HOOK RULE (BEAT 0):
-   - Beat 0 MUST have BIG motion in the first second ("at": "w0")! For example: character runs from [-10, 0.5, -90] to [0, 0.5] and falls at "w8", OR drops from sky, OR jumps/runs across frame!
-7. PACING & PICTURE = LINE RULE:
-   - Write 16 to 19 short punchy beats (9-11 words per beat, total 160-185 words = 45-55 seconds).
-   - Every beat's "text" MUST be one short sentence (under 2.8s spoken) so cuts stay fast!
-   - Whatever place, object, or action the beat's "text" mentions MUST be staged in that beat's "set", "do", or "props"! Never mention things not on screen (avoid words like "door", "mirror", "car", "bus", "ride", "walk", "sitting", "flying", "laughing", "hands" unless that exact verb/face/prop is staged in that beat!).
-   - Every item in "props" MUST be an object like {{"prop": "skateboard", "pos": [3.0, 0.0, 0.0]}}, NEVER a plain string.
-   - Keep "place" yaws between -30 and 30 (facing camera +y) and keep characters at least 4 studs apart on x!
-   - Include "life": [1, 1] on outdoor/school beats (use [0, 0] in bedroom/cafeteria).
-   - Include "sfx": [["sparkle", "w2", 0.5]] or [["boing", "w3", 0.5]] or [["thud", "w5", 0.6]] on key beats.
-   - "at": "wN" = 0-based word index in that beat's "text" (must be < number of words in that beat!).
+STORY RULES (VIRAL SHORTS STRUCTURE):
+1. Start with: "In this town, [one strange concrete rule + cartoon-deadly/permanent consequence]." (<= 12 words).
+2. Write 16 to 20 short, punchy sentences (130-180 words total, ~45-58 seconds spoken).
+3. Include: quick world examples -> narrator ("I") on the losing side -> a loved one/friend at risk -> a funny loophole -> action climax -> a funny callback ending line. NEVER end with "Subscribe", "Like", or a moral.
+4. Keep every word plain spoken English (no stage directions, no emojis, no asterisks).
+
+ENGINE CATALOGUE (STRICT — USE ONLY THESE EXACT IDS):
+- CAST ("cast"): 2 to 4 characters with lowercase keys (e.g. "hero", "mia", "mayor").
+  Each character has: skin (#rrggbb), hair ({{style: sidePart|bob|long|ponytail|tufts|bun|curly|spikyTop|bald|beanie|rainHat, color: #rrggbb}}),
+  outfit ({{torso: {{kind: "plain"|"varsity"|"stripes"|"plaid"|"coat", color: #rrggbb, ...}}, sleeves: {{color: #rrggbb, length: 0.4..1}}, legs: {{color: #rrggbb, length: 0.5..1, shoes: #rrggbb}}}}).
+  Make outfits distinct bright colours (do NOT dress hero in red jacket + white sleeves + brown pants).
+- SETS: tabletPlaza, fireStreet, waterStreet, kitchen, nightField, aerialKingdoms, fireCourtyard, waterCourtyard, volcano
+  (Note: for "kitchen", actors stand around [-4, -3] and camera near [9, 4.5, 2.5]; for "aerialKingdoms", no actors; for "tabletPlaza"/"fireStreet"/"waterStreet", actors near [0, 0] with camera on +Z).
+- LOOKS: DAY_COOL, DAY_SUN, NIGHT_EMBER, DUSK_MAGENTA, RAIN_OVERCAST, FIRE_WARM, PEACH_HIGHKEY, INTERIOR_NEUTRAL
+- CLIPS (gestures): rest, shrugOut, handUpQuick, pointUp, armsUp, wave, reachForward, presentPlate, castForward, castUpBoth, cheerLoop, walk, runLeaning
+- FACES: neutralTalk, bigHappy, laugh, happyArcs, dotSmile, smug, angryTalk, angryFrown, grittedAngry, hollowShock, scream, worried, nervous, disgust, deadpan, blank
+- SFX: {sfx_list}
+- VFX types: embers, flame, fireballs, rain, steam, cloud, water
+- SHOTS: Create 12 to 18 shots covering the script.
+  - Shot 0 has "cue": 0. Every next shot has "cue": <increasing integer word index, at least 5 words after previous cue>.
+  - Each actor in a shot has: "character", "pos": [x, z], "yaw": degrees (0 faces +Z toward camera), "talk": true (for speaking character), "clips": [{{"clip": "...", "at": 0}}], "faces": [{{"f": 0, "v": "..."}}, {{"f": 25, "v": "..."}}].
+  - Keep characters >= 3.5 studs apart!
+  - Camera: 2 keys with "u": 0 and "u": 1 ("ease": "linear") for smooth creep-in!
+    - Medium shot: pos [x, 4.1, z+12], target [x, 4.0, z] -> creep to [x, 4.1, z+10.5]
+    - Close-up: pos [x, 4.6, z+8.0], target [x, 4.6, z] -> creep to [x, 4.6, z+7.0]
+    - Wide shot: pos [0, 7.5, 26], target [0, 3.8, 0]
 
 Return ONLY valid JSON (no markdown fences):
 {{
   "topic": "In this town, ...",
-  "slug": "short-kebab-slug",
+  "slug": "short_kebab_slug",
   "youtube": {{
     "title": "Catchy US Shorts Title Under 70 Chars #Shorts",
     "description": "2-line description with #Shorts #BlockyWeird #RobloxStory #WeirdRules #FunnyShorts",
     "tags": ["BlockyWeird", "in this town", "weird rules", "roblox story", "3d animation", "funny shorts"]
   }},
-  "plan": {{
-    "cast": {{"leo": "red", "mia": "mia", "mayor": "mayor"}},
-    "beats": [
-      {{
-        "text": "In this town, every time you lie, you fly backward.",
-        "set": "school_front",
-        "place": {{"leo": [-10, 0.5, -90], "mia": [6, -1.0, 90]}},
-        "do": [
-          {{"who": "leo", "do": "run", "to": [-1.0, 0.5], "at": "w0"}},
-          {{"who": "leo", "do": "face", "face": "shock", "at": "w7"}},
-          {{"who": "leo", "do": "fall_back", "at": "w8"}}
-        ],
-        "life": [3, 1],
-        "sfx": [["boing", "w8", 0.6]]
+  "script": "Full 130-180 word spoken script here...",
+  "names": ["Mia", "Mayor"],
+  "cast": {{
+    "hero": {{
+      "skin": "#e8b48a",
+      "hair": {{"style": "spikyTop", "color": "#2b2118"}},
+      "outfit": {{
+        "torso": {{"kind": "varsity", "color": "#2d6cdf", "strip": "#ffffff", "trim": "#ffd166"}},
+        "sleeves": {{"color": "#2d6cdf", "length": 1}},
+        "legs": {{"color": "#242938", "length": 1, "shoes": "#11131a"}}
       }}
-    ]
-  }}
+    }},
+    "mia": {{
+      "skin": "#f0c2a0",
+      "hair": {{"style": "ponytail", "color": "#6a3d28"}},
+      "outfit": {{
+        "torso": {{"kind": "plain", "color": "#e0569c"}},
+        "sleeves": {{"color": "#e0569c", "length": 0.45}},
+        "legs": {{"color": "#2b3a67", "length": 0.65, "shoes": "#ffffff"}}
+      }}
+    }}
+  }},
+  "shots": [
+    {{
+      "id": "1_hook",
+      "cue": 0,
+      "set": "fireStreet",
+      "look": "DAY_SUN",
+      "sound": "hit",
+      "actors": [
+        {{
+          "character": "hero",
+          "pos": [0, 0],
+          "yaw": 0,
+          "talk": true,
+          "clips": [{{"clip": "armsUp", "at": 0}}],
+          "faces": [{{"f": 0, "v": "hollowShock"}}, {{"f": 30, "v": "scream"}}]
+        }}
+      ],
+      "camera": {{
+        "fov": 47,
+        "keys": [
+          {{"u": 0, "pos": [0, 4.2, 12.5], "target": [0, 4.0, 0]}},
+          {{"u": 1, "pos": [0, 4.2, 10.8], "target": [0, 4.0, 0], "ease": "linear"}}
+        ]
+      }}
+    }}
+  ]
 }}"""
 
     models = [
@@ -168,7 +204,7 @@ Return ONLY valid JSON (no markdown fences):
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=60) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             raw = data["candidates"][0]["content"]["parts"][0]["text"]
             raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
@@ -181,221 +217,265 @@ Return ONLY valid JSON (no markdown fences):
     raise last_err
 
 
-def sanitize_plan(plan):
-    bounce_core = os.path.join(TOWN_DIR, "bounce", "core")
-    bounce_tools = os.path.join(TOWN_DIR, "bounce", "tools")
-    for p in (bounce_core, bounce_tools):
-        if p not in sys.path:
-            sys.path.insert(0, p)
-    import propinfo
-    import picture_check
+def sanitize_cast(raw_cast):
+    default_char = {
+        "skin": "#e8b48a",
+        "hair": {"style": "spikyTop", "color": "#2b2118"},
+        "outfit": {
+            "torso": {"kind": "varsity", "color": "#2d6cdf", "strip": "#ffffff"},
+            "sleeves": {"color": "#2d6cdf", "length": 1},
+            "legs": {"color": "#242938", "length": 1, "shoes": "#11131a"},
+        },
+    }
+    if not isinstance(raw_cast, dict) or not raw_cast:
+        return {"hero": default_char}
 
-    if not isinstance(plan, dict):
-        raise ValueError("Plan must be a JSON object")
-    cast = plan.get("cast")
-    if not isinstance(cast, dict) or not cast:
-        raise ValueError("Plan must have a non-empty 'cast'")
-    for role, av in list(cast.items()):
-        if av not in VALID_AVATARS:
-            cast[role] = "red"
+    clean = {}
+    for k, v in raw_cast.items():
+        name = re.sub(r"[^a-zA-Z0-9_]", "", str(k)).lower()
+        if not name or not name[0].isalpha():
+            name = f"char_{len(clean) + 1}"
+        if not isinstance(v, dict):
+            clean[name] = default_char
+            continue
 
-    beats = plan.get("beats")
-    if not isinstance(beats, list) or len(beats) < 10:
-        raise ValueError("Plan must have at least 10 beats")
+        hair = v.get("hair") if isinstance(v.get("hair"), dict) else {}
+        hstyle = hair.get("style") if hair.get("style") in VALID_HAIRS else "sidePart"
+        hcol = sanitize_hex(hair.get("color"), "#2b2118")
 
-    total_words = 0
-    for idx, b in enumerate(beats):
-        if not isinstance(b, dict) or not isinstance(b.get("text"), str) or not b["text"].strip():
-            raise ValueError(f"Beat {idx} missing text")
-        words = b["text"].split()
-        total_words += len(words)
-        if b.get("set") not in VALID_SETS:
-            b["set"] = "school_front"
-
-        # Fix props: convert plain strings to dict format and keep only valid props
-        fixed_props = []
-        if isinstance(b.get("props"), list):
-            for pi, p in enumerate(b["props"]):
-                if isinstance(p, str):
-                    p = {"prop": p, "pos": [3.5 + pi * 2.0, 0.5, 0.0]}
-                if isinstance(p, dict) and p.get("prop") in propinfo.PROPS:
-                    fixed_props.append(p)
-        b["props"] = fixed_props
-
-        # Enforce safe placement: >= 4.5 studs apart on x, facing camera (+y, yaw 0)
-        if not isinstance(b.get("place"), dict) or not b["place"]:
-            first_role = next(iter(cast.keys()))
-            b["place"] = {first_role: [0.0, 0.0, 0.0]}
+        out = v.get("outfit") if isinstance(v.get("outfit"), dict) else {}
+        t_raw = out.get("torso") if isinstance(out.get("torso"), dict) else {}
+        tkind = t_raw.get("kind", "plain")
+        tcol = sanitize_hex(t_raw.get("color"), "#2d6cdf")
+        if tkind == "varsity":
+            torso = {"kind": "varsity", "color": tcol, "strip": sanitize_hex(t_raw.get("strip"), "#ffffff")}
+            if t_raw.get("trim"):
+                torso["trim"] = sanitize_hex(t_raw.get("trim"), "#ffd166")
+        elif tkind == "stripes":
+            bands = t_raw.get("bands")
+            torso = {"kind": "stripes", "color": tcol, "color2": sanitize_hex(t_raw.get("color2"), "#ffffff")}
+            if isinstance(bands, int) and 2 <= bands <= 12:
+                torso["bands"] = bands
+        elif tkind == "plaid":
+            torso = {"kind": "plaid", "color": tcol, "color2": sanitize_hex(t_raw.get("color2"), "#1d3557")}
+        elif tkind == "coat":
+            torso = {"kind": "coat", "color": tcol, "trim": sanitize_hex(t_raw.get("trim"), "#ffd166")}
         else:
-            roles = [r for r in b["place"].keys() if r in cast]
-            if not roles:
-                roles = [next(iter(cast.keys()))]
-            b["place"] = {
-                role: [round((ri - (len(roles) - 1) / 2.0) * 4.5, 2), 0.0, 0.0]
-                for ri, role in enumerate(roles)
+            torso = {"kind": "plain", "color": tcol}
+
+        s_raw = out.get("sleeves") if isinstance(out.get("sleeves"), dict) else None
+        sleeves = None
+        if s_raw:
+            sl_len = float(s_raw.get("length", 1))
+            sleeves = {"color": sanitize_hex(s_raw.get("color"), tcol), "length": max(0.0, min(1.0, sl_len))}
+            if s_raw.get("cuff"):
+                sleeves["cuff"] = sanitize_hex(s_raw.get("cuff"), "#ffffff")
+
+        l_raw = out.get("legs") if isinstance(out.get("legs"), dict) else {}
+        lg_len = float(l_raw.get("length", 1))
+        legs = {
+            "color": sanitize_hex(l_raw.get("color"), "#242938"),
+            "length": max(0.0, min(1.0, lg_len)),
+            "shoes": sanitize_hex(l_raw.get("shoes"), "#11131a"),
+        }
+
+        outfit = {"torso": torso, "legs": legs}
+        if sleeves:
+            outfit["sleeves"] = sleeves
+
+        clean[name] = {
+            "skin": sanitize_hex(v.get("skin"), "#e8b48a"),
+            "hair": {"style": hstyle, "color": hcol},
+            "outfit": outfit,
+        }
+    return clean
+
+
+def sanitize_story(gen, word_count, project_name):
+    cast = sanitize_cast(gen.get("cast"))
+    cast_keys = list(cast.keys())
+    sfx_avail = valid_sfx_set()
+
+    raw_shots = gen.get("shots")
+    if not isinstance(raw_shots, list) or len(raw_shots) < 6:
+        raise ValueError("Story must have at least 6 shots")
+
+    clean_shots = []
+    prev_cue = -1
+    max_cue = max(0, word_count - 4)
+
+    for idx, s in enumerate(raw_shots):
+        if not isinstance(s, dict):
+            continue
+        if idx == 0:
+            cue = 0
+        else:
+            raw_cue = int(s.get("cue", prev_cue + 8)) if isinstance(s.get("cue"), (int, float)) else (prev_cue + 8)
+            cue = max(prev_cue + 4, raw_cue)
+            if cue > max_cue:
+                break
+        prev_cue = cue
+
+        set_name = s.get("set") if s.get("set") in VALID_SETS else "fireStreet"
+        look_name = s.get("look") if s.get("look") in VALID_LOOKS else "DAY_SUN"
+        if set_name == "kitchen":
+            look_name = "INTERIOR_NEUTRAL"
+        elif set_name == "nightField":
+            look_name = "NIGHT_EMBER"
+
+        shot = {
+            "id": re.sub(r"[^a-zA-Z0-9_]", "_", str(s.get("id") or f"shot_{idx + 1}")),
+            "cue": cue,
+            "set": set_name,
+            "look": look_name,
+        }
+
+        if look_name == "INTERIOR_NEUTRAL":
+            shot["lookOverrides"] = {
+                "lights": {
+                    "hemi": {"sky": "#e6ddd2", "ground": "#8a7a6a", "intensity": 1.9},
+                    "key": {"color": "#fff0dc", "intensity": 1.8, "from": [0.5, 0.8, 0.7], "shadow": True},
+                }
             }
+        elif look_name == "DAY_SUN" and set_name in ("fireStreet", "waterStreet"):
+            shot["lookOverrides"] = {"fog": {"color": "#c4d2ec", "density": 0.0028}}
 
-        # Disable background walkers so extras never clip each other or actors
-        b["life"] = [0, 0]
+        if s.get("sound") in ("hit", "whoosh"):
+            shot["sound"] = s["sound"]
 
-        if not isinstance(b.get("do"), list):
-            b["do"] = []
-        # Clamp word indices wN, strip turning/walking verbs that cause BACK/overlap, sanitize items
-        fixed_do = []
-        for d in b["do"]:
-            if not isinstance(d, dict) or d.get("who") not in cast:
-                continue
-            verb = d.get("do")
-            if verb in ("walk", "run", "scurry", "turn"):
-                continue
-            if verb == "point":
-                d["xy"] = [0.0, 8.0]
-            if verb in ("hold", "give", "eat"):
-                item = d.get("item", "phone")
-                if item not in picture_check.RENDERABLE_HELD:
-                    if item in propinfo.PROPS and not any(p.get("prop") == item for p in b["props"]):
-                        b["props"].append({"prop": item, "pos": [3.5 + len(b["props"]) * 1.8, 0.5, 0.0]})
+        if isinstance(s.get("sfx"), list):
+            clean_sfx = []
+            for sx in s["sfx"]:
+                if isinstance(sx, dict) and sx.get("type") in sfx_avail:
+                    item = {"type": sx["type"]}
+                    if isinstance(sx.get("word"), int) and cue <= sx["word"] < word_count:
+                        item["word"] = sx["word"]
+                    elif isinstance(sx.get("at"), (int, float)):
+                        item["at"] = max(0, int(sx["at"]))
+                    else:
+                        item["at"] = 0
+                    if sx.get("dur") == "shot" or isinstance(sx.get("dur"), (int, float)):
+                        item["dur"] = sx["dur"]
+                    if isinstance(sx.get("gain"), (int, float)):
+                        item["gain"] = float(sx["gain"])
+                    clean_sfx.append(item)
+            if clean_sfx:
+                shot["sfx"] = clean_sfx
+
+        if isinstance(s.get("vfx"), list):
+            clean_vfx = [v for v in s["vfx"] if isinstance(v, dict) and v.get("type") in VALID_VFX]
+            if clean_vfx:
+                shot["vfx"] = clean_vfx
+
+        # Actors
+        clean_actors = []
+        if set_name != "aerialKingdoms":
+            raw_actors = s.get("actors") if isinstance(s.get("actors"), list) and s["actors"] else [{"character": cast_keys[0], "pos": [0, 0]}]
+            for ai, a in enumerate(raw_actors):
+                if not isinstance(a, dict):
                     continue
-            at = d.get("at")
-            if isinstance(at, str) and at.startswith("w"):
-                m = re.match(r"w(\d+)(.*)$", at.strip())
-                if m:
-                    wn = min(int(m.group(1)), max(0, len(words) - 1))
-                    d["at"] = f"w{wn}{m.group(2)}"
-            fixed_do.append(d)
-        b["do"] = fixed_do
+                ch = str(a.get("character", "")).lower()
+                if ch not in cast:
+                    ch = cast_keys[ai % len(cast_keys)]
+                if set_name == "kitchen":
+                    pos = [-4.0 + ai * 3.8, -3.0]
+                    yaw = 20.0
+                else:
+                    pos = [round((ai - (len(raw_actors) - 1) / 2.0) * 4.0, 2), 0.0]
+                    yaw = float(a.get("yaw", 0.0)) if isinstance(a.get("yaw"), (int, float)) else 0.0
+                    yaw = max(-40.0, min(40.0, yaw))
 
-        focus_role = fixed_do[0]["who"] if fixed_do else next(iter(b["place"].keys()))
+                actor = {"character": ch, "pos": pos, "yaw": yaw, "talk": bool(a.get("talk", ai == 0))}
 
-        # Ensure Beat 0 has guaranteed vertical hook motion (>= 2.5 studs) without turning sideways
-        if idx == 0 and not any(d.get("do") in ("drop", "fall", "fall_back", "launch") for d in b["do"]):
-            b["do"].insert(0, {"who": focus_role, "do": "drop", "height": 8, "at": "w0"})
+                clips = []
+                for cl in a.get("clips", []):
+                    if isinstance(cl, dict) and cl.get("clip") in VALID_CLIPS:
+                        clips.append({"clip": cl["clip"], "at": max(0, int(cl.get("at", 0)))})
+                if not clips:
+                    clips = [{"clip": "rest", "at": 0}]
+                actor["clips"] = clips
 
-        # Auto-stage or waive any missing picture_check words so check passes cleanly
-        missing, _, _ = picture_check.check_beat(b)
-        has_hold = any(d.get("who") == focus_role and d.get("do") == "hold" for d in b["do"])
-        for word, need in missing:
-            resolved = False
-            for opt in need.split(" or "):
-                opt = opt.strip()
-                if opt.startswith("held:") and not has_hold:
-                    item = opt.split(":", 1)[1]
-                    if item in picture_check.RENDERABLE_HELD:
-                        b["do"].append({"who": focus_role, "do": "hold", "item": item, "at": "w0"})
-                        has_hold = True
-                        resolved = True
-                        break
-                elif opt.startswith("prop:"):
-                    pname = opt.split(":", 1)[1]
-                    if pname in propinfo.PROPS:
-                        if not any(p.get("prop") == pname for p in b["props"]):
-                            b["props"].append({"prop": pname, "pos": [3.5 + len(b["props"]) * 1.8, 0.5, 0.0]})
-                        resolved = True
-                        break
-            if not resolved:
-                b.setdefault("not_shown", {})[word] = "figurative or off-screen"
+                faces = []
+                for fc in a.get("faces", []):
+                    if isinstance(fc, dict) and fc.get("v") in VALID_FACES:
+                        faces.append({"f": max(0, int(fc.get("f", 0))), "v": fc["v"]})
+                if not faces:
+                    faces = [{"f": 0, "v": "neutralTalk"}]
+                actor["faces"] = faces
+                clean_actors.append(actor)
 
-        # Add 2 front-facing shots per beat so cuts stay <= 2s, never BACK or BLOCK
-        az = 15 if idx % 2 == 0 else -18
-        has_vert = any(d.get("do") in ("jump", "hop", "drop", "fall", "fall_back", "sit", "fly", "launch") for d in b["do"])
-        size1 = "wide" if (idx == 0 or idx % 3 == 2 or b["props"] or has_vert) else "medium"
-        size2 = "wide" if (idx == 0 or has_vert) else ("medium" if size1 == "wide" else "wide")
-        prop_targets = [f"prop:{p.get('name') or p.get('prop')}" for p in b["props"] if (p.get("name") or p.get("prop"))]
-        on1 = [focus_role] + prop_targets if prop_targets else focus_role
-        b["shots"] = [
-            {"at": 0, "on": on1, "size": size1, "height": "chest", "az": az, "follow": True},
-            {"at": 1.6, "on": focus_role, "size": size2, "height": "chest", "az": 15 if idx == 0 else -az},
-        ]
+        shot["actors"] = clean_actors
 
-    if total_words < 105:
-        raise ValueError(f"Script too short ({total_words} words across {len(beats)} beats, need >= 105)")
-    return plan
+        # Camera
+        cam = s.get("camera") if isinstance(s.get("camera"), dict) else {}
+        fov = float(cam.get("fov", 47)) if isinstance(cam.get("fov"), (int, float)) else 47.0
+        fov = max(20.0, min(85.0, fov))
 
+        if set_name == "aerialKingdoms":
+            keys = [
+                {"u": 0, "pos": [0, 180, 40], "target": [0, 0, -240]},
+                {"u": 1, "pos": [0, 175, 20], "target": [0, 0, -260], "ease": "linear"},
+            ]
+            shot["shadow"] = {"focus": [0, 0, -600], "extent": 700}
+        elif set_name == "kitchen":
+            keys = [
+                {"u": 0, "pos": [9, 4.5, 2.5], "target": [-3.0, 3.8, -3.0]},
+                {"u": 1, "pos": [7.8, 4.4, 1.8], "target": [-3.0, 3.8, -3.0], "ease": "linear"},
+            ]
+        elif set_name == "volcano":
+            keys = [
+                {"u": 0, "pos": [0, 4.5, 13], "target": [0, 4.0, 0]},
+                {"u": 1, "pos": [0, 4.4, 11.2], "target": [0, 4.0, 0], "ease": "linear"},
+            ]
+            shot["shadow"] = {"focus": [0, 0, -200], "extent": 260}
+        else:
+            tx = clean_actors[0]["pos"][0] if clean_actors else 0.0
+            dist = 12.2 if idx % 3 != 1 else 8.2
+            ty = 4.0 if dist > 10 else 4.6
+            if len(clean_actors) >= 2 and idx % 4 == 2:
+                tx = 0.0
+                dist = 16.0
+            x_off = 1.5 if idx % 2 == 0 else -1.5
+            keys = [
+                {"u": 0, "pos": [round(tx + x_off, 2), ty + 0.2, dist], "target": [tx, ty, 0]},
+                {"u": 1, "pos": [round(tx + x_off * 0.85, 2), ty + 0.15, round(dist * 0.88, 2)], "target": [tx, ty, 0], "ease": "linear"},
+            ]
 
-def choose_fast_engine(clip_dir):
-    """Benchmark 2 frames on Segment 0 so we detect hangs immediately and pick the fastest engine."""
-    run_py = os.path.join(TOWN_DIR, "bounce", "run.py")
-    story_py = os.path.join(clip_dir, "story.py")
-    test_out = os.path.join(clip_dir, "segs", "_preflight")
+        shot["camera"] = {"fov": fov, "keys": keys}
+        clean_shots.append(shot)
 
-    def _bench(engine, samples, timeout_s=60):
-        shutil.rmtree(test_out, ignore_errors=True)
-        cmd = [
-            sys.executable, "-u", run_py, story_py,
-            "--fps", "24", "--res", "540x960", "--samples", str(samples),
-            "--dof", "-1", "--frames", "1-2", "--sheet-only",
-            "--engine", engine, "--out", test_out,
-        ]
-        env = dict(os.environ, SEG="0", FAST_RENDER="1", LIVE_RENDER_LOG="1")
-        t0 = time.time()
-        print(f">> Preflight benchmark: {engine} (samples={samples}, frames 1-2)...", flush=True)
-        proc = subprocess.Popen(
-            cmd,
-            cwd=TOWN_DIR,
-            env=env,
-            start_new_session=(os.name != "nt"),
-        )
-        try:
-            rc = proc.wait(timeout=timeout_s)
-            dt = time.time() - t0
-            ok = rc == 0
-            print(f">> Preflight {engine}: {'OK' if ok else 'FAILED'} in {dt:.1f}s", flush=True)
-            return dt if ok else None
-        except subprocess.TimeoutExpired:
-            if os.name != "nt":
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except OSError:
-                    proc.kill()
-            else:
-                proc.kill()
-            proc.wait()
-            print(f">> Preflight {engine}: TIMED OUT after {timeout_s}s", flush=True)
-            return None
-        finally:
-            shutil.rmtree(test_out, ignore_errors=True)
-
-    ee_dt = _bench("eevee", 4, timeout_s=60)
-    if ee_dt is not None and ee_dt <= 20.0:
-        est = ee_dt / 2.0 * 1050 / 2.0 / 60.0
-        print(f">> Selected EEVEE (samples=4, jobs=2, ~{ee_dt/2:.1f}s/frame, est ~{est:.1f} min total)", flush=True)
-        return "eevee", 4, "2"
-
-    cy_dt = _bench("CYCLES", 4, timeout_s=75)
-    if cy_dt is not None and (ee_dt is None or cy_dt < ee_dt):
-        samples = 2 if cy_dt > 24.0 else 4
-        est = cy_dt / 2.0 * (samples / 4.0) * 1050 / 60.0
-        print(f">> Selected CYCLES (samples={samples}, jobs=1, est ~{est:.1f} min total)", flush=True)
-        return "CYCLES", samples, "1"
-
-    if ee_dt is not None:
-        return "eevee", 2, "2"
-    return "CYCLES", 2, "1"
+    names = [str(n) for n in (gen.get("names") or []) if isinstance(n, str)]
+    story = {
+        "audio": f"audio/{project_name}.wav",
+        "width": 720,
+        "height": 960,
+        "names": names,
+        "sfx": [],
+        "shots": clean_shots,
+    }
+    return cast, story
 
 
-def run_cmd(cmd, cwd=TOWN_DIR, retries=1, delay=5, capture=False):
+def run_cmd(cmd, cwd=STUDIO_DIR, retries=1, delay=5):
     for attempt in range(1, retries + 1):
-        print(">>", " ".join(cmd))
-        res = subprocess.run(cmd, cwd=cwd, capture_output=capture, text=True)
-        if capture:
-            if res.stdout:
-                print(res.stdout)
-            if res.stderr:
-                print(res.stderr)
+        print(">>", " ".join(cmd), flush=True)
+        res = subprocess.run(cmd, cwd=cwd)
         if res.returncode == 0:
-            return res
+            return
         if attempt < retries:
-            print(f"Command failed ({res.returncode}), retrying in {delay}s ({attempt}/{retries})...")
+            print(f"Command failed ({res.returncode}), retrying in {delay}s ({attempt}/{retries})...", flush=True)
             time.sleep(delay)
         else:
             raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
 
 
-def main():
-    os.environ["FAST_RENDER"] = "1"
-    os.environ["LIVE_RENDER_LOG"] = "1"
-    ensure_settings()
+async def synthesize_voice(text, mp3_path):
+    import edge_tts
+    communicate = edge_tts.Communicate(text, "en-US-AndrewNeural", rate="+5%")
+    await communicate.save(mp3_path)
 
+
+def main():
     if os.environ.get("CLIENT_SECRETS_JSON"):
         with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
             f.write(os.environ["CLIENT_SECRETS_JSON"])
@@ -404,63 +484,94 @@ def main():
             f.write(os.environ["TOKEN_JSON"])
 
     used_topics = load_json(USED_PATH, [])
-    make_video = os.path.join(TOWN_DIR, "make_video.py")
-    story_render = os.path.join(TOWN_DIR, "bounce", "tools", "story_render.py")
+    npx_bin = shutil.which("npx") or "npx"
 
     try:
         gen = None
-        clip_name = None
-        clip_dir = None
+        proj_name = None
+        proj_dir = None
 
-        for attempt in range(1, 6):
+        for attempt in range(1, 5):
             try:
                 gen = generate_story(used_topics)
-                gen["plan"] = sanitize_plan(gen["plan"])
+                script_text = (gen.get("script") or "").strip()
+                words = [w for w in script_text.split() if w.strip()]
+                if len(words) < 70:
+                    raise ValueError(f"Script too short ({len(words)} words)")
                 if not gen.get("topic") or not isinstance(gen.get("youtube"), dict):
                     raise ValueError("Missing topic or youtube metadata")
 
                 slug = re.sub(r"[^a-z0-9_]+", "_", gen.get("slug", "short").lower()).strip("_") or "short"
                 date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
-                clip_name = f"{date_str}_{slug}"
-                clip_dir = os.path.join(CLIPS_DIR, clip_name)
-                if os.path.exists(clip_dir):
-                    shutil.rmtree(clip_dir, ignore_errors=True)
+                proj_name = f"{date_str}_{slug}"
+                proj_dir = os.path.join(PROJECTS_DIR, proj_name)
+                shutil.rmtree(proj_dir, ignore_errors=True)
+                os.makedirs(os.path.join(proj_dir, "audio"), exist_ok=True)
 
-                script_text = " ".join(b["text"].strip() for b in gen["plan"]["beats"])
-                run_cmd([sys.executable, make_video, "new", clip_name, "--text", script_text])
-                save_json(os.path.join(clip_dir, "plan.json"), gen["plan"])
-
-                # Generate voice + word timings first so check verifies exact durations
-                run_cmd([sys.executable, make_video, "voice", clip_name, "--target", "48"], retries=2)
-
-                chk = run_cmd([sys.executable, make_video, "check", clip_name], capture=True)
-                if not re.search(r"(?m)^0 problem\(s\)", chk.stdout):
-                    raise RuntimeError("make_video.py check found staging/picture problems")
+                cast, story = sanitize_story(gen, len(words), proj_name)
+                with open(os.path.join(proj_dir, "script.txt"), "w", encoding="utf-8") as f:
+                    f.write(script_text)
+                save_json(os.path.join(proj_dir, "cast.json"), cast)
+                save_json(os.path.join(proj_dir, "story.json"), story)
                 break
             except Exception as exc:
-                print(f"Attempt {attempt} failed: {exc}")
-                if attempt == 5:
+                print(f"Story attempt {attempt} failed: {exc}", flush=True)
+                if attempt == 4:
                     raise
-                time.sleep(5)
+                time.sleep(4)
 
-        # 2-frame preflight benchmark -> pick fastest working engine (EEVEE vs CPU Cycles) & log live speed
-        engine, samples, jobs = choose_fast_engine(clip_dir)
+        # 1. Generate voiceover with Edge-TTS & convert to 48kHz mono WAV
+        raw_mp3 = os.path.join(proj_dir, "audio", "narration_raw.mp3")
+        raw_wav = os.path.join(proj_dir, "audio", "narration_raw.wav")
+        nar_wav = os.path.join(proj_dir, "audio", "narration.wav")
+        asyncio.run(synthesize_voice(script_text, raw_mp3))
+        run_cmd(["ffmpeg", "-v", "error", "-y", "-i", raw_mp3, "-ac", "1", "-ar", "48000", raw_wav])
 
-        # Render with Blender (540x960, no DOF, adaptive jobs -> fast CPU render with live per-frame logs)
+        # 2. Align with faster-whisper & tighten pauses
+        words_json = os.path.join(proj_dir, "words.json")
+        run_cmd([sys.executable, "scripts/align.py", raw_wav, os.path.join(proj_dir, "script.txt"), words_json])
+        run_cmd([sys.executable, "scripts/tighten_pauses.py", raw_wav, words_json, nar_wav])
+        run_cmd([sys.executable, "scripts/align.py", nar_wav, os.path.join(proj_dir, "script.txt"), words_json])
+
+        # 3. Build final.json & sounds.json (validates Zod schema!)
+        rel_proj = os.path.join("projects", proj_name)
+        run_cmd([npx_bin, "tsx", "scripts/build-video.ts", rel_proj])
+
+        # Set scale=1 on CPU cloud runner for 4x faster SwiftShader WebGL rendering
+        final_json_path = os.path.join(proj_dir, "final.json")
+        final_data = load_json(final_json_path)
+        final_data["scale"] = 1
+        save_json(final_json_path, final_data)
+
+        # 4. Mix audio (voice + 28 SFX library + pad) into public/audio/<proj_name>.wav
+        os.makedirs(PUBLIC_AUDIO_DIR, exist_ok=True)
+        mixed_wav = os.path.join("public", "audio", f"{proj_name}.wav")
+        run_cmd([
+            sys.executable, "scripts/mix_audio.py",
+            nar_wav, words_json, mixed_wav,
+            "--sounds", os.path.join(proj_dir, "sounds.json"),
+            "--sfx-dir", "sfx",
+        ])
+
+        # 5. Render Three.js + Remotion MP4 (zero Blender!)
+        os.makedirs(OUT_DIR, exist_ok=True)
+        rel_out = os.path.join("out", f"{proj_name}.mp4")
+        rel_props = os.path.join("projects", proj_name, "final.json")
         run_cmd(
             [
-                sys.executable, "-u", story_render, clip_dir,
-                "--res", "540x960", "--samples", str(samples),
-                "--dof", "-1", "--engine", engine, "--jobs", jobs,
+                npx_bin, "remotion", "render", "src/index.ts", "Final", rel_out,
+                f"--props={rel_props}", "--gl=angle", "--crf=18",
+                "--concurrency=2", "--timeout=300000",
             ],
             retries=2,
             delay=10,
         )
 
-        final_mp4 = os.path.join(clip_dir, "out.mp4")
+        final_mp4 = os.path.join(OUT_DIR, f"{proj_name}.mp4")
         if not os.path.exists(final_mp4):
             raise FileNotFoundError(f"Expected rendered video missing: {final_mp4}")
 
+        # 6. Upload to YouTube scheduled for 4:00 AM PKT (23:00 UTC)
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
@@ -489,14 +600,14 @@ def main():
                 )
                 break
             except Exception as exc:
-                print(f"YouTube upload attempt {up_attempt} failed: {exc}")
+                print(f"YouTube upload attempt {up_attempt} failed: {exc}", flush=True)
                 if up_attempt == 3:
                     raise
                 time.sleep(10 * up_attempt)
 
         used_topics.append(topic)
         save_json(USED_PATH, used_topics)
-        notify_phone("BlockyWeird Blender Uploaded!", f"{title}\nhttps://youtube.com/shorts/{vid_id}")
+        notify_phone("BlockyWeird Uploaded!", f"{title}\nhttps://youtube.com/shorts/{vid_id}")
     except Exception as e:
         notify_phone("BlockyWeird Cloud Error", str(e))
         raise
