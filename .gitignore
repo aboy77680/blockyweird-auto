@@ -1,14 +1,7 @@
 client_secrets.json
 token.json
 projects/
-studio/node_modules/
-studio/.venv/
-studio/out/
-studio/public/audio/*.wav
-studio/projects/*/audio/
-studio/projects/*/final.json
-studio/projects/*/words.json
-studio/projects/*/sounds.json
+blocky_shorts/projects/
 __pycache__/
 *.mp3
 *.mp4

@@ -24,32 +24,34 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-          cache-dependency-path: 'studio/package-lock.json'
+          node-version: '22'
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Install system tools (FFmpeg + Chromium libs for Remotion)
+      - name: Install system tools (FFmpeg + Chrome headless libs)
         run: |
           for i in 1 2 3; do
-            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libgl1 libegl1 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 && break
+            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 libgl1 libegl1 && break
             echo "apt-get retry $i..."
             sleep 5
           done
 
-      - name: Install Node packages & Remotion Chromium
-        working-directory: studio
-        run: |
-          npm install
-          npm run typecheck
-          npx remotion browser ensure
+      - name: Cache Headless Chrome
+        id: cache-chrome
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/puppeteer
+          key: chrome-headless-shell-stable
+
+      - name: Install Headless Chrome if not cached
+        if: steps.cache-chrome.outputs.cache-hit != 'true'
+        run: npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
 
       - name: Cache Kokoro TTS models (am_adam)
         uses: actions/cache@v4
@@ -60,12 +62,15 @@ jobs:
       - name: Install Python packages
         run: |
           for i in 1 2 3; do
-            pip install -r studio/requirements.txt kokoro-onnx soundfile edge-tts google-api-python-client google-auth-oauthlib && break
+            pip install numpy faster-whisper kokoro-onnx soundfile edge-tts google-api-python-client google-auth-oauthlib && break
             echo "pip retry $i..."
             sleep 5
           done
 
-      - name: Run daily Three.js + Remotion video generation & YouTube upload
+      - name: Verify blocky-shorts setup
+        run: bash blocky_shorts/scripts/setup.sh
+
+      - name: Run daily Blocky Shorts video generation & YouTube upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
