@@ -44,4 +44,5 @@ pieces.append(a[pos:])
 o = np.concatenate(pieces)
 w = wave.open(out, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(o, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 print(f"typical pause was {med:.2f} s, scaled by {scale:.2f}; {len(cuts)} pauses shortened, {sum(c1 - c0 for c0, c1 in cuts) / sr:.1f} s removed; {len(a) / sr:.1f} s -> {len(o) / sr:.1f} s")
-print(f"loudest sample inside any removed stretch: {max(20 * np.log10(np.abs(a[c0:c1]).max() + 1e-9) for c0, c1 in cuts):.1f} dBFS (speech is about -20)")
+if cuts:
+    print(f"loudest sample inside any removed stretch: {max(20 * np.log10(np.abs(a[c0:c1]).max() + 1e-9) for c0, c1 in cuts):.1f} dBFS (speech is about -20)")
