@@ -92,22 +92,27 @@ def generate_story(used_topics):
 
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
     sfx_list = ", ".join(sorted(valid_sfx_set()))
-    prompt = f"""You are directing a viral 45-60 second vertical 9:16 Roblox-style "In this town..." comedy Short for YouTube Shorts ("BlockyWeird") using the Three.js + Remotion Blocky Story Engine.
+    prompt = f"""You are directing a viral 45-60 second vertical 9:16 Roblox-style story Short in the exact style of @GreenBroRants for YouTube Shorts ("BlockyWeird") using the Three.js + Remotion Blocky Story Engine.
 
 ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY):
 {used_list}
 
-STORY RULES (STRICT VISUAL = VOICE):
-1. Every shot in "shots" MUST include `"line"` (one short, punchy 6-11 word sentence) AND the visuals in that shot MUST show EXACTLY what `"line"` says!
-   - NEVER mention objects or places in `"line"` that are not visible in that shot (no schools, lockers, skateboards, controllers, or pizza unless built in this engine!).
-   - Write the story ONLY around what this 3D engine shows:
-     * Sets: fireStreet (stone houses & flaming fire bowls), waterStreet (pale town), tabletPlaza (tall dark stone sign wall), kitchen (home table, chairs & window), nightField (dark field & houses), aerialKingdoms (bird's-eye map of two towns & canal), fireCourtyard / waterCourtyard (royal castle courtyard & banners), volcano (glowing volcano that can erupt!).
-     * Visual VFX you CAN show: personal rain `cloud` following an actor (`"follow": 0`), heavy `rain`, `flame` in hand, `jet` of fire thrown (`castForward`), `fireballs` in the sky, `embers`, `steam`, `water`, and `crowds` (walking, panicking, or cheering)!
-2. Write 16 to 20 shots (~130-175 words total, ~45-58 seconds spoken).
-3. Story arc:
-   - Shot 1 (`"In this town, [rule + cartoon-deadly consequence]."` <= 12 words) -> immediately show the rule happening!
-   - Quick world examples -> narrator ("I") on the losing side -> friend/family at risk -> clever loophole -> action climax -> funny callback ending line. NEVER end with "Subscribe", "Like", or a moral.
-4. Keep every `"line"` plain spoken English (no stage directions, no emojis, no asterisks).
+STYLE & PACING (@GreenBroRants REVERSE-ENGINEERED):
+1. TITLE: 2 to 4 intriguing words + 1 emoji + #Shorts (e.g. "One Last Flag 🚩 #Shorts", "A Glass Twin 🤔 #Shorts", "The Empty Chair 🪑 #Shorts").
+2. FAST CUTS (20 to 25 shots, 5-8 words per shot `"line"`, ~130-170 words total = ~45-55 seconds).
+   - Every shot in "shots" MUST have `"line"` (one crisp 5-8 word sentence) AND visuals that show EXACTLY what `"line"` says!
+   - NEVER mention objects or places not in this engine (no schools, lockers, skateboards, controllers, cars, or phones).
+3. LIGHTING & MULTI-SET ARC (NEVER stay on one background!):
+   - Switch across 4-5 DIFFERENT sets with a cinematic lighting arc:
+     * Setup: `aerialKingdoms` (`DAY_SUN`) or `fireStreet` / `waterStreet` (`DAY_SUN`)
+     * Escalation: `kitchen` (`INTERIOR_NEUTRAL`) or `tabletPlaza` (`DUSK_MAGENTA`)
+     * Climax/Ending: `fireCourtyard` / `nightField` / `volcano` (`FIRE_WARM` or `NIGHT_EMBER` — warm golden key light + deep dark shadows!)
+   - Available VFX: personal rain `cloud` (`"follow": 0`), `rain`, `flame`, `jet` (`castForward`), `fireballs`, `embers`, `steam`, `water`, plus `crowds`!
+4. STORY ARC:
+   - First-person `"I"` narration: surreal world rule + permanent consequence in Shot 1 -> 2 quick examples -> loved one/friend at risk -> clever twist/loophole -> action climax -> hard-stop callback ending. NEVER end with "Subscribe", "Like", or a moral.
+5. EXPRESSIVE ACTORS & TIGHT FRAMING:
+   - Swap faces mid-shot (`"f": 0` -> `"f": 18`, e.g. `worried` -> `hollowShock` -> `scream` -> `smug` -> `deadpan`) with `"talk": true`.
+   - Use 3/4 side-angled medium (`10-12` studs) and close-up (`7.5-8.5` studs) cameras so the character fills the upper-middle 9:16 frame above the captions!
 
 ENGINE CATALOGUE (STRICT — USE ONLY THESE EXACT IDS):
 - CAST ("cast"): 2 to 4 characters with lowercase keys (e.g. "hero", "mia", "mayor").
@@ -115,29 +120,29 @@ ENGINE CATALOGUE (STRICT — USE ONLY THESE EXACT IDS):
   outfit ({{torso: {{kind: "plain"|"varsity"|"stripes"|"plaid"|"coat", color: #rrggbb, ...}}, sleeves: {{color: #rrggbb, length: 0.4..1}}, legs: {{color: #rrggbb, length: 0.5..1, shoes: #rrggbb}}}}).
   Make outfits distinct bright colours (do NOT dress hero in red jacket + white sleeves + brown pants).
 - SETS: tabletPlaza, fireStreet, waterStreet, kitchen, nightField, aerialKingdoms, fireCourtyard, waterCourtyard, volcano
-  (Note: for "kitchen", actors stand around [-4, -3] and camera near [9, 4.5, 2.5]; for "aerialKingdoms", no actors; for "tabletPlaza"/"fireStreet"/"waterStreet", actors near [0, 0] with camera on +Z).
+  (Note: for "kitchen", actors stand around [-4, -3] and camera near [9, 4.5, 2.5]; for "aerialKingdoms", no actors; for streets/courtyards/plaza, actors near [0, 0] with camera on +Z).
 - LOOKS: DAY_COOL, DAY_SUN, NIGHT_EMBER, DUSK_MAGENTA, RAIN_OVERCAST, FIRE_WARM, PEACH_HIGHKEY, INTERIOR_NEUTRAL
 - CLIPS (gestures): rest, shrugOut, handUpQuick, pointUp, armsUp, wave, reachForward, presentPlate, castForward, castUpBoth, cheerLoop, walk, runLeaning
 - FACES: neutralTalk, bigHappy, laugh, happyArcs, dotSmile, smug, angryTalk, angryFrown, grittedAngry, hollowShock, scream, worried, nervous, disgust, deadpan, blank
 - SFX: {sfx_list}
 - VFX types: embers, flame, fireballs, rain, steam, cloud, water
-- SHOTS: Create 16 to 20 fast shots (~2-3s per shot). Each shot MUST have `"line"` (its exact spoken sentence) + matching visuals!
-  - Include "sound": "hit" on reveals/impacts (every ~3rd shot) and "whoosh" on location switches, plus "sfx": [{{"type": "pop_soft", "at": 0}}] / "pop_b" / "bell_pop" / "whoosh_quick".
-  - Each actor in a shot has: "character", "pos": [x, z], "yaw": degrees (0 faces +Z toward camera), "talk": true (for speaking character), optional "to": [x2, z2] for walking/running across the scene, "clips": [{{"clip": "...", "at": 0}}], "faces": [{{"f": 0, "v": "..."}}, {{"f": 25, "v": "..."}}].
+- SHOTS: Create 20 to 25 fast shots (~1.5-2.2s per shot). Each shot MUST have `"line"` (its exact spoken sentence) + matching visuals!
+  - Include "sound": "hit" on reveals/impacts (every ~3rd shot) and "whoosh" on location switches, plus "sfx": [{{"type": "pop_soft", "at": 0}}] / "pop_b" / "bell_pop" / "whoosh_quick" / "riser".
+  - Each actor in a shot has: "character", "pos": [x, z], "yaw": degrees (0 faces +Z), "talk": true (for speaking character), optional "to": [x2, z2] for walking/running, "clips": [{{"clip": "...", "at": 0}}], "faces": [{{"f": 0, "v": "..."}}, {{"f": 18, "v": "..."}}].
   - Keep characters >= 3.5 studs apart! Add "crowds" on outdoor street/courtyard shots for life.
-  - Camera: 2 keys with "u": 0 and "u": 1 ("ease": "linear") for smooth creep-in, orbit, or pull-back reveal!
-    - Medium shot: pos [x, 4.1, z+12], target [x, 4.0, z] -> creep to [x, 4.1, z+10.5]
-    - Close-up: pos [x, 4.6, z+8.0], target [x, 4.6, z] -> creep to [x, 4.6, z+7.0]
-    - Wide shot: pos [0, 7.5, 26], target [0, 3.8, 0]
+  - Camera: 2 keys with "u": 0 and "u": 1 ("ease": "linear") using 3/4 angles (x offset +-3.5 to +-5.5) for depth!
+    - Medium 3/4 shot: pos [x+4, 4.1, z+10.5], target [x, 4.0, z] -> creep to [x+3.5, 4.1, z+9.2]
+    - Close-up: pos [x-2.5, 4.6, z+7.8], target [x, 4.6, z] -> creep to [x-2.1, 4.6, z+6.9]
+    - Wide shot: pos [5, 7.5, 24], target [0, 3.8, 0]
 
 Return ONLY valid JSON (no markdown fences):
 {{
-  "topic": "In this town, ...",
-  "slug": "short_kebab_slug",
+  "topic": "One Last Spark",
+  "slug": "one_last_spark",
   "youtube": {{
-    "title": "Catchy US Shorts Title Under 70 Chars #Shorts",
+    "title": "One Last Spark 🔥 #Shorts",
     "description": "2-line description with #Shorts #BlockyWeird #RobloxStory #WeirdRules #FunnyShorts",
-    "tags": ["BlockyWeird", "in this town", "weird rules", "roblox story", "3d animation", "funny shorts"]
+    "tags": ["BlockyWeird", "roblox story", "weird rules", "3d animation", "funny shorts"]
   }},
   "script": "Full 130-180 word spoken script here...",
   "names": ["Mia", "Mayor"],
@@ -526,15 +531,16 @@ def sanitize_story(gen, word_count, project_name):
         else:
             tx = clean_actors[0]["pos"][0] if clean_actors else 0.0
             tz = clean_actors[0]["pos"][1] if clean_actors else 0.0
-            dist = 12.2 if idx % 3 != 1 else 8.4
-            ty = 4.0 if dist > 10 else 4.6
+            dist = 11.2 if idx % 3 != 1 else 8.0
+            ty = 4.0 if dist > 9.5 else 4.6
             if len(clean_actors) >= 2 and idx % 4 == 2:
                 tx = 0.0
-                dist = 16.0
-            x0 = 2.0 if idx % 2 == 0 else -2.0
-            x1 = -1.2 if idx % 3 == 0 else x0 * 0.8
+                dist = 15.5
+            # 3/4 side-angled orbit for rich background depth (never flat dead-on)
+            x0 = 4.2 if idx % 2 == 0 else -4.2
+            x1 = -2.2 if idx % 3 == 0 else x0 * 0.78
             keys = [
-                {"u": 0, "pos": [round(tx + x0, 2), ty + 0.2, tz + dist], "target": [tx, ty, tz]},
+                {"u": 0, "pos": [round(tx + x0, 2), ty + 0.25, round(tz + dist, 2)], "target": [tx, ty, tz]},
                 {"u": 1, "pos": [round(tx + x1, 2), ty + 0.15, round(tz + dist * 0.86, 2)], "target": [tx, ty, tz], "ease": "linear"},
             ]
 
