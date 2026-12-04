@@ -80,9 +80,10 @@ def notify_phone(title, message):
 
 
 def generate_story(used_topics):
-    api_key = os.environ.get("GEMINI_API_KEY", "")
-    if not api_key:
-        raise RuntimeError("Missing GEMINI_API_KEY env var")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key and not groq_key:
+        raise RuntimeError("Missing GEMINI_API_KEY or GROQ_API_KEY env var")
 
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
     prompt = f"""You are directing a viral 35-55 second vertical 9:16 3D Roblox-style comedy Short ("Clap Town" / @GreenBroRants style) for YouTube Shorts ("BlockyWeird") using the Blocky Shorts Three.js engine.
@@ -165,50 +166,84 @@ Return ONLY valid JSON (no markdown fences):
   }}
 }}"""
 
-    models = [
-        "gemini-2.5-pro",
-        "gemini-2.5-flash",
-        "gemini-3.1-flash-lite",
-        "gemini-2.5-flash-lite",
-        "gemini-flash-latest",
-    ]
-    try:
-        with urllib.request.urlopen(
-            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=15
-        ) as mresp:
-            mdata = json.loads(mresp.read().decode("utf-8"))
-        for info in mdata.get("models", []):
-            name = str(info.get("name", "")).removeprefix("models/")
-            methods = info.get("supportedGenerationMethods") or []
-            if "generateContent" in methods and "flash" in name and name not in models:
-                models.append(name)
-    except Exception:
-        pass
-
     last_err = None
-    for m in models:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9},
-        }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
+    if api_key:
+        models = [
+            "gemini-2.5-pro",
+            "gemini-2.5-flash",
+            "gemini-3.1-flash-lite",
+            "gemini-2.5-flash-lite",
+            "gemini-flash-latest",
+        ]
         try:
-            with urllib.request.urlopen(req, timeout=75) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            raw = data["candidates"][0]["content"]["parts"][0]["text"]
-            raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
-            parsed = json.loads(raw)
-            print(f"Generated story using model: {m}", flush=True)
-            return parsed
-        except Exception as e:
-            print(f"Model {m} failed: {e}", flush=True)
-            last_err = RuntimeError(f"Gemini model {m} failed: {e}")
+            with urllib.request.urlopen(
+                f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=15
+            ) as mresp:
+                mdata = json.loads(mresp.read().decode("utf-8"))
+            for info in mdata.get("models", []):
+                name = str(info.get("name", "")).removeprefix("models/")
+                methods = info.get("supportedGenerationMethods") or []
+                if "generateContent" in methods and "flash" in name and name not in models:
+                    models.append(name)
+        except Exception:
+            pass
+
+        for m in models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9},
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=75) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw = data["candidates"][0]["content"]["parts"][0]["text"]
+                raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
+                parsed = json.loads(raw)
+                print(f"Generated story using Gemini model: {m}", flush=True)
+                return parsed
+            except Exception as e:
+                print(f"Gemini model {m} failed: {e}", flush=True)
+                last_err = RuntimeError(f"Gemini model {m} failed: {e}")
+
+    if groq_key:
+        groq_models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        for gm in groq_models:
+            payload = {
+                "model": gm,
+                "messages": [{"role": "user", "content": prompt}],
+                "response_format": {"type": "json_object"},
+                "temperature": 0.85,
+                "max_tokens": 4096,
+            }
+            req = urllib.request.Request(
+                "https://api.groq.com/openai/v1/chat/completions",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "Mozilla/5.0",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=75) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw = data["choices"][0]["message"]["content"]
+                raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
+                parsed = json.loads(raw)
+                print(f"Generated story using Groq model: {gm}", flush=True)
+                return parsed
+            except Exception as e:
+                print(f"Groq model {gm} failed: {e}", flush=True)
+                last_err = RuntimeError(f"Groq model {gm} failed: {e}")
+
     raise last_err
 
 
