@@ -197,6 +197,19 @@ Return ONLY valid JSON (no markdown fences):
         "gemini-2.0-flash",
         "gemini-flash-latest",
     ]
+    try:
+        with urllib.request.urlopen(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=15
+        ) as mresp:
+            mdata = json.loads(mresp.read().decode("utf-8"))
+        for info in mdata.get("models", []):
+            name = str(info.get("name", "")).removeprefix("models/")
+            methods = info.get("supportedGenerationMethods") or []
+            if "generateContent" in methods and "flash" in name and name not in models:
+                models.append(name)
+    except Exception:
+        pass
+
     last_err = None
     for m in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
@@ -219,8 +232,8 @@ Return ONLY valid JSON (no markdown fences):
             print(f"Generated story using model: {m}")
             return parsed
         except Exception as e:
-            print(f"Model {m} failed: {e}")
-            last_err = e
+            print(f"Model {m} failed: {e}", flush=True)
+            last_err = RuntimeError(f"Gemini model {m} failed: {e}")
     raise last_err
 
 
