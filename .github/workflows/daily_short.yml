@@ -2,9 +2,9 @@ name: BlockyWeird Daily USA Short
 
 on:
   schedule:
-    - cron: '13 18 * * *'  # 18:13 UTC = 11:13 PM PKT -> schedules for 12:00 AM PKT
-    - cron: '13 20 * * *'  # 20:13 UTC =  1:13 AM PKT -> schedules for  2:00 AM PKT
-    - cron: '13 22 * * *'  # 22:13 UTC =  3:13 AM PKT -> schedules for  4:00 AM PKT
+    - cron: '13 17 * * *'  # 17:13 UTC = 10:13 PM PKT -> schedules for 12:00 AM PKT
+    - cron: '13 19 * * *'  # 19:13 UTC = 12:13 AM PKT -> schedules for  2:00 AM PKT
+    - cron: '13 21 * * *'  # 21:13 UTC =  2:13 AM PKT -> schedules for  4:00 AM PKT
   workflow_dispatch:         # Manual "Run workflow" button
 
 permissions:
