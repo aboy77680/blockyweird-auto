@@ -86,16 +86,20 @@ def generate_story(used_topics):
         raise RuntimeError("Missing GEMINI_API_KEY or GROQ_API_KEY env var")
 
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
-    prompt = f"""You are directing a viral 35-55 second vertical 9:16 3D Roblox-style comedy Short ("Clap Town" / @GreenBroRants style) for YouTube Shorts ("BlockyWeird") using the Blocky Shorts Three.js engine.
+    prompt = f"""You are directing an engaging 55-65 second vertical 9:16 3D Roblox-style story Short ("Clap Town" / @GreenBroRants style) for YouTube Shorts ("BlockyWeird") using the Blocky Shorts Three.js engine.
 
 ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY):
 {used_list}
 
-STORY FORMULA & PACING:
+STORY FORMULA & PACING (60 SECONDS ENGAGING STORYTELLING):
 1. Title: 2-4 intriguing words + 1 emoji + #Shorts (e.g. "One Last Clap 👏 #Shorts", "The Sneeze Swap 🤧 #Shorts").
-2. Rule: "In this town, [absurd visible rule triggered by an everyday action]..."
-   - Arc: Hook (rule happens immediately in shot 1) -> 2-3 quick world examples on DIFFERENT sets -> one kid exploits/breaks it -> chaos/panic -> authority bans it (warning sign/stamp) -> deadpan callback punchline! NEVER end with "Subscribe", "Like", or a moral.
-3. Fast cuts: Write 16 to 24 fast shots (0.8-1.8s each). Each shot has `"lines"`: 1 to 3 short spoken chunks of 1-4 words (wrap 1 punchy keyword per shot in `*asterisks*` for yellow highlight, e.g. `["In this town,", "when you", "*clap...*"]`). Total ~105-150 words.
+2. Rule & Story Arc (MUST feel like a real gripping 60-second story):
+   - Hook (Shots 1-2): "In this town, [absurd visible rule + permanent/deadly consequence]..." — show it happening IMMEDIATELY!
+   - World Examples (Shots 3-7): 2 quick funny examples on DIFFERENT sets showing how the town lives with this rule.
+   - Personal Stakes (Shots 8-14): Narrator ("I") is on the losing end, and a friend/family member gets trapped by the rule!
+   - Loophole & Escalation (Shots 15-21): Narrator gets an idea (`bulb` + `sparkles`), exploits a clever loophole, and chaos spreads (`crowds`, `mood` flip to `night`, `stamp`, `sign`)!
+   - Climax & Deadpan Callback (Shots 22-28): Authority confrontation (`mayor` / `boss` / `teacher`) -> `crash` zoom deadpan callback punchline! NEVER end with "Subscribe", "Like", or a moral.
+3. Fast Cuts: Write 22 to 28 fast shots (1.5-2.5s each). Each shot has `"lines"`: 2 to 3 short spoken chunks of 2-4 words (wrap 1 punchy keyword per shot in `*asterisks*` for yellow highlight, e.g. `["In this town,", "when you", "*clap...*"]`). Total MUST be 160-195 words (~55-65 seconds spoken!).
 4. VISUAL = VOICE: Every shot's set, characters, actions, props, and pop-in graphics (`sign`, `stamp`, `bulb`, `sparkles`, `mood` flip) MUST match what its `"lines"` say!
 
 ENGINE CATALOGUE (USE ONLY THESE EXACT NAMES):
@@ -465,9 +469,15 @@ def main():
                 if not gen.get("topic") or not isinstance(gen.get("youtube"), dict):
                     raise ValueError("Missing topic or youtube metadata")
                 story = sanitize_story(gen.get("story"))
+                spoken_words = sum(
+                    len(str(ln).replace("*", "").split())
+                    for sh in story["shots"] for ln in sh["lines"]
+                )
+                if spoken_words < 120:
+                    raise ValueError(f"Story too short for 60s target ({spoken_words} words, need >= 120)")
 
                 slug = re.sub(r"[^a-z0-9_]+", "_", gen.get("slug", "short").lower()).strip("_") or "short"
-                date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
+                date_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M")
                 proj_name = f"{date_str}_{slug}"
                 proj_dir = os.path.join(PROJECTS_DIR, proj_name)
                 shutil.rmtree(proj_dir, ignore_errors=True)
@@ -514,14 +524,20 @@ def main():
         if not os.path.exists(out_mp4):
             raise FileNotFoundError(f"Expected rendered video missing: {out_mp4}")
 
-        # 6. Upload to YouTube scheduled for 4:00 AM PKT (23:00 UTC)
+        # 6. Upload to YouTube scheduled for next PKT slot: 12:00 AM (19:00 UTC), 2:00 AM (21:00 UTC), or 4:00 AM (23:00 UTC)
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
-        pub_dt = now_utc.replace(hour=23, minute=0, second=0, microsecond=0)
-        if pub_dt <= now_utc + timedelta(minutes=15):
-            pub_dt += timedelta(days=1)
+        candidates = []
+        for day_off in (0, 1):
+            base_day = now_utc + timedelta(days=day_off)
+            for utc_hr in (19, 21, 23):
+                cand = base_day.replace(hour=utc_hr, minute=0, second=0, microsecond=0)
+                if cand > now_utc + timedelta(minutes=15):
+                    candidates.append(cand)
+        pub_dt = min(candidates)
         publish_at = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        print(f"Scheduled YouTube publishAt: {publish_at} (UTC)", flush=True)
 
         yt = gen["youtube"]
         topic = gen["topic"]

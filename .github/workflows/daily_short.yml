@@ -2,7 +2,9 @@ name: BlockyWeird Daily USA Short
 
 on:
   schedule:
-    - cron: '17 14 * * *'  # 14:17 UTC = 7:17 PM PKT daily
+    - cron: '13 18 * * *'  # 18:13 UTC = 11:13 PM PKT -> schedules for 12:00 AM PKT
+    - cron: '13 20 * * *'  # 20:13 UTC =  1:13 AM PKT -> schedules for  2:00 AM PKT
+    - cron: '13 22 * * *'  # 22:13 UTC =  3:13 AM PKT -> schedules for  4:00 AM PKT
   workflow_dispatch:         # Manual "Run workflow" button
 
 permissions:
@@ -15,7 +17,7 @@ concurrency:
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 110
 
     steps:
       - name: Checkout repo
