@@ -356,7 +356,7 @@ def sanitize_v38_story(raw_story):
             prev_frames.append(shots[0]["frame"])
 
         prev_place = pname
-        beats.append({"line": line, "place": pname, "scene": "story", "shots": shots})
+        beats.append({"line": line, "place": pname, "style": "town", "scene": "story", "shots": shots})
 
     places = [p for p in place_map.values() if p["lines"]]
     # Compress consecutive line numbers into readable ranges
@@ -369,6 +369,7 @@ def sanitize_v38_story(raw_story):
         "format": "vertical",
         "fps": 30,
         "captions": True,
+        "captionWords": 1,
         "music": "audio/bg.mp3",
         "musicVolume": 0.14,
         "cast": cast,
