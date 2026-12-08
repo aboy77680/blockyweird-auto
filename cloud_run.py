@@ -15,23 +15,71 @@ RS_DIR = os.path.join(BASE_DIR, "roblox_shorts")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
 
+VALID_GENRES = {"comedy", "horror", "heartfelt", "action", "adventure", "heist"}
 VALID_PRESETS = {
     "kid", "girl", "boy", "dad", "mom", "grandma", "grandpa",
     "teacher", "cop", "baby sister", "baby brother", "doctor", "chef",
 }
+VALID_ROLES = {
+    "kid", "teen", "parent", "elder", "worker", "boss",
+    "tough", "cute", "costume", "adventurer", "star", "casual",
+}
+VALID_PERSONALITIES = {
+    "kind", "sweet", "cheerful", "silly", "calm", "smart", "nerdy", "sly",
+    "sneaky", "scheming", "grumpy", "strict", "stern", "shy", "nervous",
+    "cocky", "smug", "lazy", "sleepy", "bored", "tough", "mean", "villain", "brave",
+}
+VALID_STYLES = {"normal", "swagger", "sassy", "bouncy", "shy", "proper", "old", "tough", "sneaky"}
 VALID_BUILDS = {
-    "room:living", "room:classroom", "room:diner", "room:library", "room:bedroom",
+    "building:house:living room", "building:house:kitchen", "building:house:bedroom",
+    "room:living", "room:kitchen", "room:bedroom", "room:classroom", "room:diner",
+    "room:library", "room:office", "room:cafeteria", "room:gym", "room:hallway",
+    "room:shop", "room:museum", "room:club",
     "world:suburb", "world:meadow", "world:plaza", "world:city", "world:downtown",
     "world:oldtown", "world:market", "world:forest", "world:hills", "world:beach",
     "world:sports", "world:park", "world:campus", "world:space",
+    "city:house", "city:school", "city:store", "city:cafe", "city:diner", "city:police station",
 }
-VALID_FRAMES = {"wide", "medium", "face", "low", "top", "ots", "two"}
+VALID_CAMERAS = {
+    "front", "left", "right", "profile-left", "profile-right",
+    "low", "top", "wide", "two", "over",
+}
+VALID_FRAMES = {"wide", "medium", "face"}
+VALID_HOW = {
+    "establish", "action", "cause", "result", "reaction", "insert",
+    "metaphor", "whole", "empty", "plant", "payoff", "hold",
+    "scare", "reveal", "pov", "sightline", "chase",
+}
+VALID_TIMES = {"morning", "day", "noon", "evening", "night"}
 VALID_FACES = {
-    "neutral", "smile", "smirk", "frown", "sad", "angry", "determined", "oh",
-    "talk", "scream", "shout", "scared", "freezing", "cry", "happy", "sleep",
-    "grin", "cute", "wink", "love", "cool", "worried", "teeth", "dizzy",
-    "epic", "laugh", "squint", "bored", "tongue", "stare", "star", "spiral",
-    "fang", "shy", "xd", "shock", "sweat", "tear", "shine", "mad", "blank",
+    "angry", "blank", "bored", "buck", "cat", "confused", "cool", "crazy",
+    "cry", "cute", "dead", "determined", "dizzy", "epic", "fang", "fangs",
+    "freezing", "frown", "glasses", "grin", "happy", "hungry", "lash", "laugh",
+    "love", "mad", "nervous", "neutral", "oh", "peek", "sad", "scared",
+    "scream", "sharp", "shine", "shock", "shout", "shy", "sideeye", "sleep",
+    "smile", "smirk", "spiral", "squint", "star", "stare", "sweat", "talk",
+    "tear", "teeth", "tongue", "wink", "worried", "xd",
+}
+VALID_GESTURES = {
+    "bro_hook", "tada", "arms_up", "shock", "hands_on_head", "head_grab_point",
+    "arms_crossed", "point_accuse", "rant_fist", "hands_on_hips", "stomp_arms",
+    "hands_behind_head", "slump", "shrug", "facepalm", "think", "adore_chin",
+    "hug_self", "cute_lean", "selfie", "wave", "eat_at_face", "hold_up", "give",
+    "shove", "throw_windup", "throw_release", "reach_down", "lean_back_pull",
+    "cast", "kneel", "type", "clutch", "peek", "salute", "cane_stand", "write_lap", "rest",
+}
+VALID_LOOPS = {"shake", "sway", "scribble", "reel", "jitter", "wave", "nod", "laugh", "scoop"}
+VALID_SEQUENCES = {"jump", "slap", "knocked_back", "turn_around", "look_back", "sneak"}
+VALID_PROPS = {
+    "gold star", "star", "trophy", "medal", "heart", "money", "clock",
+    "phone", "trash bag", "slipper", "cake", "pizza", "crown", "gift",
+    "bulb", "bomb", "book", "ball", "zzz", "question", "exclaim",
+}
+VALID_SFX = {
+    "whoosh", "whoosh2", "swoosh", "click", "tick", "pop", "ting",
+    "camera", "snap", "break", "hit", "drop",
+    "crowd_cheer", "crowd_panic", "drip", "fire", "hiss",
+    "rain_heavy", "rain_light", "splash", "thunder",
 }
 
 
@@ -143,146 +191,143 @@ def _call_llm_json(prompt, temperature=0.85):
     raise last_err
 
 
-def generate_v38_story(used_topics):
+def _norm_word(w):
+    return re.sub(r"[^a-z0-9']", "", str(w or "").lower())
+
+
+def generate_world_script(used_topics):
+    """Stage 1: Write a tight 'In This World / In This Town' viral script built on filmable v3.8 props and actions."""
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
-    mode = "mystery" if len(used_topics) % 2 == 0 else "comedy"
+    mode = "horror" if len(used_topics) % 3 == 2 else ("adventure" if len(used_topics) % 3 == 1 else "comedy")
 
-    if mode == "mystery":
-        style_guide = """STYLE: FIRST-PERSON MYSTERY & PLOT-TWIST ROBLOX STORY ("In This Town" viral style, 8-10 lines, 65-100 words TOTAL):
-- Line 1-2: Absurd town rule/law + weird personal clue involving a visible prop (`pizza`, `phone`, `money`, `crown`, `cake`, `book`, `clock`).
-- Line 3-4: What happened to the last rule-breaker + someone sneaking out at night.
-- Line 5-7: Narrator follows them from an outdoor world into a secret indoor room.
-- Line 8-9: Shocking twist reveal + deadpan final punchline."""
+    if mode == "horror":
+        beat_shape = """GENRE: "horror" (creepy 'In This Town' mystery, 9-11 lines, 85-120 words TOTAL):
+- Line 1 (HOOK <= 8 words): "In this town, [short uncanny law or rule]."
+- Lines 2-3 (HOW IT WORKS + DEVICE): 2 quick physical examples + plant a visible prop (`clock`, `phone`, `bulb`, `trash bag`, `book`, `crown`) that returns at the climax.
+- Lines 4-6 (TURN): Someone breaks the rule or stays out past `night` on a street (`city:house` or `world:suburb`), seen through doors/windows or sneaky movement.
+- Lines 7-8 (REVEAL): Follow them indoors (`building:house:living room` or `room:bedroom`), twist flip (`scare`, `reveal`).
+- Lines 9-11 (LAST STING): Chilling callback punchline on the planted prop/rule."""
+    elif mode == "adventure":
+        beat_shape = """GENRE: "adventure" (strange world with one literal rule, 9-11 lines, 85-120 words TOTAL):
+- Line 1 (HOOK <= 8 words): "In this world, [short strange physical rule]."
+- Lines 2-3 (EXAMPLES + DEVICE): Show it hurting/helping twice using a repeatable `device` prop (`gold star`, `money`, `crown`, `pizza`, `clock`, `bomb`, `trophy`).
+- Lines 4-6 (ESCALATION): The narrator (`me`) bends the rule across a second and third place (`world:market`, `room:classroom`, `world:plaza`).
+- Lines 7-9 (REFRAME & CLIMAX): The rule bends back twice as hard; big physical payoff.
+- Lines 10-11 (CODA + QUESTION): Present-tense new normal + short 1-word-answer comment question."""
     else:
-        style_guide = """STYLE: DEADPAN ABSURD-RULE ROBLOX COMEDY (8-10 lines, 65-100 words TOTAL):
-- Line 1-2: Absurd physical town rule + instant exploit.
-- Line 3-5: Rule of three across 3 DIFFERENT places (`room:classroom`, `room:diner`, `room:living`, `world:market`) using visible props (`pizza`, `phone`, `money`, `trophy`, `bomb`, `cake`).
-- Line 6-7: Side effect turns chaotic + authority ban ("No. More. ...").
-- Line 8-9: Mundane trigger + massive payoff + dry callback button."""
+        beat_shape = """GENRE: "comedy" (absurd literal rule + ironic reversal, 9-11 lines, 85-120 words TOTAL):
+- Line 1 (HOOK <= 8 words): "In this town, [short absurd law]."
+- Lines 2-3 (HOW IT WORKS + DEVICE): 2 fast examples proving the rule literally happens on screen with a repeatable `device` prop (`money`, `gold star`, `pizza`, `slipper`, `trophy`, `cake`, `phone`, `bomb`, `question`).
+- Lines 4-6 (ESCALATION): Narrator (`me`) exploits it across 2-3 distinct places (`room:classroom`, `room:diner`, `city:store`, `building:house:living room`) until it goes too far.
+- Lines 7-9 (REVERSAL): Authority/rival steps in, rule flips on `me` in public.
+- Lines 10-11 (CODA + QUESTION): Dry deadpan callback punchline + 1-word-answer question (e.g. "Would you survive this rule?")."""
 
-    # Stage 1: Comedy/Mystery Writer (writes ONLY a tight, visual, prop-driven script)
-    writer_prompt = f"""You are a top viral Roblox Story Shorts writer. Write a razor-tight, high-retention 8-10 line script (65 to 100 words TOTAL).
+    writer_prompt = f"""You are a top YouTube Shorts writer specializing in the viral "In This Town / In This World" blocky 3D storytelling format.
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-{style_guide}
+{beat_shape}
 
-STRICT WRITING RULES:
-- Every line MUST describe something VISUALLY ACTABLE with these built-in 3D props: pizza, phone, money, crown, bomb, cake, trophy, medal, book, clock, gift, ball, star, heart.
-- Short, punchy spoken English (6-13 words per line). ZERO AI clichés ("Little did they know", "Chaos ensued", "Needless to say", "Subscribe", "Like").
-- End on a sharp deadpan twist or punchline.
+CRITICAL SCRIPT & VISUAL RULES (combine `script-rules.md` + `v3.8 DIRECTING.md`):
+1. SHORT PUNCHY SENTENCES: 9 to 11 lines total, 6 to 12 words per line (85 to 120 words TOTAL). First-person narrator (`me`), matter-of-fact dry tone, high stakes.
+2. RULE OF THREE & PLANT/PAYOFF: Plant one specific built-in prop (`"device"`) in lines 1-3 and bring it back in at least 4 lines (bigger each time, and again in the final line!).
+3. ONLY FILMABLE VISUALS: Every noun/verb MUST be visibly filmable with:
+   - Built-in props ONLY: {sorted(VALID_PROPS)}
+   - Valid places ONLY from: {sorted(VALID_BUILDS)}
+   - Clear physical actions: walk, run, sneak, sit, give, point, yell, cry, laugh, jump, trip, faint, hide, wave, shrug, throw, write, sleep, open door.
+   NEVER write unfilmable abstractions ("everyone's memories erased invisibly") — show an obvious physical gag on screen instead!
+4. ZERO AI CLICHES ("Little did they know", "Chaos ensued", "Subscribe"). Spoken numbers written as words.
+5. `cast`: 3 to 5 distinct characters. First character MUST be `"me"` (the narrator). Each has:
+   - `"name"`: lowercase alphanumeric (`me`, `mom`, `dad`, `bully`, `mayor`, `teacher`, `guard`, etc.)
+   - `"preset"` from {sorted(VALID_PRESETS)}
+   - `"role"` from {sorted(VALID_ROLES)}
+   - `"personality"` from {sorted(VALID_PERSONALITIES)}
+   - `"style"` from {sorted(VALID_STYLES)}
+   - `"why"`: 1 clear sentence explaining who they are in town.
+6. `places`: 3 distinct builds from {sorted(VALID_BUILDS)}. At least one indoor room (`building:house:living room`, `building:house:kitchen`, `room:classroom`, `room:diner`, `room:shop`, etc.) and one outdoor street/world (`city:house`, `city:school`, `city:store`, `world:suburb`, `world:market`, `world:plaza`, etc.).
 
 Return ONLY valid JSON:
 {{
   "topic": "Short 4-6 word premise",
   "slug": "short_slug",
+  "genre": "{mode}",
+  "premise": "One-line rule + ironic reversal",
+  "device": "pizza",
   "youtube": {{
-    "title": "Intriguing Hook Title + 1 emoji + #Shorts",
-    "description": "1 punchy hook line + #Shorts #RobloxStory #InThisTown #BlockyWeird #FunnyShorts",
-    "tags": ["roblox story", "in this town", "BlockyWeird", "roblox", "funny shorts"]
+    "title": "In This Town, ... (Intriguing Title) + 1 emoji + #Shorts",
+    "description": "1 punchy curiosity hook + #Shorts #InThisTown #RobloxStory #BlockyWeird",
+    "tags": ["in this town", "roblox story", "blocky 3d story", "BlockyWeird", "funny shorts"]
   }},
   "cast": [
-    {{"name": "me", "preset": "kid", "why": "the kid narrating and investigating the rule"}}
+    {{"name": "me", "preset": "kid", "role": "kid", "personality": "sly", "style": "normal", "why": "the kid narrating and testing the town rule"}}
   ],
   "places": [
-    {{"name": "the street", "lines": ["1-3"], "build": "world:suburb"}}
+    {{"name": "the street", "build": "city:house", "time": "day"}},
+    {{"name": "the living room", "build": "building:house:living room", "time": "day"}},
+    {{"name": "the classroom", "build": "room:classroom", "time": "day"}}
   ],
   "lines": [
-    {{"line": "Spoken line 1...", "place": "the street", "prop": "pizza"}}
+    {{
+      "line": "In this town, every lie spawns a flaming bomb.",
+      "place": "the street",
+      "time": "day",
+      "see": "In the street, me holds a ticking black bomb with a wide shock face.",
+      "how": ["establish", "plant"],
+      "props": ["bomb"]
+    }}
   ]
 }}"""
 
-    script = _call_llm_json(writer_prompt, temperature=0.92)
+    script = _call_llm_json(writer_prompt, temperature=0.9)
     lines = script.get("lines") or []
     if len(lines) < 6:
         raise ValueError(f"Stage 1 writer returned too few lines ({len(lines)})")
-
-    # Stage 2: Word-Synced Visual Director (matches every shot 1-to-1 with the exact spoken words!)
-    director_prompt = f"""You are the 3D Visual Director for `roblox-shorts` v3.8. Match EVERY spoken line word-for-word to exact 3D shots so what the viewer SEES matches what the narrator SAYS at every second!
-
-APPROVED CAST: {json.dumps(script.get("cast"), ensure_ascii=False)}
-APPROVED PLACES: {json.dumps(script.get("places"), ensure_ascii=False)}
-APPROVED LINES:
-{json.dumps(lines, indent=2, ensure_ascii=False)}
-
-STRICT RULES FOR `plan-scene.mjs` & `render.mjs`:
-1. `cast`: 2-5 characters. `"preset"` ONLY from `{sorted(VALID_PRESETS)}`. Keep `"why"` on every character.
-2. `places`: 3-4 DISTINCT places with DIFFERENT `"build"` values ONLY from `{sorted(VALID_BUILDS)}`. Cover every line 1..{len(lines)}.
-3. `beats`: Exact same {len(lines)} lines in the exact same order! Each beat has:
-   - `"line"`: exact spoken line from APPROVED LINES.
-   - `"place"`: exact name from `places`.
-   - `"style": "town"`, `"scene": "story"`.
-   - `"shots"`: 2-3 shots per beat:
-     * Shot 1: `"on": 0`. Whenever `place` changes from previous beat, Shot 1 MUST be `"frame": "wide"`.
-     * Shots 2+: `"on": "<exact_lowercase_word_from_this_beat_line>"` where the key action/reveal happens!
-     * `"frame"` ONLY from: `wide`, `medium`, `face`, `low`, `top`, `ots`, `two`. Never 3 identical frames in a row. Use `"face"` only on shock/fear/twist.
-     * `"who"`: non-empty list of cast names visibly acting in this shot.
-     * `"does"`: vivid physical action matching the exact spoken word (e.g. `"holds up the glowing pizza slice as everyone stares"`, `"sneaks past the streetlight looking over his shoulder"`). NEVER write `"stands and talks"`.
-     * `"face"`: expression ONLY from `{sorted(VALID_FACES)}` matching the emotion at that exact word!
-     * Optional `"has"`: `[{{"thing": "<prop>", "owner": "<who>"}}]` when a prop (`pizza`, `phone`, `money`, `crown`, `bomb`, `cake`, `trophy`, `book`, `clock`, `gift`, `ball`) is mentioned!
-
-Return ONLY valid JSON:
-{{
-  "title": {json.dumps(script.get("youtube", {}).get("title", "Roblox Story"))},
-  "format": "vertical",
-  "fps": 30,
-  "captions": true,
-  "captionWords": 1,
-  "music": "audio/bg.mp3",
-  "musicVolume": 0.14,
-  "cast": [...],
-  "places": [...],
-  "beats": [...]
-}}"""
-
-    directed = _call_llm_json(director_prompt, temperature=0.72)
-    return {
-        "topic": script.get("topic"),
-        "slug": script.get("slug"),
-        "youtube": script.get("youtube"),
-        "story": directed.get("story") if isinstance(directed.get("story"), dict) else directed,
-    }
+    return script
 
 
-def sanitize_v38_story(raw_story):
-    if not isinstance(raw_story, dict):
-        raise ValueError("story must be a JSON object")
-
-    raw_cast = raw_story.get("cast") or []
+def sanitize_stage1_script(script):
+    """Normalize Stage 1 script before TTS and world inspection."""
+    genre = script.get("genre") if script.get("genre") in VALID_GENRES else "comedy"
     cast = []
-    seen_cast = set()
-    for c in raw_cast:
+    seen = set()
+    for c in script.get("cast") or []:
         if not isinstance(c, dict):
             continue
         name = re.sub(r"[^a-z0-9_]", "", str(c.get("name", "")).lower()) or "kid"
-        if name in seen_cast:
+        if name in seen:
             continue
-        seen_cast.add(name)
+        seen.add(name)
         preset = c.get("preset") if c.get("preset") in VALID_PRESETS else "kid"
-        why = str(c.get("why") or "").strip()
-        if len(why) < 10:
-            why = f"the {preset} who plays a key role in this town story"
-        cast.append({"name": name, "preset": preset, "why": why})
-    if not cast:
-        cast = [
-            {"name": "me", "preset": "kid", "why": "the narrator experiencing the weird town rule"},
-            {"name": "friend", "preset": "boy", "why": "the friend who gets caught in the chaos"},
-        ]
-    cast_names = [c["name"] for c in cast]
+        role = c.get("role") if c.get("role") in VALID_ROLES else "kid"
+        pers = c.get("personality") if c.get("personality") in VALID_PERSONALITIES else "cheerful"
+        style = c.get("style") if c.get("style") in VALID_STYLES else "normal"
+        why = str(c.get("why") or "").strip() or f"the {preset} involved in the town rule"
+        cast.append({
+            "name": name,
+            "preset": preset,
+            "role": role,
+            "personality": pers,
+            "why": why,
+            "acting": {"style": style},
+        })
+    if not cast or cast[0]["name"] != "me":
+        cast = [c for c in cast if c["name"] != "me"]
+        cast.insert(0, {
+            "name": "me", "preset": "kid", "role": "kid", "personality": "sly",
+            "why": "the kid narrating and testing the town rule", "acting": {"style": "normal"},
+        })
+    if len(cast) < 2:
+        cast.append({
+            "name": "maya", "preset": "girl", "role": "kid", "personality": "cheerful",
+            "why": "the friend who watches the rule unfold", "acting": {"style": "bouncy"},
+        })
 
-    raw_beats = raw_story.get("beats") or []
-    if len(raw_beats) < 6:
-        raise ValueError(f"Too few beats ({len(raw_beats)})")
-
-    raw_places = raw_story.get("places") or []
-    place_map = {}
+    places = []
     used_builds = set()
-    fallback_builds = [
-        "world:suburb", "room:living", "room:classroom", "world:city",
-        "room:diner", "world:park", "room:bedroom", "world:market",
-    ]
-    for p in raw_places:
+    fallback_builds = ["city:house", "building:house:living room", "room:classroom", "world:market"]
+    place_map = {}
+    for p in script.get("places") or []:
         if not isinstance(p, dict) or not p.get("name"):
             continue
         pname = str(p["name"]).strip()
@@ -290,87 +335,707 @@ def sanitize_v38_story(raw_story):
         if not bld or bld in used_builds:
             bld = next((b for b in fallback_builds if b not in used_builds), "world:plaza")
         used_builds.add(bld)
-        item = {"name": pname, "lines": [], "build": bld}
-        if p.get("time") == "night":
-            item["time"] = "night"
+        item = {"name": pname, "build": bld, "lines": []}
+        if p.get("time") in VALID_TIMES:
+            item["time"] = p["time"]
+        places.append(item)
         place_map[pname] = item
 
-    if len(place_map) < 2:
-        place_map = {
-            "the street": {"name": "the street", "lines": [], "build": "world:suburb"},
-            "the living room": {"name": "the living room", "lines": [], "build": "room:living"},
-            "the classroom": {"name": "the classroom", "lines": [], "build": "room:classroom"},
-        }
+    if len(places) < 2:
+        places = [
+            {"name": "the street", "build": "city:house", "lines": []},
+            {"name": "the living room", "build": "building:house:living room", "lines": []},
+            {"name": "the classroom", "build": "room:classroom", "lines": []},
+        ]
+        place_map = {p["name"]: p for p in places}
     place_names = list(place_map.keys())
 
-    beats = []
-    prev_place = None
-    prev_frames = []
-    for idx, b in enumerate(raw_beats):
-        if not isinstance(b, dict):
+    clean_lines = []
+    for idx, ln in enumerate(script.get("lines") or []):
+        if not isinstance(ln, dict):
             continue
-        line = re.sub(r"\s+", " ", str(b.get("line", "")).replace("*", "")).strip()
-        if not line:
+        txt = re.sub(r"\s+", " ", str(ln.get("line", "")).replace("*", "")).strip()
+        if not txt:
             continue
-        pname = str(b.get("place", "")).strip()
+        pname = str(ln.get("place", "")).strip()
         if pname not in place_map:
             pname = place_names[min(idx // 3, len(place_names) - 1)]
-        place_map[pname]["lines"].append(idx + 1)
+        place_map[pname]["lines"].append(str(len(clean_lines) + 1))
+        tm = ln.get("time") if ln.get("time") in VALID_TIMES else place_map[pname].get("time", "day")
+        see = str(ln.get("see") or "").strip()
+        if len(see.split()) < 4:
+            see = f"In {pname}, {cast[0]['name']} reacts to the town rule."
+        how = [h for h in (ln.get("how") or []) if h in VALID_HOW]
+        if not how:
+            how = ["establish", "action"] if idx == 0 else ["action", "reaction"]
+        props = [p for p in (ln.get("props") or []) if p in VALID_PROPS]
+        clean_lines.append({
+            "line": txt, "place": pname, "time": tm,
+            "see": see, "how": how, "props": props,
+        })
 
-        words = [re.sub(r"[^a-z0-9'’]", "", w.lower()) for w in line.split()]
-        words = [w for w in words if w]
-        raw_shots = b.get("shots") or []
-        shots = []
-        used_on = set()
-        for sk, s in enumerate(raw_shots):
-            if not isinstance(s, dict):
+    places = [p for p in places if p["lines"]]
+    if not clean_lines:
+        raise ValueError("No valid lines after Stage 1 sanitization")
+
+    device = str(script.get("device") or "gold star").strip().lower()
+    return {
+        "topic": str(script.get("topic") or "Town Rule Secret"),
+        "slug": str(script.get("slug") or "town_rule"),
+        "genre": genre,
+        "premise": str(script.get("premise") or script.get("topic") or "One strange town rule."),
+        "device": device,
+        "youtube": script.get("youtube") if isinstance(script.get("youtube"), dict) else {},
+        "cast": cast,
+        "places": places,
+        "lines": clean_lines,
+    }
+
+
+def inspect_real_world(node_bin, stage1):
+    """Build a stub story so `render.mjs world` outputs exact furniture marks and room dimensions."""
+    main_who = stage1["cast"][0]["name"]
+    stub_beats = []
+    for ln in stage1["lines"]:
+        stub_beats.append({
+            "line": ln["line"],
+            "place": ln["place"],
+            "scene": "story",
+            "style": "town",
+            "shots": [{"on": 0, "frame": "wide", "who": [main_who], "face": "grin", "does": f"{main_who} walks in"}],
+        })
+    stub_story = {
+        "title": stage1["youtube"].get("title", "Roblox Story"),
+        "format": "vertical",
+        "fps": 30,
+        "captions": True,
+        "captionWords": 1,
+        "music": "audio/bg.mp3",
+        "musicVolume": 0.14,
+        "cast": stage1["cast"],
+        "places": stage1["places"],
+        "beats": stub_beats,
+    }
+    save_json(os.path.join(RS_DIR, "story.json"), stub_story)
+    world_txt = ""
+    world_json = {}
+    try:
+        run_cmd([node_bin, "plan-scene.mjs", "story", "--force"])
+        run_cmd([node_bin, "render.mjs", "world"])
+        wtxt_path = os.path.join(RS_DIR, "world.txt")
+        wjson_path = os.path.join(RS_DIR, "world.json")
+        if os.path.exists(wtxt_path):
+            with open(wtxt_path, "r", encoding="utf-8") as f:
+                world_txt = f.read()
+        if os.path.exists(wjson_path):
+            world_json = load_json(wjson_path, {}) or {}
+    except Exception as exc:
+        print(f"World inspection warning (using coordinate fallback marks): {exc}", flush=True)
+    return world_txt, world_json
+
+
+def _valid_marks_by_place(world_json):
+    marks = {}
+    for pl, info in (world_json or {}).items():
+        s = {"center"}
+        for pc in info.get("pieces") or []:
+            pid = pc.get("id")
+            if pid:
+                s.add(pid)
+                for mk in (pc.get("marks") or {}).keys():
+                    s.add(f"{pid}:{mk}")
+        marks[pl] = s
+    return marks
+
+
+def direct_v38_shots(stage1, timing_lines, world_txt):
+    """Stage 2: Generate full v3.8 `directed: true` visual choreography synced to exact voice timings."""
+    timed_lines = []
+    for i, ln in enumerate(stage1["lines"]):
+        tl = timing_lines[i] if i < len(timing_lines) else {"start": 0.0, "end": 3.0, "words": []}
+        dur = round(max(0.8, tl["end"] - tl["start"]), 2)
+        words = [
+            {"word": _norm_word(w["word"]), "t": round(float(w["start"]) - tl["start"], 2)}
+            for w in (tl.get("words") or []) if _norm_word(w["word"])
+        ]
+        timed_lines.append({
+            "index": i + 1,
+            "line": ln["line"],
+            "place": ln["place"],
+            "time": ln["time"],
+            "see": ln["see"],
+            "how": ln["how"],
+            "props": ln["props"],
+            "dur_s": dur,
+            "words_t": words,
+        })
+
+    director_prompt = f"""You are the Lead 3D Animation Director for `roblox-shorts` v3.8 in `"directed": true` mode.
+Every single visual comes ONLY from your structured JSON (`blocking`, `move`, `has`, `act`, `face`, `camera`, `frame`, `sfx`). The engine does NOT read free-text `"does"`.
+
+STORY METADATA:
+- genre: {stage1["genre"]}
+- premise: {stage1["premise"]}
+- device (MUST appear visibly 3+ times and in final beat): {stage1["device"]}
+- cast: {json.dumps(stage1["cast"], ensure_ascii=False)}
+
+ACTUAL GENERATED SETS & VALID FURNITURE MARKS (`world.txt`):
+{world_txt or "(Outdoor/open sets — use coordinate marks like [-2.5, 1], [2.5, 1], [0, -1] or 'center')"}
+
+SPOKEN LINES WITH EXACT WORD TIMINGS (`dur_s` and word offset `t` in seconds):
+{json.dumps(timed_lines, indent=2, ensure_ascii=False)}
+
+STRICT v3.8 DIRECTING RULES:
+1. CUT TIMING: Each shot >= 0.7s long! Shot 1 starts at `"on": 0`. Shots 2+ use `"on": "<exact_word_from_line>"` where consecutive cuts are >= 0.70s apart and last shot has >= 0.60s before `dur_s`.
+   - When `place` changes from previous line, Shot 1 MUST use `"frame": "wide"` (and `"camera": "wide"` or `"two"` or `"front"`).
+2. `blocking`: Give EVERY person in `who` a position in the place (`blocking` on line or shot):
+   `{{"me": {{"at": [-2.0, 1.0], "pose": "stand", "facing": "maya"}}}}`
+   - `at`: `"center"`, `[x, z]` (keep x within -5..5, z within -4..4 indoors), OR an EXACT mark listed in `world.txt` above (like `dining:a`, `sofa:1`, `desk`). NEVER invent furniture not in `world.txt`!
+   - `pose`: `"stand"` | `"sit"` | `"lie"`. Leave `"facing"` out or set `"facing": "<other_name>"` / `"camera"`.
+3. LIVE FACES & MOUTHS (ANTI-FREEZE RULE):
+   - EVERY shot has `"face": {{"<who>": "<emotion>"}}` ONLY from: {sorted(VALID_FACES)}.
+   - Characters MUST change expressions across cuts AND mid-shot on long shots (`>1.6s`) via `"act": {{"<who>": [{{"on": "<word>", "face": "<new_emotion>", "pose": "<gesture>"}}]}}`.
+   - Use `"talk": "<name>"` ONLY when a character in the shot is actually speaking dialogue on screen; omit `"talk"` during plain narration or set `"talk": ""`.
+4. REAL GESTURES, LOOPS, SEQUENCES & MOVEMENT:
+   - `"act"`: `{{"me": [{{"on": 0, "pose": "point_accuse"}}, {{"on": "<word>", "loop": "shake", "face": "shock"}}]}}`
+     * `pose` ONLY from {sorted(VALID_GESTURES)} (e.g. `point_accuse`, `hands_on_head`, `shrug`, `hold_up`, `give`, `shove`, `rant_fist`, `wave`, `facepalm`, `arms_up`, `peek`, `kneel`, `slump`, `type`, `write_lap`, `eat_at_face`, `tada`).
+     * `loop` ONLY from {sorted(VALID_LOOPS)}.
+     * `seq` ONLY from {sorted(VALID_SEQUENCES)}.
+     * Optional `reach`: `{{"armR": "<person_or_prop>"}}`, `rise`: 0..6, `drop`: 0..2, `tilt`: [-25..25, 0].
+   - `"move"`: `{{"me": {{"to": [2.5, 0], "speed": "walk"|"sneak"|"hurry"|"run", "pose": "stand"}}}}` OR `"leave"` | `"run off"` | `"faint"` | `"trip"` | `"hide"` | `{{"approach": "<name>", "run": true}}`.
+5. PROPS (`has`):
+   - `"has": [{{"thing": "<prop>", "hold": true|"hug"|"lift"|"up"|false, "owner": "<name>"}}]` (ONLY from {sorted(VALID_PROPS)}).
+   - ONLY ONE held prop per person at a time! If giving someone a new prop, drop/remove old one first (`"gone": true` or `"at": "table"`).
+   - Every prop/word in `"line"` that matches a `VALID_PROPS` item MUST appear in that line's `"has"`!
+6. CAMERA & SFX:
+   - `"subject"`: who/what the shot is about (`who[0]` or a prop in `"has"`). Never set a shot subject who isn't in `"who"` or `"has"`.
+   - `"camera"` ONLY from {sorted(VALID_CAMERAS)} (`two` requires 2+ people in `who`; `over` requires `"over": "<name_in_who>"` and 2+ people).
+   - `"frame"` ONLY from {sorted(VALID_FRAMES)} (`wide`, `medium`, `face`).
+   - `"sfx"` (sparingly on key impacts/reveals/storms/crowds!) ONLY from {sorted(VALID_SFX)}.
+
+Return ONLY valid JSON:
+{{
+  "beats": [
+    {{
+      "line": "exact spoken line 1",
+      "place": "the street",
+      "time": "day",
+      "see": "what sound-off viewer sees",
+      "how": ["establish", "plant"],
+      "blocking": {{"me": {{"at": [0, 1], "pose": "stand"}}}},
+      "shots": [
+        {{
+          "on": 0,
+          "who": ["me"],
+          "subject": "me",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {{"me": "smirk"}},
+          "has": [{{"thing": "bomb", "hold": true, "owner": "me"}}],
+          "act": {{"me": [{{"on": 0, "pose": "hold_up"}}]}},
+          "sfx": "pop"
+        }}
+      ]
+    }}
+  ]
+}}"""
+
+    return _call_llm_json(director_prompt, temperature=0.65)
+
+
+def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
+    """Deterministically enforce all v3.8 `directed: true` invariants so plan-scene & render.mjs pass cleanly."""
+    valid_marks = _valid_marks_by_place(world_json)
+    cast = stage1["cast"]
+    cast_names = [c["name"] for c in cast]
+    cast_set = set(cast_names)
+    places = stage1["places"]
+    place_set = {p["name"] for p in places}
+    raw_beats = raw_directed.get("beats") if isinstance(raw_directed, dict) else None
+    if not isinstance(raw_beats, list):
+        raw_beats = []
+
+    def sanitize_mark(place_name, raw_at, fallback_idx=0):
+        presets = [[-2.4, 1.2], [2.4, 1.2], [0.0, -1.5], [-3.2, -1.0], [3.2, -1.0]]
+        if isinstance(raw_at, list) and len(raw_at) >= 2:
+            try:
+                x = max(-6.5, min(6.5, float(raw_at[0])))
+                z = max(-5.0, min(5.0, float(raw_at[1])))
+                return [round(x, 2), round(z, 2)]
+            except Exception:
+                return presets[fallback_idx % len(presets)]
+        if isinstance(raw_at, str) and raw_at.strip():
+            s = raw_at.strip()
+            if s in valid_marks.get(place_name, {"center"}):
+                return s
+        return presets[fallback_idx % len(presets)]
+
+    def sanitize_act_map(raw_act, who_set, line_words_set):
+        if not isinstance(raw_act, dict):
+            return None
+        out = {}
+        for nm, keys in raw_act.items():
+            if nm not in who_set:
                 continue
-            frame = s.get("frame") if s.get("frame") in VALID_FRAMES else "medium"
+            arr = keys if isinstance(keys, list) else [keys]
+            clean_keys = []
+            for k in arr:
+                if isinstance(k, str) and k in VALID_GESTURES:
+                    clean_keys.append({"on": 0, "pose": k})
+                    continue
+                if not isinstance(k, dict):
+                    continue
+                ck = {}
+                on_v = k.get("on", 0)
+                if isinstance(on_v, (int, float)) and 0 <= float(on_v) <= 8:
+                    ck["on"] = round(float(on_v), 2)
+                elif isinstance(on_v, str) and _norm_word(on_v) in line_words_set:
+                    ck["on"] = _norm_word(on_v)
+                else:
+                    ck["on"] = 0
+                if isinstance(k.get("pose"), str) and k["pose"] in VALID_GESTURES:
+                    ck["pose"] = k["pose"]
+                if isinstance(k.get("loop"), str) and k["loop"] in VALID_LOOPS:
+                    ck["loop"] = k["loop"]
+                if isinstance(k.get("seq"), str) and k["seq"] in VALID_SEQUENCES:
+                    ck["seq"] = k["seq"]
+                if isinstance(k.get("face"), str) and k["face"] in VALID_FACES:
+                    ck["face"] = k["face"]
+                if isinstance(k.get("rise"), (int, float)) and 0 <= float(k["rise"]) <= 12:
+                    ck["rise"] = round(float(k["rise"]), 2)
+                if isinstance(k.get("drop"), (int, float)) and 0 <= float(k["drop"]) <= 3:
+                    ck["drop"] = round(float(k["drop"]), 2)
+                if k.get("ease") in {"cut", "snap", "smooth", "slow", "bounce"}:
+                    ck["ease"] = k["ease"]
+                if any(x in ck for x in ("pose", "loop", "seq", "face", "rise", "drop")):
+                    clean_keys.append(ck)
+            if clean_keys:
+                out[nm] = clean_keys
+        return out or None
+
+    ledger_blocking = {}  # place -> { name: mark }
+    place_held = {}       # place -> { owner: prop_name }
+    prev_place = None
+    prev_time = None
+    prev_face = {}        # name -> last face emotion
+    all_frames = []
+    face_shot_count = 0
+    gshot = {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.1)
+    distinct_faces = ["grin", "shock", "angry", "laugh", "scared", "sad", "wink", "determined"]
+    beats = []
+
+    for idx, s1 in enumerate(stage1["lines"]):
+        rb = raw_beats[idx] if idx < len(raw_beats) and isinstance(raw_beats[idx], dict) else {}
+        pname = rb.get("place") if rb.get("place") in place_set else s1["place"]
+        tm = rb.get("time") if rb.get("time") in VALID_TIMES else s1["time"]
+        see = str(rb.get("see") or s1["see"]).strip()
+        how = [h for h in (rb.get("how") or s1["how"]) if h in VALID_HOW] or list(s1["how"])
+        if idx > 0 and pname != prev_place and "establish" not in how:
+            how.insert(0, "establish")
+
+        tl = timing_lines[idx] if idx < len(timing_lines) else {"start": 0.0, "end": 3.0, "words": []}
+        line_start = float(tl["start"])
+        line_end = float(timing_lines[idx + 1]["start"]) if idx + 1 < len(timing_lines) else float(tl["end"]) + 0.3
+        dur = max(0.75, line_end - line_start)
+        want_shots = max(1, int(round(dur / gshot)))
+        most_shots = max(1, int(math.floor(dur / 0.62)))
+
+        word_pairs = [
+            (_norm_word(w["word"]), float(w["start"]))
+            for w in (tl.get("words") or []) if _norm_word(w["word"])
+        ]
+        line_words_all = [_norm_word(w) for w in s1["line"].split() if _norm_word(w)]
+        line_words_set = set(line_words_all)
+
+        def word_time(on_val, after_t):
+            if on_val == 0 or on_val is None:
+                return line_start
+            nw = _norm_word(on_val)
+            for wd, wt in word_pairs:
+                if wd == nw and wt > after_t + 1e-3:
+                    return wt
+            for wd, wt in word_pairs:
+                if wd == nw:
+                    return wt
+            return None
+
+        lb = ledger_blocking.setdefault(pname, {})
+        beat_blocking = {}
+        raw_bb = rb.get("blocking") if isinstance(rb.get("blocking"), dict) else {}
+        for k_i, (nm, binfo) in enumerate(raw_bb.items()):
+            if nm not in cast_set or not isinstance(binfo, dict):
+                continue
+            pose = binfo.get("pose") if binfo.get("pose") in {"stand", "sit", "lie"} else "stand"
+            at = sanitize_mark(pname, binfo.get("at"), k_i)
+            entry = {"at": at, "pose": pose}
+            if binfo.get("facing") == "camera" or binfo.get("facing") in cast_set:
+                entry["facing"] = binfo["facing"]
+            beat_blocking[nm] = entry
+            lb[nm] = entry
+
+        # Collect props explicitly named in the spoken line so say-it-show-it passes
+        line_lower = s1["line"].lower()
+        required_props = [p for p in VALID_PROPS if re.search(rf"\b{re.escape(p)}s?\b", line_lower)]
+
+        held = place_held.setdefault(pname, {})
+        raw_shots = rb.get("shots") if isinstance(rb.get("shots"), list) and rb["shots"] else [{}]
+        shots = []
+        last_cut_t = -99.0
+        used_on = set()
+
+        def pick_face(actor, offset=0):
+            f_prev = prev_face.get(actor)
+            for k in range(len(distinct_faces)):
+                cand_f = distinct_faces[(idx + offset + k) % len(distinct_faces)]
+                if cand_f != f_prev:
+                    return cand_f
+            return "shock"
+
+        for sk, rs in enumerate(raw_shots):
+            if not isinstance(rs, dict):
+                continue
+            if sk == 0:
+                on_val = 0
+                cut_t = line_start
+            else:
+                if len(shots) >= most_shots:
+                    continue
+                cand = _norm_word(rs.get("on", ""))
+                ct = word_time(cand, last_cut_t) if cand and cand not in used_on else None
+                if ct is None or (ct - last_cut_t) < 0.72 or (line_end - ct) < 0.58:
+                    # Find a clean timing-safe spoken word
+                    found = None
+                    for wd, wt in word_pairs[1:]:
+                        if len(wd) > 2 and wd not in used_on and (wt - last_cut_t) >= 0.72 and (line_end - wt) >= 0.58:
+                            found = (wd, wt)
+                            break
+                    if not found:
+                        continue
+                    cand, ct = found
+                used_on.add(cand)
+                on_val = cand
+                cut_t = ct
+
+            last_cut_t = cut_t
+            who_raw = rs.get("who") if isinstance(rs.get("who"), list) else ([rs.get("who")] if rs.get("who") else [])
+            who = []
+            for w in who_raw:
+                if w in cast_set and w not in who:
+                    who.append(w)
+            if not who and shots:
+                who = list(shots[-1]["who"])
+            if not who:
+                who = [cast_names[0]]
+
+            shot_blocking = {}
+            raw_sb = rs.get("blocking") if isinstance(rs.get("blocking"), dict) else {}
+            for w_i, w in enumerate(who):
+                if w in raw_sb and isinstance(raw_sb[w], dict):
+                    sb = raw_sb[w]
+                    at = sanitize_mark(pname, sb.get("at"), w_i)
+                    pose = sb.get("pose") if sb.get("pose") in {"stand", "sit", "lie"} else "stand"
+                    sbe = {"at": at, "pose": pose}
+                    if sb.get("facing") == "camera" or sb.get("facing") in cast_set:
+                        sbe["facing"] = sb["facing"]
+                    shot_blocking[w] = sbe
+                    lb[w] = sbe
+                elif w not in lb:
+                    at = sanitize_mark(pname, None, cast_names.index(w) if w in cast_names else w_i)
+                    sbe = {"at": at, "pose": "stand"}
+                    if sk == 0 and w not in beat_blocking:
+                        beat_blocking[w] = sbe
+                    else:
+                        shot_blocking[w] = sbe
+                    lb[w] = sbe
+
+            # Enforce face per actor + avoid repeating frozen faces across shots
+            raw_face = rs.get("face") if isinstance(rs.get("face"), dict) else {}
+            face_map = {}
+            for w_i, w in enumerate(who):
+                f = raw_face.get(w) if raw_face.get(w) in VALID_FACES else None
+                if not f or f == prev_face.get(w):
+                    f = pick_face(w, sk + w_i)
+                face_map[w] = f
+                prev_face[w] = f
+
+            frame = rs.get("frame") if rs.get("frame") in VALID_FRAMES else "medium"
+            camera = rs.get("camera") if rs.get("camera") in VALID_CAMERAS else "front"
             if sk == 0 and (idx == 0 or pname != prev_place):
                 frame = "wide"
-            if len(prev_frames) >= 2 and frame == prev_frames[-1] == prev_frames[-2] and frame != "medium":
+                camera = "two" if len(who) >= 2 else "wide"
+            if frame == "face" and face_shot_count >= max(2, len(all_frames) // 3):
                 frame = "medium"
-            if frame == "face" and sum(1 for f in prev_frames if f == "face") > max(2, len(prev_frames) // 3):
+            if len(all_frames) >= 2 and frame == all_frames[-1] == all_frames[-2] and frame != "medium":
                 frame = "medium"
+            if len(all_frames) >= 4 and all(x == "medium" for x in all_frames[-4:]) and frame == "medium":
+                frame = "wide"
 
-            on_val = 0 if sk == 0 else str(s.get("on", "")).strip().lower()
-            on_clean = re.sub(r"[^a-z0-9'’]", "", str(on_val))
-            if sk > 0:
-                if not on_clean or on_clean not in words or on_clean in used_on:
-                    cand = [w for w in words[1:] if w not in used_on]
-                    if not cand:
-                        continue
-                    on_clean = cand[min(len(cand) - 1, sk)]
-                used_on.add(on_clean)
-                on_val = on_clean
+            if camera == "two" and len(who) < 2:
+                camera = "front"
+            if camera == "over":
+                ov = rs.get("over") if rs.get("over") in who else (who[1] if len(who) > 1 else None)
+                if not ov or len(who) < 2:
+                    camera = "front"
+            if frame == "wide" and camera in {"front", "left", "right"} and sk == 0 and pname != prev_place:
+                camera = "wide"
 
-            who_raw = s.get("who") if isinstance(s.get("who"), list) else [s.get("who")]
-            who = [w for w in who_raw if w in seen_cast] or [cast_names[0]]
-            does = str(s.get("does") or "").strip()
-            if len(does) < 16 or "stand" in does.lower():
-                does = f"{who[0]} steps forward pointing excitedly across the room"
-            face = s.get("face") if s.get("face") in VALID_FACES else "grin"
-            shot_obj = {"on": on_val, "frame": frame, "who": who, "face": face, "does": does}
-            if isinstance(s.get("has"), list) and s["has"]:
-                shot_obj["has"] = s["has"]
+            subject = rs.get("subject") if rs.get("subject") in who else who[0]
+
+            # Sanitize props (`has`): max 1 held item per owner at a time!
+            has_list = []
+            raw_has = rs.get("has") if isinstance(rs.get("has"), list) else []
+            for h in raw_has:
+                if isinstance(h, str):
+                    h = {"thing": h, "hold": True, "owner": who[0]}
+                if not isinstance(h, dict):
+                    continue
+                th = str(h.get("thing", "")).lower().strip()
+                if th not in VALID_PROPS:
+                    continue
+                owner = h.get("owner") if h.get("owner") in cast_set else who[0]
+                item = {"thing": th}
+                if h.get("gone") is True:
+                    item["gone"] = True
+                    if held.get(owner) == th:
+                        held.pop(owner, None)
+                elif h.get("at") in {"table", "wall", "side"}:
+                    item["at"] = h["at"]
+                    item["owner"] = owner
+                    if held.get(owner) == th:
+                        held.pop(owner, None)
+                else:
+                    hold_v = h.get("hold")
+                    want_hold = hold_v if hold_v in {True, False, "hug", "lift", "up"} else True
+                    if want_hold:
+                        prev_h = held.get(owner)
+                        if prev_h and prev_h != th:
+                            has_list.append({"thing": prev_h, "gone": True})
+                        held[owner] = th
+                        item["hold"] = want_hold
+                        item["owner"] = owner
+                    else:
+                        item["hold"] = False
+                        item["owner"] = owner
+                has_list.append(item)
+
+            if sk == 0:
+                present_things = {h["thing"] for h in has_list if not h.get("gone")}
+                for rp in required_props:
+                    if rp not in present_things:
+                        prev_h = held.get(who[0])
+                        if prev_h and prev_h != rp:
+                            has_list.append({"thing": prev_h, "gone": True})
+                        held[who[0]] = rp
+                        has_list.append({"thing": rp, "hold": True, "owner": who[0]})
+
+            # Sanitize `move`
+            move_map = {}
+            raw_mv = rs.get("move") if isinstance(rs.get("move"), dict) else {}
+            for w, mv in raw_mv.items():
+                if w not in who:
+                    continue
+                if mv in {"leave", "run off", "faint", "trip", "hide"}:
+                    move_map[w] = mv
+                elif isinstance(mv, dict) and mv.get("approach") in cast_set and mv["approach"] != w:
+                    move_map[w] = {"approach": mv["approach"], **({"run": True} if mv.get("run") else {})}
+                elif isinstance(mv, dict) and "to" in mv:
+                    spd = mv.get("speed") if mv.get("speed") in {"sneak", "walk", "hurry", "run"} else "walk"
+                    to_m = sanitize_mark(pname, mv["to"], 1)
+                    pose_m = mv.get("pose") if mv.get("pose") in {"stand", "sit", "lie"} else "stand"
+                    move_map[w] = {"to": to_m, "speed": spd, "pose": pose_m}
+                    lb[w] = {"at": to_m, "pose": pose_m}
+
+            act_map = sanitize_act_map(rs.get("act"), set(who), line_words_set)
+
+            shot_obj = {
+                "on": on_val,
+                "who": who,
+                "subject": subject,
+                "camera": camera,
+                "frame": frame,
+                "face": face_map,
+            }
+            if camera == "over":
+                shot_obj["over"] = rs.get("over") if rs.get("over") in who else who[1]
+            if shot_blocking:
+                shot_obj["blocking"] = shot_blocking
+            if act_map:
+                shot_obj["act"] = act_map
+            if has_list:
+                shot_obj["has"] = has_list
+            if move_map:
+                shot_obj["move"] = move_map
+            if isinstance(rs.get("talk"), str) and (rs["talk"] == "" or rs["talk"] in who):
+                shot_obj["talk"] = rs["talk"]
+            if rs.get("sfx") in VALID_SFX:
+                shot_obj["sfx"] = rs["sfx"]
+
             shots.append(shot_obj)
-            prev_frames.append(frame)
+            all_frames.append(frame)
+            if frame == "face":
+                face_shot_count += 1
 
         if not shots:
-            shots = [{"on": 0, "frame": "wide" if (idx == 0 or pname != prev_place) else "medium", "who": [cast_names[0]], "face": "grin", "does": f"{cast_names[0]} walks forward gesturing toward the scene"}]
-            prev_frames.append(shots[0]["frame"])
+            w0 = cast_names[0]
+            if w0 not in lb:
+                lb[w0] = {"at": [0, 1.0], "pose": "stand"}
+                beat_blocking[w0] = lb[w0]
+            f0 = pick_face(w0, 0)
+            prev_face[w0] = f0
+            fr0 = "wide" if (idx == 0 or pname != prev_place) else "medium"
+            shots = [{
+                "on": 0, "who": [w0], "subject": w0, "camera": "wide" if fr0 == "wide" else "front",
+                "frame": fr0, "face": {w0: f0}, "act": {w0: [{"on": 0, "pose": "point_accuse"}]},
+            }]
+            all_frames.append(fr0)
+            last_cut_t = line_start
 
+        # Auto-fill additional reaction/angle cuts up to plan-check want_shots
+        cam_cycle = ["left", "right", "low", "front"]
+        gest_cycle = ["point_accuse", "shrug", "hands_on_head", "rant_fist", "arms_up"]
+        while len(shots) < min(want_shots, most_shots):
+            next_cands = [
+                (wd, wt) for wd, wt in word_pairs[1:]
+                if len(wd) > 2 and wd not in used_on and (wt - last_cut_t) >= 0.70 and (line_end - wt) >= 0.58
+            ]
+            if not next_cands:
+                break
+            wd, wt = next_cands[0]
+            used_on.add(wd)
+            last_cut_t = wt
+            prev_s = shots[-1]
+            actor = prev_s["who"][1] if len(prev_s["who"]) > 1 else prev_s["who"][0]
+            nf = pick_face(actor, len(shots))
+            prev_face[actor] = nf
+            fr = "medium" if prev_s["frame"] != "medium" else ("wide" if len(all_frames) % 3 == 0 else "medium")
+            shots.append({
+                "on": wd,
+                "who": [actor],
+                "subject": actor,
+                "camera": cam_cycle[(idx + len(shots)) % len(cam_cycle)],
+                "frame": fr,
+                "face": {actor: nf},
+                "act": {actor: [{"on": 0, "pose": gest_cycle[(idx + len(shots)) % len(gest_cycle)]}]},
+            })
+            all_frames.append(fr)
+
+        # Handle time jumps cleanly: prepend a clock insert if space allows, else keep consistent time
+        if idx > 0 and prev_time and tm != prev_time:
+            if len(shots) >= 2 and (word_time(shots[1]["on"], line_start) or 0) - line_start >= 0.72:
+                is_thing0 = shots[0].get("subject") not in shots[0].get("who", [])
+                if not is_thing0:
+                    t_map = {"morning": "8:00", "day": "12:00", "noon": "12:00", "evening": "18:00", "night": "21:30"}
+                    clock_shot = {
+                        "on": 0, "who": [], "subject": "clock", "camera": "front", "frame": "medium",
+                        "has": [{"thing": "clock", "at": "wall", "from": t_map.get(prev_time, "12:00"), "to": t_map.get(tm, "21:30"), "spin": 0.6}],
+                    }
+                    old0 = dict(shots[0])
+                    old0["on"] = shots[1]["on"]
+                    shots = [clock_shot, old0] + shots[2:]
+                if "insert" not in how:
+                    how.insert(0, "insert")
+            else:
+                tm = prev_time
+
+        # Ensure duration bounds never fail plan-check
+        beat_holds = len(shots) if len(shots) < want_shots else None
+
+        # Ensure every actor on a shot lasting >1.35s swaps face mid-shot so faceHold never complains
+        for sk, sh in enumerate(shots):
+            t0 = line_start if sk == 0 else (word_time(sh["on"], line_start) or line_start)
+            t1 = (word_time(shots[sk + 1]["on"], t0) if sk + 1 < len(shots) else None) or line_end
+            if (t1 - t0) > 1.35 and word_pairs:
+                mid_w = next(
+                    (wd for wd, wt in word_pairs if len(wd) > 2 and (t0 + 0.50) <= wt <= (t1 - 0.30)),
+                    None,
+                )
+                if mid_w:
+                    for a_i, actor in enumerate(sh["who"]):
+                        act_d = sh.setdefault("act", {})
+                        arr = act_d.setdefault(actor, [])
+                        if not any(isinstance(x, dict) and "face" in x for x in arr):
+                            alt_f = pick_face(actor, sk + a_i + 1)
+                            prev_face[actor] = alt_f
+                            arr.append({
+                                "on": mid_w,
+                                "face": alt_f,
+                                "pose": gest_cycle[(sk + a_i) % len(gest_cycle)],
+                            })
+
+        # Normalize `how` list so every listed picture type is backed by actual shots
+        prev_subj_last = beats[-1]["shots"][-1].get("subject") if beats else None
+        ev_str = json.dumps(shots)
+        valid_how = []
+        for h in how:
+            if h == "establish" and not (
+                (len(shots) > 0 and (shots[0].get("frame") == "wide" or shots[0].get("camera") in {"wide", "two", "top"}))
+                or (len(shots) > 1 and shots[0].get("subject") not in shots[0].get("who", []) and shots[1].get("frame") == "wide")
+            ):
+                continue
+            if h == "action" and not any(k in ev_str for k in ('"pose"', '"seq"', '"move"', '"loop"')):
+                continue
+            if h in {"cause", "result"} and len(shots) < 2:
+                continue
+            if h == "reaction" and not any(
+                len(q.get("who", [])) == 1 and q.get("frame", "medium") in {"face", "medium"}
+                and q.get("subject") != (shots[j - 1].get("subject") if j > 0 else prev_subj_last)
+                for j, q in enumerate(shots) if q.get("subject") in q.get("who", [])
+            ):
+                continue
+            if h == "insert" and not any(q.get("subject") not in q.get("who", []) for q in shots):
+                continue
+            if h in {"metaphor", "plant", "payoff"} and '"has"' not in ev_str:
+                continue
+            if h == "pov" and not any(q.get("camera") == "over" for q in shots):
+                continue
+            if h == "chase" and '"run"' not in ev_str and '"hurry"' not in ev_str and '"approach"' not in ev_str:
+                continue
+            if h not in valid_how:
+                valid_how.append(h)
+
+        if idx > 0 and pname != prev_place:
+            if shots[0].get("subject") not in shots[0].get("who", []) and "insert" not in valid_how:
+                valid_how.insert(0, "insert")
+            elif "establish" not in valid_how:
+                valid_how.insert(0, "establish")
+        if not valid_how:
+            valid_how = ["action"] if any(k in ev_str for k in ('"pose"', '"seq"', '"move"', '"loop"')) else ["reveal"]
+
+        beat_obj = {
+            "line": s1["line"],
+            "place": pname,
+            "scene": "story",
+            "style": "town",
+            "time": tm,
+            "see": see,
+            "how": valid_how,
+            "shots": shots,
+        }
+        if beat_blocking:
+            beat_obj["blocking"] = beat_blocking
+        if beat_holds is not None:
+            beat_obj["holds"] = beat_holds
+        beats.append(beat_obj)
         prev_place = pname
-        beats.append({"line": line, "place": pname, "style": "town", "scene": "story", "shots": shots})
+        prev_time = tm
 
-    places = [p for p in place_map.values() if p["lines"]]
-    # Compress consecutive line numbers into readable ranges
+    # Rebuild places[i].lines from final beats so places-check.mjs matches 100%
+    p_lines = {p["name"]: [] for p in places}
+    for b_i, b in enumerate(beats):
+        p_lines.setdefault(b["place"], []).append(str(b_i + 1))
+    final_places = []
     for p in places:
-        nums = sorted(set(p["lines"]))
-        p["lines"] = [str(n) if idx == 0 else str(n) for idx, n in enumerate(nums)]
+        if p_lines.get(p["name"]):
+            p_copy = dict(p)
+            p_copy["lines"] = p_lines[p["name"]]
+            final_places.append(p_copy)
 
     return {
-        "title": str(raw_story.get("title") or "Roblox Story"),
+        "directed": True,
+        "title": str(stage1["youtube"].get("title") or "In This Town... #Shorts"),
+        "genre": stage1["genre"],
+        "premise": stage1["premise"],
+        "device": stage1["device"],
         "format": "vertical",
         "fps": 30,
         "captions": True,
@@ -378,7 +1043,7 @@ def sanitize_v38_story(raw_story):
         "music": "audio/bg.mp3",
         "musicVolume": 0.14,
         "cast": cast,
-        "places": places,
+        "places": final_places,
         "beats": beats,
     }
 
@@ -510,35 +1175,6 @@ def synthesize_kokoro_adam_beats(story, vdir):
     return lines
 
 
-def fit_shots_to_voice_durations(story, timing_lines):
-    """Adjust shot count per beat to match plan-check.mjs exact duration bounds."""
-    for idx, beat in enumerate(story["beats"]):
-        if idx >= len(timing_lines):
-            break
-        dur = max(0.8, timing_lines[idx]["end"] - timing_lines[idx]["start"])
-        most = max(1, int(math.floor(dur / 0.6)))
-        want = max(1, int(round(dur / 1.1)))
-        shots = beat["shots"]
-        while len(shots) > most and len(shots) > 1:
-            shots.pop()
-        words = [re.sub(r"[^a-z0-9'’]", "", w.lower()) for w in beat["line"].split()]
-        words = [w for w in words if w]
-        used_on = {str(s.get("on", "")).lower() for s in shots[1:]}
-        while len(shots) < min(want, most):
-            cand = next((w for w in words[1:] if w not in used_on), None)
-            if not cand:
-                break
-            used_on.add(cand)
-            who = shots[-1]["who"]
-            shots.append({
-                "on": cand,
-                "frame": "medium" if shots[-1]["frame"] != "medium" else "low",
-                "who": who,
-                "face": "shock" if idx == len(story["beats"]) - 1 else "talk",
-                "does": f"{who[0]} reacts sharply and gestures toward the center",
-            })
-
-
 def main():
     if os.environ.get("CLIENT_SECRETS_JSON"):
         with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
@@ -554,34 +1190,52 @@ def main():
     out_mp4 = os.path.join(RS_DIR, "out", "video.mp4")
 
     try:
-        gen = None
-        story = None
+        stage1 = None
         for attempt in range(1, 5):
             try:
-                gen = generate_v38_story(used_topics)
-                if not gen.get("topic") or not isinstance(gen.get("youtube"), dict):
+                raw_script = generate_world_script(used_topics)
+                if not raw_script.get("topic") or not isinstance(raw_script.get("youtube"), dict):
                     raise ValueError("Missing topic or youtube metadata")
-                story = sanitize_v38_story(gen.get("story"))
-                words_total = sum(len(b["line"].split()) for b in story["beats"])
-                if words_total < 55:
+                stage1 = sanitize_stage1_script(raw_script)
+                words_total = sum(len(ln["line"].split()) for ln in stage1["lines"])
+                if words_total < 60:
                     raise ValueError(f"Story too short ({words_total} words)")
                 break
             except Exception as exc:
-                print(f"Story attempt {attempt} failed: {exc}", flush=True)
+                print(f"Stage 1 script attempt {attempt} failed: {exc}", flush=True)
                 if attempt == 4:
                     raise
                 time.sleep(4)
 
         shutil.rmtree(vdir, ignore_errors=True)
         shutil.rmtree(os.path.join(RS_DIR, "out"), ignore_errors=True)
+
+        # 1. Inspect generated 3D world furniture/marks for this script's cast & places
+        world_txt, world_json = inspect_real_world(node_bin, stage1)
+
+        # 2. Synthesize Kokoro Adam voiceover + Whisper word timings + mouth.json lip-sync
+        tts_stub = {
+            "fps": 30,
+            "beats": [{"line": ln["line"]} for ln in stage1["lines"]],
+        }
+        timing_lines = synthesize_kokoro_adam_beats(tts_stub, vdir)
+
+        # 3. Stage 2: Direct v3.8 structured shots aligned to real world marks & word timings
+        story = None
+        for d_attempt in range(1, 4):
+            try:
+                raw_dir = direct_v38_shots(stage1, timing_lines, world_txt)
+                story = sanitize_directed_story(stage1, raw_dir, timing_lines, world_json)
+                break
+            except Exception as exc:
+                print(f"Stage 2 directing attempt {d_attempt} failed: {exc}", flush=True)
+                if d_attempt == 3:
+                    raise
+                time.sleep(4)
+
         save_json(story_json_path, story)
 
-        # 1. Generate Adam (Kokoro) voiceover + Whisper word timestamps + mouth.json lip-sync
-        timing_lines = synthesize_kokoro_adam_beats(story, vdir)
-        fit_shots_to_voice_durations(story, timing_lines)
-        save_json(story_json_path, story)
-
-        # 2. Compile scenes/story.js from story.json plan -> validate -> render full video
+        # 4. Compile scenes/story.js from directed plan -> validate -> render full video
         run_cmd([node_bin, "plan-scene.mjs", "story", "--force"])
         run_cmd([node_bin, "render.mjs", "check"])
         run_cmd([node_bin, "render.mjs", "video"], retries=2, delay=5)
@@ -589,7 +1243,7 @@ def main():
         if not os.path.exists(out_mp4):
             raise FileNotFoundError(f"Expected rendered video missing: {out_mp4}")
 
-        # 3. Upload to YouTube scheduled for next PKT slot: 12:00 AM (19:00 UTC), 2:00 AM (21:00 UTC), or 4:00 AM (23:00 UTC)
+        # 5. Upload to YouTube scheduled for next PKT slot: 12:00 AM (19:00 UTC), 2:00 AM (21:00 UTC), or 4:00 AM (23:00 UTC)
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
@@ -604,8 +1258,8 @@ def main():
         publish_at = pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
         print(f"Scheduled YouTube publishAt: {publish_at} (UTC)", flush=True)
 
-        yt = gen["youtube"]
-        topic = gen["topic"]
+        yt = stage1["youtube"]
+        topic = stage1["topic"]
         title = yt.get("title") or f"{topic[:55]} #Shorts"
         desc = yt.get("description") or "#Shorts #RobloxStory #InThisTown #BlockyWeird #FunnyShorts"
         tags = yt.get("tags") or ["roblox story", "in this town", "BlockyWeird", "roblox", "funny shorts"]

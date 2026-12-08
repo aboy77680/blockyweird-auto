@@ -8,6 +8,8 @@ roblox_shorts/stills/
 roblox_shorts/.fk-gl
 __pycache__/
 *.mp3
+!roblox_shorts/audio/bg.mp3
 *.mp4
 *.wav
+!roblox_shorts/audio/sfx-kit/*.wav
 *.log

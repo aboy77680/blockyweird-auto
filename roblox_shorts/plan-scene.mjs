@@ -241,7 +241,7 @@ const WALK = /walk|run|sprint|rush|march|storm|enter|comes? in|arriv|leav|heads?
 // looks around" is not cooking, "the gamer" is not playing a game (cast names and preset names are taken out first)
 // who tells the story: story.json "narrator", else the cast member named me / I / narrator, else the one whose why says they tell it
 const NARRATOR = story.narrator ?? (cast.find((c) => /^(me|i|narrator|myself)$/i.test(c.name)) ?? cast.find((c) => /\b(tell(s|ing)?|narrat\w*)\b/i.test(c.why ?? '')))?.name ?? null
-const SFX_NAMES = ['whoosh', 'whoosh2', 'swoosh', 'click', 'tick', 'pop', 'ting', 'camera', 'snap', 'break', 'hit', 'drop']
+const SFX_NAMES = ['whoosh', 'whoosh2', 'swoosh', 'click', 'tick', 'pop', 'ting', 'camera', 'snap', 'break', 'hit', 'drop', 'crowd_cheer', 'crowd_panic', 'drip', 'fire', 'hiss', 'rain_heavy', 'rain_light', 'splash', 'thunder']
 const NAMES = [...new Set(cast.flatMap((c) => [c.name, c.preset].filter(Boolean)))].sort((a, b) => b.length - a.length)
 const verbs = (t) => NAMES.reduce((x, n) => x.replace(new RegExp(`\\b${String(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi'), 'someone'), String(t ?? ''))
 const pick = (rules, text, dflt) => (rules.find(([re]) => re.test(text)) ?? [null, dflt])[1]

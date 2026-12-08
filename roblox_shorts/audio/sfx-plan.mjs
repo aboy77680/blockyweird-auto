@@ -20,6 +20,9 @@ export const SOUNDS = {
   whoosh: ['whoosh-1.wav', 'transition'], whoosh2: ['whoosh-2.wav', 'transition'], swoosh: ['whoosh-3.wav', 'transition'],
   click: ['click.wav', 'kit'], tick: ['click.wav', 'subtle'], pop: ['pop.wav', 'soft'], ting: ['ting.wav', 'soft'],
   camera: ['camera.wav', 'impact'], snap: ['snap.wav', 'impact'], break: ['break.wav', 'impact'], hit: ['hit.wav', 'impact'], drop: ['drop.wav', 'subtle'],
+  crowd_cheer: ['crowd_cheer.wav', 'soft'], crowd_panic: ['crowd_panic.wav', 'impact'], drip: ['drip.wav', 'subtle'],
+  fire: ['fire.wav', 'soft'], hiss: ['hiss.wav', 'subtle'], rain_heavy: ['rain_heavy.wav', 'soft'],
+  rain_light: ['rain_light.wav', 'subtle'], splash: ['splash.wav', 'impact'], thunder: ['thunder.wav', 'impact'],
 }
 const RANK = { impact: 4, transition: 3, soft: 2, kit: 1.5, subtle: 1 }
 
