@@ -82,25 +82,7 @@ def _call_llm_json(prompt, temperature=0.85):
 
     last_err = None
     if api_key:
-        models = [
-            "gemini-2.5-pro",
-            "gemini-2.5-flash",
-            "gemini-3.1-flash-lite",
-            "gemini-2.5-flash-lite",
-            "gemini-flash-latest",
-        ]
-        try:
-            with urllib.request.urlopen(
-                f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=15
-            ) as mresp:
-                mdata = json.loads(mresp.read().decode("utf-8"))
-            for info in mdata.get("models", []):
-                name = str(info.get("name", "")).removeprefix("models/")
-                methods = info.get("supportedGenerationMethods") or []
-                if "generateContent" in methods and "flash" in name and name not in models:
-                    models.append(name)
-        except Exception:
-            pass
+        models = ["gemini-2.5-pro", "gemini-2.5-flash"]
 
         for m in models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
@@ -127,7 +109,7 @@ def _call_llm_json(prompt, temperature=0.85):
                 last_err = RuntimeError(f"Gemini model {m} failed: {e}")
 
     if groq_key:
-        groq_models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
+        groq_models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
         for gm in groq_models:
             payload = {
                 "model": gm,
@@ -166,42 +148,30 @@ def generate_v38_story(used_topics):
     mode = "mystery" if len(used_topics) % 2 == 0 else "comedy"
 
     if mode == "mystery":
-        style_guide = """STYLE: FIRST-PERSON MYSTERY & PLOT-TWIST ROBLOX STORY ("In This Town" viral style, 9-12 lines, 75-110 words TOTAL):
-- Line 1-2: Absurd town law + weird personal clue ("In this town, candy is illegal, but my mom comes home smelling like strawberries.")
-- Line 3-4: What happened to the last rule-breaker + Mom sneaking out at night.
-- Line 5-7: Narrator sneaks behind her through a different outdoor world into another building.
-- Line 8-10: Shocking discovery + plot-twist ending ("Welcome to book club.")."""
+        style_guide = """STYLE: FIRST-PERSON MYSTERY & PLOT-TWIST ROBLOX STORY ("In This Town" viral style, 8-10 lines, 65-100 words TOTAL):
+- Line 1-2: Absurd town rule/law + weird personal clue involving a visible prop (`pizza`, `phone`, `money`, `crown`, `cake`, `book`, `clock`).
+- Line 3-4: What happened to the last rule-breaker + someone sneaking out at night.
+- Line 5-7: Narrator follows them from an outdoor world into a secret indoor room.
+- Line 8-9: Shocking twist reveal + deadpan final punchline."""
     else:
-        style_guide = """STYLE: DEADPAN ABSURD-RULE ROBLOX COMEDY (9-12 lines, 75-110 words TOTAL):
-- Line 1-2: Absurd physical town rule + instant exploit ("In this town, when you yawn, day turns to night. One kid found a cheat code.")
-- Line 3-5: Rule of three across DIFFERENT places (classroom, diner, bedroom, street).
-- Line 6-8: Side effect turns chaotic + authority ban ("No. More. Yawning.").
-- Line 9-11: Mundane trigger + massive payoff + dry callback button."""
+        style_guide = """STYLE: DEADPAN ABSURD-RULE ROBLOX COMEDY (8-10 lines, 65-100 words TOTAL):
+- Line 1-2: Absurd physical town rule + instant exploit.
+- Line 3-5: Rule of three across 3 DIFFERENT places (`room:classroom`, `room:diner`, `room:living`, `world:market`) using visible props (`pizza`, `phone`, `money`, `trophy`, `bomb`, `cake`).
+- Line 6-7: Side effect turns chaotic + authority ban ("No. More. ...").
+- Line 8-9: Mundane trigger + massive payoff + dry callback button."""
 
-    prompt = f"""You are directing a viral vertical Roblox Story Short using the `roblox-shorts` v3.8 Three.js engine.
+    # Stage 1: Comedy/Mystery Writer (writes ONLY a tight, visual, prop-driven script)
+    writer_prompt = f"""You are a top viral Roblox Story Shorts writer. Write a razor-tight, high-retention 8-10 line script (65 to 100 words TOTAL).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
 {style_guide}
 
-STRICT ENGINE RULES (MUST FOLLOW SO `plan-scene.mjs` & `render.mjs check` PASS):
-1. `cast`: 2-5 named characters. Each has `"name"` (lowercase single word, e.g. `"me"`, `"mom"`, `"dad"`, `"teacher"`, `"cop"`) and `"preset"` ONLY from:
-   {sorted(VALID_PRESETS)}
-2. `places`: 3-4 DISTINCT places with DIFFERENT `"build"` values ONLY from:
-   {sorted(VALID_BUILDS)}
-   Every beat index `1..N` must be covered in `places[].lines`! Example: `[{{"name": "the street", "lines": ["1-3"], "build": "world:suburb"}}, {{"name": "the classroom", "lines": ["4-6"], "build": "room:classroom"}}]`.
-   Add `"time": "night"` on a place if it happens at night.
-3. `beats`: 9 to 12 lines (`75` to `115` spoken words TOTAL). Each beat has:
-   - `"line"`: 6-14 spoken English words (natural, punchy, zero AI clichés like "Little did they know" or "Chaos ensued" or "Subscribe").
-   - `"place"`: exact name from `places`.
-   - `"shots"`: 2-3 shots per beat.
-     * Shot 1 has `"on": 0`. Whenever `place` changes from the previous beat, Shot 1 MUST have `"frame": "wide"`.
-     * Shots 2+ have `"on": "<exact_lowercase_word_from_this_beat_line>"` (different word per shot!).
-     * `"frame"` ONLY from: `wide`, `medium`, `face`, `low`, `top`, `ots`, `two`. (Use `"face"` only for shock/fear/defeat, never >35% of shots, never 3 identical frames in a row.)
-     * `"who"`: non-empty list of character names from `cast`.
-     * `"does"`: vivid 5-12 word physical action (`"walks into the room pointing nervously"`, `"drops his backpack and backs away"`, `"slams her hands on the desk"` — NEVER `"stands and talks"`).
-     * `"face"`: expression ONLY from `{sorted(VALID_FACES)}` (vary faces to match emotion!).
+STRICT WRITING RULES:
+- Every line MUST describe something VISUALLY ACTABLE with these built-in 3D props: pizza, phone, money, crown, bomb, cake, trophy, medal, book, clock, gift, ball, star, heart.
+- Short, punchy spoken English (6-13 words per line). ZERO AI clichés ("Little did they know", "Chaos ensued", "Needless to say", "Subscribe", "Like").
+- End on a sharp deadpan twist or punchline.
 
 Return ONLY valid JSON:
 {{
@@ -212,35 +182,67 @@ Return ONLY valid JSON:
     "description": "1 punchy hook line + #Shorts #RobloxStory #InThisTown #BlockyWeird #FunnyShorts",
     "tags": ["roblox story", "in this town", "BlockyWeird", "roblox", "funny shorts"]
   }},
-  "story": {{
-    "title": "Short Title",
-    "format": "vertical",
-    "fps": 30,
-    "captions": true,
-    "music": "audio/bg.mp3",
-    "musicVolume": 0.14,
-    "cast": [
-      {{"name": "me", "preset": "kid", "why": "the curious kid narrating the story"}},
-      {{"name": "mom", "preset": "mom", "why": "the mom sneaking out every night"}}
-    ],
-    "places": [
-      {{"name": "the street", "lines": ["1-3"], "build": "world:suburb"}}
-    ],
-    "beats": [
-      {{
-        "line": "In this town, every time you yawn, day turns to night.",
-        "place": "the street",
-        "scene": "story",
-        "shots": [
-          {{"on": 0, "frame": "wide", "who": ["me"], "face": "grin", "does": "walks down the sunny sidewalk waving at neighbors"}},
-          {{"on": "yawn", "frame": "medium", "who": ["me"], "face": "sleep", "does": "stops and stretches his arms in a giant yawn"}},
-          {{"on": "night", "frame": "low", "who": ["me"], "face": "shock", "does": "looks up in shock as the sky turns dark"}}
-        ]
-      }}
-    ]
-  }}
+  "cast": [
+    {{"name": "me", "preset": "kid", "why": "the kid narrating and investigating the rule"}}
+  ],
+  "places": [
+    {{"name": "the street", "lines": ["1-3"], "build": "world:suburb"}}
+  ],
+  "lines": [
+    {{"line": "Spoken line 1...", "place": "the street", "prop": "pizza"}}
+  ]
 }}"""
-    return _call_llm_json(prompt, temperature=0.88)
+
+    script = _call_llm_json(writer_prompt, temperature=0.92)
+    lines = script.get("lines") or []
+    if len(lines) < 6:
+        raise ValueError(f"Stage 1 writer returned too few lines ({len(lines)})")
+
+    # Stage 2: Word-Synced Visual Director (matches every shot 1-to-1 with the exact spoken words!)
+    director_prompt = f"""You are the 3D Visual Director for `roblox-shorts` v3.8. Match EVERY spoken line word-for-word to exact 3D shots so what the viewer SEES matches what the narrator SAYS at every second!
+
+APPROVED CAST: {json.dumps(script.get("cast"), ensure_ascii=False)}
+APPROVED PLACES: {json.dumps(script.get("places"), ensure_ascii=False)}
+APPROVED LINES:
+{json.dumps(lines, indent=2, ensure_ascii=False)}
+
+STRICT RULES FOR `plan-scene.mjs` & `render.mjs`:
+1. `cast`: 2-5 characters. `"preset"` ONLY from `{sorted(VALID_PRESETS)}`. Keep `"why"` on every character.
+2. `places`: 3-4 DISTINCT places with DIFFERENT `"build"` values ONLY from `{sorted(VALID_BUILDS)}`. Cover every line 1..{len(lines)}.
+3. `beats`: Exact same {len(lines)} lines in the exact same order! Each beat has:
+   - `"line"`: exact spoken line from APPROVED LINES.
+   - `"place"`: exact name from `places`.
+   - `"style": "town"`, `"scene": "story"`.
+   - `"shots"`: 2-3 shots per beat:
+     * Shot 1: `"on": 0`. Whenever `place` changes from previous beat, Shot 1 MUST be `"frame": "wide"`.
+     * Shots 2+: `"on": "<exact_lowercase_word_from_this_beat_line>"` where the key action/reveal happens!
+     * `"frame"` ONLY from: `wide`, `medium`, `face`, `low`, `top`, `ots`, `two`. Never 3 identical frames in a row. Use `"face"` only on shock/fear/twist.
+     * `"who"`: non-empty list of cast names visibly acting in this shot.
+     * `"does"`: vivid physical action matching the exact spoken word (e.g. `"holds up the glowing pizza slice as everyone stares"`, `"sneaks past the streetlight looking over his shoulder"`). NEVER write `"stands and talks"`.
+     * `"face"`: expression ONLY from `{sorted(VALID_FACES)}` matching the emotion at that exact word!
+     * Optional `"has"`: `[{{"thing": "<prop>", "owner": "<who>"}}]` when a prop (`pizza`, `phone`, `money`, `crown`, `bomb`, `cake`, `trophy`, `book`, `clock`, `gift`, `ball`) is mentioned!
+
+Return ONLY valid JSON:
+{{
+  "title": {json.dumps(script.get("youtube", {}).get("title", "Roblox Story"))},
+  "format": "vertical",
+  "fps": 30,
+  "captions": true,
+  "captionWords": 1,
+  "music": "audio/bg.mp3",
+  "musicVolume": 0.14,
+  "cast": [...],
+  "places": [...],
+  "beats": [...]
+}}"""
+
+    directed = _call_llm_json(director_prompt, temperature=0.72)
+    return {
+        "topic": script.get("topic"),
+        "slug": script.get("slug"),
+        "youtube": script.get("youtube"),
+        "story": directed.get("story") if isinstance(directed.get("story"), dict) else directed,
+    }
 
 
 def sanitize_v38_story(raw_story):
@@ -348,7 +350,10 @@ def sanitize_v38_story(raw_story):
             if len(does) < 16 or "stand" in does.lower():
                 does = f"{who[0]} steps forward pointing excitedly across the room"
             face = s.get("face") if s.get("face") in VALID_FACES else "grin"
-            shots.append({"on": on_val, "frame": frame, "who": who, "face": face, "does": does})
+            shot_obj = {"on": on_val, "frame": frame, "who": who, "face": face, "does": does}
+            if isinstance(s.get("has"), list) and s["has"]:
+                shot_obj["has"] = s["has"]
+            shots.append(shot_obj)
             prev_frames.append(frame)
 
         if not shots:

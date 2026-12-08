@@ -84,6 +84,7 @@ jobs:
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
           FK_GL: software
+          FK_Q: "fk_ao=0&fk_bloom=0"
         run: python -u cloud_run.py
 
       - name: Save updated used_topics.json
