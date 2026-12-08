@@ -79,96 +79,11 @@ def notify_phone(title, message):
         print(f"Notification warning: {e}")
 
 
-def generate_story(used_topics):
+def _call_llm_json(prompt, temperature=0.85):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key and not groq_key:
         raise RuntimeError("Missing GEMINI_API_KEY or GROQ_API_KEY env var")
-
-    used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
-    prompt = f"""You are directing an engaging 55-65 second vertical 9:16 3D Roblox-style story Short ("Clap Town" / @GreenBroRants style) for YouTube Shorts ("BlockyWeird") using the Blocky Shorts Three.js engine.
-
-ALREADY USED TOPICS (DO NOT REPEAT OR CLOSELY COPY):
-{used_list}
-
-STORY FORMULA & PACING (60 SECONDS ENGAGING STORYTELLING):
-1. Title: 2-4 intriguing words + 1 emoji + #Shorts (e.g. "One Last Clap 👏 #Shorts", "The Sneeze Swap 🤧 #Shorts").
-2. Rule & Story Arc (MUST feel like a real gripping 60-second story):
-   - Hook (Shots 1-2): "In this town, [absurd visible rule + permanent/deadly consequence]..." — show it happening IMMEDIATELY!
-   - World Examples (Shots 3-7): 2 quick funny examples on DIFFERENT sets showing how the town lives with this rule.
-   - Personal Stakes (Shots 8-14): Narrator ("I") is on the losing end, and a friend/family member gets trapped by the rule!
-   - Loophole & Escalation (Shots 15-21): Narrator gets an idea (`bulb` + `sparkles`), exploits a clever loophole, and chaos spreads (`crowds`, `mood` flip to `night`, `stamp`, `sign`)!
-   - Climax & Deadpan Callback (Shots 22-28): Authority confrontation (`mayor` / `boss` / `teacher`) -> `crash` zoom deadpan callback punchline! NEVER end with "Subscribe", "Like", or a moral.
-3. Fast Cuts: Write 22 to 28 fast shots (1.5-2.5s each). Each shot has `"lines"`: 2 to 3 short spoken chunks of 2-4 words (wrap 1 punchy keyword per shot in `*asterisks*` for yellow highlight, e.g. `["In this town,", "when you", "*clap...*"]`). Total MUST be 160-195 words (~55-65 seconds spoken!).
-4. VISUAL = VOICE: Every shot's set, characters, actions, props, and pop-in graphics (`sign`, `stamp`, `bulb`, `sparkles`, `mood` flip) MUST match what its `"lines"` say!
-
-ENGINE CATALOGUE (USE ONLY THESE EXACT NAMES):
-- CAST ("cast"): 2-5 roles (e.g. "hero", "mia", "teacher", "mayor"). Each has `"preset"` from:
-  kid, girl, boy, dad, mom, grandma, grandpa, teacher, mayor, boss, worker, chef, doctor, dentist, cop, farmer, gamer, noob, king, robot, villain
-  Optional: `"expr"`, `"hold": "<prop>"`, `"hat": "cap|top|crown|beanie|fedora|chef|police"`, `"shirt": "#rrggbb"`.
-- SETS ("set") & SPOTS:
-  * plaza (spots: center, front, left, right, fountain, bench, podium, far; `setOpts: {{"stage": true}}` adds stage+podium)
-  * street (spots: sidewalk, center, road, left, right, door, crosswalk)
-  * living_room (spots: sofa, sofa2, center, tv, window, door)
-  * bedroom (spots: bed, bedside, center, window, door)
-  * classroom (spots: desk1..desk6, teacher, board, center; `setOpts: {{"board": "POP QUIZ"}}`)
-  * office (spots: desk1..desk6, center, cooler, window)
-  * farm (spots: barn, field, center, post, fence)
-  * clinic (spots: chair, doctor, center, door)
-  * studio (spots: center, left, right; `setOpts: {{"color": "#3a7bd5"}}`)
-- MOODS ("mood"): day, sunset, night
-- EXPRESSIONS ("expr"): smile, grin, happy, laugh, smirk, surprised, shock, scared, sad, cry, angry, furious, sleepy, asleep, yawn, strain, sus, love, dead, wink, nervous, blank, evil, cool, disgust, proud, dizzy, cringe, talk
-- ACTIONS ("do"): walk, run, sneak, slide, turn, sit, stand, lie, float, appear, vanish, clap, wave, point, cheer, jump, dance, bow, slam, facepalm, shrug, think, salute, flex, hug, kneel, yawn, stretch, tremble, shake, scared, cry, laugh, nod, headshake, look, talk, hold, fall, faint, spin, panic, type, eat
-- PROPS & ANIMALS ("props"): bulb, phone, book, paper, cup, pizza, trophy, money, gavel, mic, balloon, cake, alarm, laptop, sign, box, ball, car, chicken, rooster, dog, cat, tv, table, chair, podium, bed, tree, rock, sword
-- CAMERA: `{{"on": "hero", "shot": "medium|full|close|wide|extreme|cowboy|establishing", "angle": "eye|low|high", "from": "front|front-right|front-left|left|right", "move": "push|pull|crane-up|orbit-left|orbit-right|track-left|track-right|static"}}`
-  Optional `"crash": {{"at": "<word>", "dur": 0.35, "shot": "close"}}` or `"whip": {{"to": "mayor", "at": "<word>", "dur": 0.25, "shot": "medium"}}`.
-- FX ("fx"):
-  * `{{"punch": 0.18, "at": "<word>"}}` / `{{"shake": 0.08, "at": "<word>"}}`
-  * `{{"mood": "night", "at": "<word>"}}` (instant day/night flip!)
-  * `{{"sign": "NO CLAPPING", "at": "<word>"}}` (warning sign)
-  * `{{"stamp": "DISMISSED!", "at": "<word>"}}` (rubber stamp)
-  * `{{"bulb": true, "on": "hero", "at": "<word>"}}` / `{{"sparkles": true, "on": "hero", "at": "<word>"}}`
-
-Return ONLY valid JSON (no markdown fences):
-{{
-  "topic": "Short topic summary",
-  "slug": "short_slug",
-  "youtube": {{
-    "title": "Short Title 🔥 #Shorts",
-    "description": "2-line description with #Shorts #BlockyWeird #RobloxStory #WeirdRules #FunnyShorts",
-    "tags": ["BlockyWeird", "in this town", "roblox story", "3d animation", "funny shorts"]
-  }},
-  "story": {{
-    "title": "Short Title",
-    "fps": 30,
-    "style": {{"caption": {{"size": 50, "y": 0.725}}, "clapBursts": true, "saturate": 1.18}},
-    "cast": {{
-      "hero": {{"preset": "kid"}},
-      "teacher": {{"preset": "teacher"}},
-      "mayor": {{"preset": "mayor", "expr": "smirk"}}
-    }},
-    "shots": [
-      {{
-        "set": "plaza",
-        "mood": "day",
-        "lines": ["In this town,", "when you", "*clap...*"],
-        "cast": {{
-          "hero": {{
-            "spot": "front",
-            "do": [
-              {{"do": "walk", "at": 0, "to": "center", "dur": 0.8}},
-              {{"do": "clap", "at": "clap...", "dur": 0.6, "burst": true}},
-              {{"expr": "happy", "at": "clap...+0.05"}}
-            ]
-          }}
-        }},
-        "extras": {{"walkers": 6}},
-        "camera": {{"on": "hero", "shot": "full", "move": "push"}},
-        "fx": [{{"punch": 0.18, "at": "clap..."}}]
-      }}
-    ]
-  }}
-}}"""
 
     last_err = None
     if api_key:
@@ -196,7 +111,7 @@ Return ONLY valid JSON (no markdown fences):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9},
+                "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
             }
             req = urllib.request.Request(
                 url,
@@ -210,7 +125,7 @@ Return ONLY valid JSON (no markdown fences):
                 raw = data["candidates"][0]["content"]["parts"][0]["text"]
                 raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
                 parsed = json.loads(raw)
-                print(f"Generated story using Gemini model: {m}", flush=True)
+                print(f"LLM JSON via Gemini model: {m}", flush=True)
                 return parsed
             except Exception as e:
                 print(f"Gemini model {m} failed: {e}", flush=True)
@@ -223,7 +138,7 @@ Return ONLY valid JSON (no markdown fences):
                 "model": gm,
                 "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"},
-                "temperature": 0.85,
+                "temperature": temperature,
                 "max_tokens": 4096,
             }
             req = urllib.request.Request(
@@ -242,13 +157,133 @@ Return ONLY valid JSON (no markdown fences):
                 raw = data["choices"][0]["message"]["content"]
                 raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
                 parsed = json.loads(raw)
-                print(f"Generated story using Groq model: {gm}", flush=True)
+                print(f"LLM JSON via Groq model: {gm}", flush=True)
                 return parsed
             except Exception as e:
                 print(f"Groq model {gm} failed: {e}", flush=True)
                 last_err = RuntimeError(f"Groq model {gm} failed: {e}")
 
     raise last_err
+
+
+def generate_story(used_topics):
+    used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
+
+    # Stage 1: Tight deadpan comedy script (75-115 words, zero AI-slop filler)
+    writer_prompt = f"""You are a comedy Shorts writer (@GreenBroRants / "Clap Town" style). Write a razor-tight, deadpan 25-35 second script (75 to 110 words TOTAL) about a town with ONE absurd physical rule.
+
+DO NOT REPEAT THESE USED TOPICS:
+{used_list}
+
+MANDATORY 9-BEAT STRUCTURE (14-18 SHOTS TOTAL):
+1. Rule Hook (2 shots): "In this town, when you [everyday action]..." -> immediate visible physical consequence ("...day turns to night.").
+2. Exploit (1-2 shots): One lazy kid discovers it's a cheat code ("One kid found a cheat code.").
+3. Rule of Three (3 shots on 3 DIFFERENT sets — e.g. classroom, bedroom, clinic, office): Ultra-punchy fragments! Example: `"Pop quiz?"` / `"*Yawn.*"` / `"School's over."`
+4. The Turn (1 shot): `"But he forgot"` / `"*one thing.*"` (unexpected side effect).
+5. Chaos (2 shots): The side effect spreads town-wide (`flicker`, crowds, roosters/animals freaking out).
+6. Authority Ban (1-2 shots): Mayor at podium slams gavel: `"No. More. [Action]."`
+7. Tension (1-2 shots): Everyone holds it in, suffering (`strain` + `tremble`).
+8. Trigger (1-2 shots): The most mundane everyday thing breaks someone (teacher's boring lecture, alarm clock, spicy taco).
+9. Payoff + Dry Callback Button (2 shots): Town-wide chaos at max scale + dry deadpan final punchline calling back to an earlier character.
+
+ANTI-AI-SLOP RULES (STRICT):
+- TOTAL WORDS MUST BE 75 TO 110 WORDS. Never pad or explain!
+- Use fragments, staccato periods ("No. More. Yawning."), and ellipses before reveals ("when you", "*clap...*").
+- Each shot's `"lines"` = 2-3 chunks of 1-3 words max, with EXACTLY ONE `*keyword*` in asterisks per shot.
+- FORBIDDEN clichés: "Little did they know", "Chaos ensued", "Needless to say", "Moral of the story", "Subscribe", "Like", or generic adjectives ("crazy", "unbelievable", "shocking").
+
+Return ONLY valid JSON:
+{{
+  "topic": "Short 4-6 word premise",
+  "slug": "short_slug",
+  "youtube": {{
+    "title": "2-4 Word Title + 1 emoji + #Shorts",
+    "description": "1 punchy hook line + #Shorts #BlockyWeird #RobloxStory #FunnyShorts",
+    "tags": ["BlockyWeird", "in this town", "roblox story", "3d animation", "funny shorts"]
+  }},
+  "beats": [
+    {{"beat": "hook", "set": "plaza", "visual": "hero walks toward camera and claps -> punch-in", "lines": ["In this town,", "when you", "*clap...*"]}}
+  ]
+}}"""
+
+    script_data = _call_llm_json(writer_prompt, temperature=0.92)
+    beats = script_data.get("beats") or []
+    if len(beats) < 10:
+        raise ValueError(f"Writer returned too few beats ({len(beats)})")
+
+    # Stage 2: Three.js Director turns the approved beats into rich, dynamic choreography
+    director_prompt = f"""You are the 3D Three.js Director for Blocky Shorts. Convert this exact beat-by-beat script into a polished `story.json`. Keep EVERY shot's `"lines"` EXACTLY as written below.
+
+SCRIPT BEATS TO DIRECT:
+{json.dumps(beats, indent=2, ensure_ascii=False)}
+
+DIRECTOR QUALITY RULES:
+1. NEVER have 3 `"medium"` shots in a row! Alternate `full -> wide -> close -> medium -> establishing` with `low` / `high` angles on reveals and authority shots.
+2. EVERY shot needs camera motion (`push`, `pull`, `crane-up`, `orbit-left`, `orbit-right`, `track-right`) + `punch` or `crash` or `whip` on the `*asterisk*` word!
+3. USE RICH ENGINE FX WHERE THEY FIT:
+   - `{{"mood": "night", "at": "<word>"}}` for instant day/night flips
+   - `{{"flicker": true, "at": "<word>"}}` for chaos
+   - `{{"sign": "NO [ACTION]", "at": "<word>"}}` for bans
+   - `{{"stamp": "DISMISSED!", "at": "<word>"}}` or `"CLOSED!"` on Rule of Three beats
+   - `{{"bulb": true, "on": "hero", "at": "<word>"}}` + `{{"sparkles": true, "on": "hero", "at": "<word>"}}` on exploit
+   - `{{"title": "3 YEARS LATER", "at": 0}}` on final callback if time jumps
+4. Give cast distinct `"shirt"` hex colors and `"hat"` where fitting; give characters expressive `"expr"` and `"do"` animations synced to the `"*keyword*"`!
+
+ENGINE CATALOGUE (USE ONLY THESE EXACT NAMES):
+- CAST ("cast"): `"preset"` from: kid, girl, boy, dad, mom, grandma, grandpa, teacher, mayor, boss, worker, chef, doctor, dentist, cop, farmer, gamer, noob, king, robot, villain. Optional: `"expr"`, `"hold": "<prop>"`, `"hat": "cap|top|crown|beanie|fedora|chef|police"`, `"shirt": "#rrggbb"`.
+- SETS ("set") & SPOTS:
+  * plaza (spots: center, front, left, right, fountain, bench, podium, far; `setOpts: {{"stage": true}}`)
+  * street (spots: sidewalk, center, road, left, right, door, crosswalk)
+  * living_room (spots: sofa, sofa2, center, tv, window, door)
+  * bedroom (spots: bed, bedside, center, window, door)
+  * classroom (spots: desk1..desk6, teacher, board, center; `setOpts: {{"board": "POP QUIZ"}}`)
+  * office (spots: desk1..desk6, center, cooler, window)
+  * farm (spots: barn, field, center, post, fence)
+  * clinic (spots: chair, doctor, center, door)
+  * studio (spots: center, left, right; `setOpts: {{"color": "#3a7bd5"}}`)
+- MOODS ("mood"): day, sunset, night
+- EXPRESSIONS ("expr"): smile, grin, happy, laugh, smirk, surprised, shock, scared, sad, cry, angry, furious, sleepy, asleep, yawn, strain, sus, love, dead, wink, nervous, blank, evil, cool, disgust, proud, dizzy, cringe, talk
+- ACTIONS ("do"): walk, run, sneak, slide, turn, sit, stand, lie, float, appear, vanish, clap, wave, point, cheer, jump, dance, bow, slam, facepalm, shrug, think, salute, flex, hug, kneel, yawn, stretch, tremble, shake, scared, cry, laugh, nod, headshake, look, talk, hold, fall, faint, spin, panic, type, eat
+- PROPS & ANIMALS ("props"): bulb, phone, book, paper, cup, pizza, trophy, money, gavel, mic, balloon, cake, alarm, laptop, sign, box, ball, car, chicken, rooster, dog, cat, tv, table, chair, podium, bed, tree, rock, sword
+- CAMERA: `{{"on": "hero", "shot": "medium|full|close|wide|extreme|cowboy|establishing", "angle": "eye|low|high", "from": "front|front-right|front-left|left|right", "move": "push|pull|crane-up|orbit-left|orbit-right|track-left|track-right|static"}}` + optional `"crash"` / `"whip"`.
+
+Return ONLY valid JSON:
+{{
+  "story": {{
+    "title": {json.dumps(script_data.get("youtube", {}).get("title", "Blocky Short"))},
+    "fps": 30,
+    "style": {{"caption": {{"size": 50, "y": 0.725}}, "clapBursts": true, "saturate": 1.18}},
+    "cast": {{ "hero": {{"preset": "kid", "shirt": "#3b82f6"}} }},
+    "shots": [
+      {{
+        "set": "plaza",
+        "mood": "day",
+        "lines": ["In this town,", "when you", "*clap...*"],
+        "cast": {{
+          "hero": {{
+            "spot": "front",
+            "do": [
+              {{"do": "walk", "at": 0, "to": "center", "dur": 0.7}},
+              {{"do": "clap", "at": "clap...", "dur": 0.5, "burst": true}},
+              {{"expr": "happy", "at": "clap...+0.05"}}
+            ]
+          }}
+        }},
+        "extras": {{"walkers": 6}},
+        "camera": {{"on": "hero", "shot": "full", "move": "push"}},
+        "fx": [{{"punch": 0.18, "at": "clap..."}}]
+      }}
+    ]
+  }}
+}}"""
+
+    directed = _call_llm_json(director_prompt, temperature=0.75)
+    return {
+        "topic": script_data.get("topic"),
+        "slug": script_data.get("slug"),
+        "youtube": script_data.get("youtube"),
+        "story": directed.get("story") if isinstance(directed.get("story"), dict) else directed,
+    }
 
 
 def sanitize_story(story_raw):
@@ -423,7 +458,7 @@ def synthesize_kokoro_adam(text, wav_path):
             os.replace(dst + ".part", dst)
 
     tts = Kokoro(os.path.join(kdir, "kokoro-v1.0.onnx"), os.path.join(kdir, "voices-v1.0.bin"))
-    samples, sr = tts.create(text, voice="am_adam", speed=1.08, lang="en-us")
+    samples, sr = tts.create(text, voice="am_adam", speed=1.12, lang="en-us")
     sf.write(wav_path, np.asarray(samples, dtype=np.float32), sr)
 
 
@@ -473,8 +508,8 @@ def main():
                     len(str(ln).replace("*", "").split())
                     for sh in story["shots"] for ln in sh["lines"]
                 )
-                if spoken_words < 120:
-                    raise ValueError(f"Story too short for 60s target ({spoken_words} words, need >= 120)")
+                if spoken_words < 65 or len(story["shots"]) < 12:
+                    raise ValueError(f"Story too short ({spoken_words} words, {len(story['shots'])} shots)")
 
                 slug = re.sub(r"[^a-z0-9_]+", "_", gen.get("slug", "short").lower()).strip("_") or "short"
                 date_str = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M")
