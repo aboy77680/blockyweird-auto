@@ -382,6 +382,10 @@ def sanitize_story(story_raw):
             "from": cam_in.get("from", "front-right" if idx % 2 == 0 else "front-left"),
             "move": cam_in.get("move") if cam_in.get("move") in VALID_MOVES else "push",
         }
+        if len(clean_shots) >= 2 and cam["shot"] == clean_shots[-1]["camera"]["shot"] == clean_shots[-2]["camera"]["shot"]:
+            cam["shot"] = "close" if cam["shot"] != "close" else "wide"
+        if cam["move"] == "static":
+            cam["move"] = "push" if idx % 2 == 0 else "orbit-right"
         if isinstance(cam_in.get("crash"), dict):
             cam["crash"] = cam_in["crash"]
         if isinstance(cam_in.get("whip"), dict):
@@ -460,6 +464,35 @@ def synthesize_kokoro_adam(text, wav_path):
     tts = Kokoro(os.path.join(kdir, "kokoro-v1.0.onnx"), os.path.join(kdir, "voices-v1.0.bin"))
     samples, sr = tts.create(text, voice="am_adam", speed=1.12, lang="en-us")
     sf.write(wav_path, np.asarray(samples, dtype=np.float32), sr)
+
+
+def generate_bg_music(mp3_path, duration_s=50):
+    """Synthesize a clean, quirky pizzicato/marimba + soft bass loop (copyright-free)."""
+    import numpy as np
+    import soundfile as sf
+
+    sr = 44100
+    n = int(sr * duration_s)
+    t = np.arange(n, dtype=np.float32) / sr
+    # Quirky 116 BPM playful marimba pattern (C minor / Eb major groove)
+    step_dur = 60.0 / 116.0 / 2.0  # eighth note (~0.2586s)
+    notes = [261.63, 311.13, 392.00, 311.13, 349.23, 392.00, 466.16, 392.00]
+    bass = [130.81, 0, 155.56, 0, 174.61, 0, 196.00, 155.56]
+    step_idx = (t / step_dur).astype(np.int32)
+    step_t = t - step_idx * step_dur
+
+    freqs = np.array([notes[i % len(notes)] for i in step_idx], dtype=np.float32)
+    env = np.exp(-step_t * 14.0) * (1.0 - np.exp(-step_t * 220.0))
+    melody = (np.sin(2 * np.pi * freqs * step_t) + 0.35 * np.sin(4 * np.pi * freqs * step_t)) * env * 0.28
+
+    bfreqs = np.array([bass[i % len(bass)] for i in step_idx], dtype=np.float32)
+    benv = np.exp(-step_t * 7.5) * (bfreqs > 0)
+    sub = np.sin(2 * np.pi * bfreqs * step_t) * benv * 0.32
+
+    wav_tmp = mp3_path + ".wav"
+    sf.write(wav_tmp, np.clip(melody + sub, -0.9, 0.9), sr)
+    run_cmd(["ffmpeg", "-v", "error", "-y", "-i", wav_tmp, "-ac", "1", "-ar", "44100", "-b:a", "128k", mp3_path])
+    os.remove(wav_tmp)
 
 
 def whisper_word_alignment(audio_path, out_json):
@@ -551,7 +584,11 @@ def main():
         run_cmd([node_bin, "scripts/render.mjs", "check", proj_dir])
         run_cmd([node_bin, "scripts/render.mjs", "frames", proj_dir, "--fps", "30", "--workers", "2"], retries=2, delay=5)
 
-        # 5. Mix audio (-14 LUFS) & encode 720x1280 9:16 MP4
+        # 5. Add subtle quirky background music + mix audio (-14 LUFS) & encode 720x1280 9:16 MP4
+        try:
+            generate_bg_music(os.path.join(proj_dir, "audio", "music.mp3"), duration_s=50)
+        except Exception as mexc:
+            print(f"Background music generation skipped: {mexc}", flush=True)
         run_cmd([sys.executable, "scripts/bs.py", "mix", proj_dir])
         out_mp4 = os.path.join(proj_dir, "out", f"{proj_name}.mp4")
         run_cmd([sys.executable, "scripts/bs.py", "encode", proj_dir, "--out", out_mp4])
