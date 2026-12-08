@@ -1,0 +1,227 @@
+{
+  "kind": "comedy",
+  "cast": [
+    {
+      "name": "me",
+      "preset": "kid"
+    },
+    {
+      "name": "sis",
+      "preset": "baby sister"
+    },
+    {
+      "name": "sis2",
+      "preset": "baby sister"
+    },
+    {
+      "name": "dad",
+      "preset": "dad"
+    },
+    {
+      "name": "tinydad",
+      "preset": "baby brother"
+    },
+    {
+      "name": "mom",
+      "preset": "mom"
+    },
+    {
+      "name": "tinymom",
+      "preset": "baby sister"
+    },
+    {
+      "name": "mailman",
+      "preset": "cop"
+    },
+    {
+      "name": "tinymail",
+      "preset": "baby brother"
+    }
+  ],
+  "places": [
+    {
+      "name": "living room",
+      "lines": [
+        "1-3",
+        "5-8"
+      ],
+      "build": "room:living"
+    },
+    {
+      "name": "front yard",
+      "lines": [
+        4
+      ],
+      "build": "world:suburb"
+    }
+  ],
+  "beats": [
+    {
+      "line": "My baby sister can turn into anyone she looks at.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "me",
+            "sis"
+          ],
+          "does": "the kid grins and points at his baby sister sitting on the rug"
+        },
+        {
+          "on": "anyone",
+          "frame": "medium",
+          "who": [
+            "sis"
+          ],
+          "does": "sparkles burst around the baby as she grins"
+        }
+      ]
+    },
+    {
+      "line": "She looked at dad. Poof. Tiny dad.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "low",
+          "who": [
+            "sis",
+            "dad"
+          ],
+          "does": "the baby stares way up at dad towering over her"
+        },
+        {
+          "on": "poof",
+          "frame": "medium",
+          "who": [
+            "tinydad"
+          ],
+          "does": "a white cloud, and a tiny baby-sized dad pops out of it"
+        }
+      ]
+    },
+    {
+      "line": "She looked at mom, and started yelling about the dishes.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "mom"
+          ],
+          "does": "mom's smile drops as the baby looks right at her"
+        },
+        {
+          "on": "yelling",
+          "frame": "wide",
+          "who": [
+            "tinymom",
+            "mom"
+          ],
+          "does": "a tiny mom appears yelling with hands on hips while real mom steps back in shock"
+        }
+      ]
+    },
+    {
+      "line": "Then she saw the mailman, and ran off with all the mail.",
+      "place": "front yard",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "mailman"
+          ],
+          "does": "the mailman waves from the front path with his bag"
+        },
+        {
+          "on": "ran",
+          "frame": "medium",
+          "who": [
+            "tinymail",
+            "mailman"
+          ],
+          "does": "a tiny mailman sprints off past the real one and letters fly everywhere"
+        }
+      ]
+    },
+    {
+      "line": "Mom panicked and covered her eyes.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "mom",
+            "sis"
+          ],
+          "does": "mom rushes in screaming and covers the baby's eyes with both hands"
+        }
+      ]
+    },
+    {
+      "line": "But she peeked at the mirror.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "sis"
+          ],
+          "does": "the baby peeks at the tall mirror with a sly smirk"
+        }
+      ]
+    },
+    {
+      "line": "Now we have two babies.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "face",
+          "who": [
+            "me"
+          ],
+          "does": "the kid's jaw drops in shock"
+        },
+        {
+          "on": "two",
+          "frame": "medium",
+          "who": [
+            "sis",
+            "sis2"
+          ],
+          "does": "a cloud, and two identical babies grin side by side"
+        }
+      ]
+    },
+    {
+      "line": "Comment who she should copy next.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "me"
+          ],
+          "does": "the kid points at the camera and grins"
+        },
+        {
+          "on": "copy",
+          "frame": "medium",
+          "who": [
+            "sis",
+            "sis2"
+          ],
+          "does": "both babies turn and smirk at the camera"
+        }
+      ]
+    }
+  ]
+}

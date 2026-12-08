@@ -1,0 +1,268 @@
+{
+  "title": "Roblox Story",
+  "format": "vertical",
+  "fps": 30,
+  "captions": true,
+  "music": "audio/bg.mp3",
+  "musicVolume": 0.14,
+  "cast": [
+    {
+      "name": "me",
+      "preset": "kid",
+      "why": "the kid who plays a key role in this town story"
+    },
+    {
+      "name": "sis",
+      "preset": "baby sister",
+      "why": "the baby sister who plays a key role in this town story"
+    },
+    {
+      "name": "sis2",
+      "preset": "baby sister",
+      "why": "the baby sister who plays a key role in this town story"
+    },
+    {
+      "name": "dad",
+      "preset": "dad",
+      "why": "the dad who plays a key role in this town story"
+    },
+    {
+      "name": "tinydad",
+      "preset": "baby brother",
+      "why": "the baby brother who plays a key role in this town story"
+    },
+    {
+      "name": "mom",
+      "preset": "mom",
+      "why": "the mom who plays a key role in this town story"
+    },
+    {
+      "name": "tinymom",
+      "preset": "baby sister",
+      "why": "the baby sister who plays a key role in this town story"
+    },
+    {
+      "name": "mailman",
+      "preset": "cop",
+      "why": "the cop who plays a key role in this town story"
+    },
+    {
+      "name": "tinymail",
+      "preset": "baby brother",
+      "why": "the baby brother who plays a key role in this town story"
+    }
+  ],
+  "places": [
+    {
+      "name": "living room",
+      "lines": [
+        "1",
+        "2",
+        "3",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "build": "room:living"
+    },
+    {
+      "name": "front yard",
+      "lines": [
+        "4"
+      ],
+      "build": "world:suburb"
+    }
+  ],
+  "beats": [
+    {
+      "line": "My baby sister can turn into anyone she looks at.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "me",
+            "sis"
+          ],
+          "face": "grin",
+          "does": "the kid grins and points at his baby sister sitting on the rug"
+        },
+        {
+          "on": "anyone",
+          "frame": "medium",
+          "who": [
+            "sis"
+          ],
+          "face": "grin",
+          "does": "sparkles burst around the baby as she grins"
+        }
+      ]
+    },
+    {
+      "line": "She looked at dad. Poof. Tiny dad.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "low",
+          "who": [
+            "sis",
+            "dad"
+          ],
+          "face": "grin",
+          "does": "the baby stares way up at dad towering over her"
+        },
+        {
+          "on": "poof",
+          "frame": "medium",
+          "who": [
+            "tinydad"
+          ],
+          "face": "grin",
+          "does": "a white cloud, and a tiny baby-sized dad pops out of it"
+        }
+      ]
+    },
+    {
+      "line": "She looked at mom, and started yelling about the dishes.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "mom"
+          ],
+          "face": "grin",
+          "does": "mom's smile drops as the baby looks right at her"
+        },
+        {
+          "on": "yelling",
+          "frame": "wide",
+          "who": [
+            "tinymom",
+            "mom"
+          ],
+          "face": "grin",
+          "does": "a tiny mom appears yelling with hands on hips while real mom steps back in shock"
+        }
+      ]
+    },
+    {
+      "line": "Then she saw the mailman, and ran off with all the mail.",
+      "place": "front yard",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "mailman"
+          ],
+          "face": "grin",
+          "does": "the mailman waves from the front path with his bag"
+        },
+        {
+          "on": "ran",
+          "frame": "medium",
+          "who": [
+            "tinymail",
+            "mailman"
+          ],
+          "face": "grin",
+          "does": "a tiny mailman sprints off past the real one and letters fly everywhere"
+        }
+      ]
+    },
+    {
+      "line": "Mom panicked and covered her eyes.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "mom",
+            "sis"
+          ],
+          "face": "grin",
+          "does": "mom rushes in screaming and covers the baby's eyes with both hands"
+        }
+      ]
+    },
+    {
+      "line": "But she peeked at the mirror.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "sis"
+          ],
+          "face": "grin",
+          "does": "the baby peeks at the tall mirror with a sly smirk"
+        }
+      ]
+    },
+    {
+      "line": "Now we have two babies.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "face",
+          "who": [
+            "me"
+          ],
+          "face": "grin",
+          "does": "the kid's jaw drops in shock"
+        },
+        {
+          "on": "two",
+          "frame": "medium",
+          "who": [
+            "sis",
+            "sis2"
+          ],
+          "face": "grin",
+          "does": "a cloud, and two identical babies grin side by side"
+        }
+      ]
+    },
+    {
+      "line": "Comment who she should copy next.",
+      "place": "living room",
+      "scene": "story",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "me"
+          ],
+          "face": "grin",
+          "does": "the kid points at the camera and grins"
+        },
+        {
+          "on": "copy",
+          "frame": "medium",
+          "who": [
+            "sis",
+            "sis2"
+          ],
+          "face": "grin",
+          "does": "both babies turn and smirk at the camera"
+        }
+      ]
+    }
+  ]
+}

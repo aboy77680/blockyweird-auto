@@ -1,8 +1,13 @@
 client_secrets.json
 token.json
 projects/
-blocky_shorts/projects/
+roblox_shorts/node_modules/
+roblox_shorts/voice/
+roblox_shorts/out/
+roblox_shorts/stills/
+roblox_shorts/.fk-gl
 __pycache__/
 *.mp3
 *.mp4
+*.wav
 *.log

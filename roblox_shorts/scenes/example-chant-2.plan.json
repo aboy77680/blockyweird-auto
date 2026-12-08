@@ -1,0 +1,239 @@
+{
+  "title": "Detention for Missing the Huss",
+  "kind": "chant",
+  "places": [
+    {
+      "name": "the meadow",
+      "lines": [
+        1,
+        2
+      ],
+      "build": "world:meadow"
+    },
+    {
+      "name": "the diner",
+      "lines": [
+        3
+      ],
+      "build": "room:diner"
+    },
+    {
+      "name": "the classroom",
+      "lines": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "build": "room:classroom"
+    }
+  ],
+  "beats": [
+    {
+      "line": "My aunt started a dance. Huss! Huss!",
+      "place": "the meadow",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "Aunt Nia winds up in the meadow",
+          "who": [
+            "Nia"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "low",
+          "does": "Nia punches one fist into the air",
+          "who": [
+            "Nia"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "medium",
+          "does": "Nia snaps into a second dance move",
+          "who": [
+            "Nia"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "I thought nobody would copy her. The whole picnic did. Huss!",
+      "place": "the meadow",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "does": "The kid shrugs at Nia",
+          "who": [
+            "Nia",
+            "Jules"
+          ]
+        },
+        {
+          "on": "picnic",
+          "frame": "wide",
+          "does": "The picnic crew starts moving in sync",
+          "who": [
+            "Nia"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "low",
+          "does": "Nia leads the picnic crew through a fist pump",
+          "who": [
+            "Nia"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "At the diner, even the cook dropped the beat. Huss! Huss!",
+      "place": "the diner",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "The cook steps into the aisle of the diner",
+          "who": [
+            "Cook"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "low",
+          "does": "The cook hits the move alongside Nia",
+          "who": [
+            "Nia",
+            "Cook"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "medium",
+          "does": "The cook grins and hits the next move",
+          "who": [
+            "Cook"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "At school, our teacher pointed at me. Stop that right now.",
+      "place": "the classroom",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "The teacher turns toward the kid in the classroom",
+          "who": [
+            "Jules",
+            "Teacher"
+          ]
+        },
+        {
+          "on": "pointed",
+          "frame": "medium",
+          "does": "The teacher jabs a finger toward the kid",
+          "who": [
+            "Jules",
+            "Teacher"
+          ]
+        },
+        {
+          "on": "stop",
+          "frame": "low",
+          "does": "The teacher leans in with an angry glare",
+          "who": [
+            "Teacher"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "I said, Sir, that's your foot tapping. Huss!",
+      "place": "the classroom",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "does": "The kid gestures toward the teacher",
+          "who": [
+            "Jules",
+            "Teacher"
+          ]
+        },
+        {
+          "on": "foot",
+          "frame": "wide",
+          "does": "The teacher tries to hide his tapping foot",
+          "who": [
+            "Teacher"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "low",
+          "does": "The teacher gives in and hits the dance move",
+          "who": [
+            "Teacher"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "Then the whole class joined in. Huss! Huss!",
+      "place": "the classroom",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "The class forms a dance line behind the teacher",
+          "who": [
+            "Teacher"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "low",
+          "does": "The teacher leads a synchronized fist pump",
+          "who": [
+            "Teacher"
+          ]
+        },
+        {
+          "on": "Huss",
+          "frame": "wide",
+          "does": "The class snaps into the next move together",
+          "who": [
+            "Nia"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "He gave me detention. For being off beat.",
+      "place": "the classroom",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "does": "The teacher lifts a detention slip",
+          "who": [
+            "Teacher"
+          ]
+        },
+        {
+          "on": "for",
+          "frame": "insert",
+          "does": "The detention slip reveals the reason is being off beat",
+          "who": "thing",
+          "text": "DETENTION — Reason: OFF BEAT"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "title": "My Little Brother Stamps Everything MINE!",
+  "kind": "comedy",
+  "places": [
+    {
+      "name": "living room",
+      "lines": [
+        "1-2",
+        "6-7"
+      ],
+      "build": "room:living",
+      "models": [
+        "pizza-slice-ddfb9d",
+        "laundry-basket-16ed8e"
+      ]
+    },
+    {
+      "name": "front yard",
+      "lines": [
+        "3-5"
+      ],
+      "build": "world:suburb",
+      "models": [
+        "skateboard-667a82",
+        "laundry-basket-16ed8e"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "line": "My little brother has a magic stamp. Anything he stamps MINE slides right over to him.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "The little brother raises a purple stamp beside a giant pizza slice",
+          "who": [
+            "brother"
+          ]
+        },
+        {
+          "on": "Anything",
+          "frame": "low",
+          "does": "The brother lowers the stamp toward the pizza",
+          "who": [
+            "brother"
+          ]
+        },
+        {
+          "on": "slides",
+          "frame": "insert",
+          "does": "The pizza slice shoots sideways with violet sparks",
+          "who": "thing",
+          "text": "THE"
+        }
+      ]
+    },
+    {
+      "line": "I said, dude, that's my last slice! He stamped it again and pulled it even closer.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "does": "The older sibling points indignantly toward the pizza",
+          "who": [
+            "sibling"
+          ]
+        },
+        {
+          "on": "stamped",
+          "frame": "insert",
+          "does": "A second purple flash sends the slice sliding again",
+          "who": "thing",
+          "text": "A"
+        },
+        {
+          "on": "closer",
+          "frame": "medium",
+          "does": "The brother throws up his arms beside his prize",
+          "who": [
+            "brother"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "Then he spotted my skateboard out front. One stamp and it rolled straight into his parking spot.",
+      "place": "front yard",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "The brother steps toward a skateboard on the front walk",
+          "who": [
+            "brother"
+          ]
+        },
+        {
+          "on": "stamp",
+          "frame": "low",
+          "does": "The brother thrusts the stamp at the board",
+          "who": [
+            "brother"
+          ]
+        },
+        {
+          "on": "rolled",
+          "frame": "insert",
+          "does": "The skateboard rolls across the path and brakes",
+          "who": "thing",
+          "text": "THE"
+        }
+      ]
+    },
+    {
+      "line": "He goes, I own everything now. I said, bro, you still rent a booster seat.",
+      "place": "front yard",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "low",
+          "does": "The brother lifts his stamp like a trophy",
+          "who": [
+            "brother"
+          ]
+        },
+        {
+          "on": "said",
+          "frame": "medium",
+          "does": "The older sibling jabs a thumb toward the tiny brother",
+          "who": [
+            "brother",
+            "sibling"
+          ]
+        },
+        {
+          "on": "booster",
+          "frame": "face",
+          "does": "The brother's smug smile drops",
+          "who": [
+            "brother"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "Mom came outside with the laundry. She goes, oh good, I was looking for a volunteer.",
+      "place": "front yard",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "Mom steps into the yard beside an overflowing laundry basket",
+          "who": [
+            "mom"
+          ]
+        },
+        {
+          "on": "good",
+          "frame": "medium",
+          "does": "Mom points down at the basket with a knowing smile",
+          "who": [
+            "mom"
+          ]
+        },
+        {
+          "on": "volunteer",
+          "frame": "face",
+          "does": "The brother recoils and drops his arms",
+          "who": [
+            "brother"
+          ]
+        }
+      ]
+    },
+    {
+      "line": "She grabbed his stamp and marked the whole basket. It slid right back to him.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "does": "Mom brandishes the purple stamp beside the laundry basket",
+          "who": [
+            "mom"
+          ]
+        },
+        {
+          "on": "marked",
+          "frame": "low",
+          "does": "Mom brings the stamp down over the laundry",
+          "who": [
+            "mom"
+          ]
+        },
+        {
+          "on": "slid",
+          "frame": "insert",
+          "does": "The full basket slides across the rug in a violet flash",
+          "who": "thing",
+          "text": "THE"
+        }
+      ]
+    },
+    {
+      "line": "He whispered, can I stamp it YOURS? Mom said, sure. Your chores.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "face",
+          "does": "The brother puts a hand to his cheek in dismay",
+          "who": [
+            "brother"
+          ]
+        },
+        {
+          "on": "Mom",
+          "frame": "medium",
+          "does": "Mom folds into a smug pose and points back toward the laundry",
+          "who": [
+            "mom"
+          ]
+        },
+        {
+          "on": "chores",
+          "frame": "insert",
+          "does": "The laundry basket sits beneath a bold YOUR CHORES label",
+          "who": "thing",
+          "text": "THE"
+        }
+      ]
+    }
+  ]
+}

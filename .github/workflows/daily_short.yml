@@ -44,16 +44,24 @@ jobs:
             sleep 5
           done
 
-      - name: Cache Headless Chrome
-        id: cache-chrome
+      - name: Cache Node modules & Puppeteer Chrome
+        id: cache-node
         uses: actions/cache@v4
         with:
-          path: ~/.cache/puppeteer
-          key: chrome-headless-shell-stable
+          path: |
+            roblox_shorts/node_modules
+            ~/.cache/puppeteer
+          key: roblox-v38-node-${{ hashFiles('roblox_shorts/package.json') }}
 
-      - name: Install Headless Chrome if not cached
-        if: steps.cache-chrome.outputs.cache-hit != 'true'
-        run: npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
+      - name: Install Node packages & Puppeteer Chrome
+        if: steps.cache-node.outputs.cache-hit != 'true'
+        working-directory: roblox_shorts
+        run: |
+          for i in 1 2 3; do
+            npm install --no-fund --no-audit --loglevel=error && break
+            echo "npm retry $i..."
+            sleep 5
+          done
 
       - name: Cache Kokoro TTS models (am_adam)
         uses: actions/cache@v4
@@ -64,20 +72,18 @@ jobs:
       - name: Install Python packages
         run: |
           for i in 1 2 3; do
-            pip install numpy faster-whisper kokoro-onnx soundfile edge-tts google-api-python-client google-auth-oauthlib && break
+            pip install numpy kokoro-onnx soundfile faster-whisper edge-tts google-api-python-client google-auth-oauthlib && break
             echo "pip retry $i..."
             sleep 5
           done
 
-      - name: Verify blocky-shorts setup
-        run: bash blocky_shorts/scripts/setup.sh
-
-      - name: Run daily Blocky Shorts video generation & YouTube upload
+      - name: Run daily Roblox Shorts v3.8 generation & YouTube upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+          FK_GL: software
         run: python -u cloud_run.py
 
       - name: Save updated used_topics.json

@@ -1,0 +1,239 @@
+{
+  "title": "My dad SHRINKS every time he brags!",
+  "kind": "comedy",
+  "places": [
+    {
+      "name": "living room",
+      "lines": [
+        "1-3"
+      ],
+      "build": "room:living",
+      "seed": 529
+    },
+    {
+      "name": "front walk",
+      "lines": [
+        "4-7"
+      ],
+      "build": "world:suburb",
+      "theme": "pastel",
+      "seed": 3517149
+    }
+  ],
+  "beats": [
+    {
+      "line": "My dad SHRINKS every time he brags. He found out the hard way.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad struts into the living room"
+        },
+        {
+          "on": "shrinks",
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad shrinks in a burst of sparkles"
+        },
+        {
+          "on": "found",
+          "frame": "face",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad stares down in shock"
+        }
+      ]
+    },
+    {
+      "line": "Dad flexed. “Check out these muscles. I could lift this whole house!”",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad flexes both arms"
+        },
+        {
+          "on": "muscles",
+          "frame": "low",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad raises both fists to show off his muscles"
+        },
+        {
+          "on": "could",
+          "frame": "wide",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad points at the ceiling and flexes"
+        }
+      ]
+    },
+    {
+      "line": "Poof! His sleeves got longer than his legs. He blamed the laundry.",
+      "place": "living room",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad shrinks and his sleeves droop past his knees"
+        },
+        {
+          "on": "longer",
+          "frame": "wide",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad shakes his floppy sleeves"
+        },
+        {
+          "on": "blamed",
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad shrugs and points at his sleeve"
+        }
+      ]
+    },
+    {
+      "line": "Outside, he told Mom, “I am still the tallest person on this block.”",
+      "place": "front walk",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "wide",
+          "who": [
+            "dad",
+            "mom"
+          ],
+          "does": "Dad walks up to Mom on the front walk"
+        },
+        {
+          "on": "still",
+          "frame": "low",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad raises a hand to brag about his height"
+        },
+        {
+          "on": "block",
+          "frame": "face",
+          "who": [
+            "mom"
+          ],
+          "does": "Mom stares down at Dad"
+        }
+      ]
+    },
+    {
+      "line": "Poof! Dad shrank again. I said, “Bro, your sleeves need their own sidewalk.”",
+      "place": "front walk",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad shrinks again in a burst of sparkles"
+        },
+        {
+          "on": "said",
+          "frame": "medium",
+          "who": [
+            "kid"
+          ],
+          "does": "The kid points at Dad and smirks"
+        },
+        {
+          "on": "sleeves",
+          "frame": "wide",
+          "who": [
+            "dad",
+            "kid"
+          ],
+          "does": "Dad lifts his floppy sleeves as the kid laughs"
+        }
+      ]
+    },
+    {
+      "line": "Dad looked up at me and grinned. “Well, at least nobody is shorter than me.”",
+      "place": "front walk",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad tilts his head up with a grin"
+        },
+        {
+          "on": "least",
+          "frame": "low",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad points his thumb at his chest"
+        },
+        {
+          "on": "shorter",
+          "frame": "face",
+          "who": [
+            "kid"
+          ],
+          "does": "The kid gasps as Dad starts glowing"
+        }
+      ]
+    },
+    {
+      "line": "Poof! Now Mom keeps him in her pocket. He says it is a penthouse.",
+      "place": "front walk",
+      "shots": [
+        {
+          "on": 0,
+          "frame": "medium",
+          "who": [
+            "dad"
+          ],
+          "does": "Dad shrinks one last time in a burst of sparkles"
+        },
+        {
+          "on": "pocket",
+          "frame": "medium",
+          "who": [
+            "mom",
+            "dad"
+          ],
+          "does": "Tiny Dad peeks out of Mom’s jacket pocket"
+        },
+        {
+          "on": "says",
+          "frame": "medium",
+          "who": [
+            "mom",
+            "dad"
+          ],
+          "does": "Tiny Dad throws both hands up from his pocket penthouse"
+        }
+      ]
+    }
+  ]
+}

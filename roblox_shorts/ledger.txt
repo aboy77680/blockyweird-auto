@@ -1,0 +1,24 @@
+line 1 at living room: "My baby sister can turn into anyone she looks at."
+  people: (no blocking)
+  things: (none)
+line 2 at living room: "She looked at dad. Poof. Tiny dad."
+  people: (no blocking)
+  things: (none)
+line 3 at living room: "She looked at mom, and started yelling about the dishes."
+  people: (no blocking)
+  things: (none)
+line 4 at front yard: "Then she saw the mailman, and ran off with all the mail."
+  people: (no blocking)
+  things: (none)
+line 5 at living room: "Mom panicked and covered her eyes."
+  people: (no blocking)
+  things: (none)
+line 6 at living room: "But she peeked at the mirror."
+  people: (no blocking)
+  things: (none)
+line 7 at living room: "Now we have two babies."
+  people: (no blocking)
+  things: (none)
+line 8 at living room: "Comment who she should copy next."
+  people: (no blocking)
+  things: (none)
