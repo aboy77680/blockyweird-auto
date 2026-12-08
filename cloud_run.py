@@ -75,6 +75,67 @@ VALID_PROPS = {
     "phone", "trash bag", "slipper", "cake", "pizza", "crown", "gift",
     "bulb", "bomb", "book", "ball", "zzz", "question", "exclaim",
 }
+VALID_CUSTOM_PROPS = {
+    "anger cloud", "shock lines", "sweat drops", "tumbleweed", "microphone",
+    "speech bubble", "thought bubble", "question marks", "chant bubbles",
+}
+SCREEN_OVERLAY_PROPS = {
+    "anger cloud", "shock lines", "sweat drops",
+    "speech bubble", "thought bubble", "question marks", "chant bubbles",
+}
+VALID_THINGS = VALID_PROPS | VALID_CUSTOM_PROPS
+
+# Locked recurring Xenost-style family & school universe cast so viewers recognize characters every Short
+XENOST_CAST_ROSTER = {
+    "me": {
+        "name": "me", "preset": "kid", "role": "teen", "personality": "sly",
+        "outfit": "3xnp5p8svd", "hair": "10644617308", "face": "dots-teeth",
+        "why": "the sarcastic narrator who always bends the rule until it backfires",
+        "acting": {"style": "normal", "energy": 1.35},
+    },
+    "bro": {
+        "name": "bro", "preset": "kid", "role": "kid", "personality": "silly",
+        "outfit": "gc5z4d2xtr", "hair": "12342594369", "face": "cute-teeth",
+        "why": "my chaotic little brother who takes every stunt ten times too far",
+        "acting": {"style": "bouncy", "energy": 1.45},
+    },
+    "mom": {
+        "name": "mom", "preset": "mom", "role": "parent", "personality": "strict",
+        "outfit": "6trw8pkwvc", "face": "brows-teeth",
+        "why": "no-nonsense mom who enforces house rules at warp speed with a slipper",
+        "acting": {"style": "sassy", "energy": 1.3},
+    },
+    "dad": {
+        "name": "dad", "preset": "dad", "role": "parent", "personality": "tough",
+        "outfit": "xv2sj2qfbn", "face": "stern-plain",
+        "why": "deadpan flannel dad who stays calm until the whole house explodes",
+        "acting": {"style": "tough", "energy": 1.2},
+    },
+    "principal": {
+        "name": "principal", "preset": "teacher", "role": "boss", "personality": "stern",
+        "outfit": "rx2325hwvf", "hair": "3780589016", "face": "stern-teeth",
+        "why": "strict school authority waiting to bust any scheme right before the bell",
+        "acting": {"style": "proper", "energy": 1.25},
+    },
+    "bully": {
+        "name": "bully", "preset": "kid", "role": "tough", "personality": "cocky",
+        "outfit": "fx88mpvt28", "face": "sharp",
+        "why": "smug varsity rival who tests my scheme first and gets instant karma",
+        "acting": {"style": "swagger", "energy": 1.3},
+    },
+}
+
+# Validated Xenost 40-45s punchy comedy taste profile (checked against taste.mjs RANGES)
+XENOST_TASTE = {
+    "theme": "sunny",
+    "pace": {"shot": 1.05, "gap": 0.62, "hold": 1.6, "speed": 1.25},
+    "shots": {"wide": 0.2, "medium": 0.48, "face": 0.22, "low": 0.06, "top": 0.02, "ots": 0.0, "two": 0.02},
+    "camera": {"lens": 1.05, "shake": 0.25, "push": 0.85, "low": 0.2},
+    "look": {"time": "noon", "saturation": 1.28, "contrast": 1.08, "warmth": 0.12, "brightness": 1.08, "bloom": 0.15},
+    "acting": {"energy": 1.35, "idle": 1.15, "often": 1.2},
+    "life": {"people": 5, "cars": 3},
+    "sound": {"sfx": 2.0, "music": 0.16},
+}
 VALID_SFX = {
     "whoosh", "whoosh2", "swoosh", "click", "tick", "pop", "ting",
     "camera", "snap", "break", "hit", "drop",
@@ -215,37 +276,36 @@ def generate_world_script(used_topics):
 - Lines 7-9 (REFRAME & CLIMAX): The rule bends back twice as hard; big physical payoff.
 - Lines 10-11 (CODA + QUESTION): Present-tense new normal + short 1-word-answer comment question."""
     else:
-        beat_shape = """GENRE: "comedy" (absurd literal rule + ironic reversal, 9-11 lines, 85-120 words TOTAL):
-- Line 1 (HOOK <= 8 words): "In this town, [short absurd law]."
-- Lines 2-3 (HOW IT WORKS + DEVICE): 2 fast examples proving the rule literally happens on screen with a repeatable `device` prop (`money`, `gold star`, `pizza`, `slipper`, `trophy`, `cake`, `phone`, `bomb`, `question`).
-- Lines 4-6 (ESCALATION): Narrator (`me`) exploits it across 2-3 distinct places (`room:classroom`, `room:diner`, `city:store`, `building:house:living room`) until it goes too far.
-- Lines 7-9 (REVERSAL): Authority/rival steps in, rule flips on `me` in public.
-- Lines 10-11 (CODA + QUESTION): Dry deadpan callback punchline + 1-word-answer question (e.g. "Would you survive this rule?")."""
+        beat_shape = """GENRE: "comedy" (Xenost-style absurd rule + family/school escalation + slapstick reversal, 10-12 lines, 95-120 words TOTAL):
+- Line 1 (HOOK <= 9 words): "In this town, [short absurd literal rule]." OR relatable family/school rule challenge.
+- Lines 2-3 (HOW IT WORKS + DEVICE): 2 fast visual examples proving the rule literally happens on screen using our recurring cast (`me`, `bro`, `mom`, `dad`, `principal`, `bully`) and a repeatable `device` prop (`slipper`, `money`, `gold star`, `pizza`, `phone`, `bomb`, `microphone`, `trophy`, `tumbleweed`).
+- Lines 4-7 (ESCALATION + SHORT QUOTES): Narrator (`me`) abuses the loophole across 2-3 distinct places (`building:house:living room`, `room:classroom`, `city:house`, `room:diner`). Include 2-3 short punchy quoted character reactions inside lines (e.g. `Mom yelled, "Why is the sofa missing?!"` or `Bro smirked, "Watch this."`).
+- Lines 8-10 (REVERSAL + SLAPSTICK): Authority (`mom` with flying `slipper`, `dad`, or `principal`) catches `me`, the rule flips violently on `me` in public with exaggerated knockback/panic.
+- Lines 11-12 (CODA + QUESTION): Dry deadpan callback punchline + crisp 1-word-answer comment bait question."""
 
-    writer_prompt = f"""You are a top YouTube Shorts writer specializing in the viral "In This Town / In This World" blocky 3D storytelling format.
+    writer_prompt = f"""You are a top YouTube Shorts writer specializing in the viral Xenost / "In This Town" blocky 3D storytelling format (40-45 seconds total runtime).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
 {beat_shape}
 
-CRITICAL SCRIPT & VISUAL RULES (combine `script-rules.md` + `v3.8 DIRECTING.md`):
-1. SHORT PUNCHY SENTENCES: 9 to 11 lines total, 6 to 12 words per line (85 to 120 words TOTAL). First-person narrator (`me`), matter-of-fact dry tone, high stakes.
-2. RULE OF THREE & PLANT/PAYOFF: Plant one specific built-in prop (`"device"`) in lines 1-3 and bring it back in at least 4 lines (bigger each time, and again in the final line!).
-3. ONLY FILMABLE VISUALS: Every noun/verb MUST be visibly filmable with:
-   - Built-in props ONLY: {sorted(VALID_PROPS)}
+CRITICAL SCRIPT & VISUAL RULES (Xenost Style + `v3.8 DIRECTING.md`):
+1. SHORT PUNCHY BEATS (40-45s SWEET SPOT): 10 to 12 lines total, 6 to 12 words per line (95 to 120 words TOTAL). Fast-paced first-person narrator (`me`), deadpan sarcasm, plus 2-3 super short spoken quotes inside dialogue (`Mom shouted, "..."`) so characters lip-sync (`talk`) right on beat!
+2. RECURRING SIGNATURE CAST (USE OUR FAMILY & SCHOOL REGULARS FIRST):
+   Always start with `"me"`, and cast 2 to 4 regulars from this exact recurring squad whenever the story fits:
+   `me` (sly narrator in purple/black shirt), `bro` (hyper little brother in yellow splatter tee), `mom` (strict cardigan mom with the flying slipper), `dad` (deadpan flannel dad), `principal` (stern suit principal), `bully` (cocky varsity bully).
+   Only add a custom guest (`cop`, `doctor`, `chef`) if the plot strictly demands that job.
+3. RULE OF THREE & PLANT/PAYOFF: Plant one specific prop (`"device"`) in lines 1-3 and bring it back bigger 3+ times including the final punchline.
+4. ONLY FILMABLE VISUALS + COMIC GAG PROPS:
+   - Held/world props: {sorted(VALID_PROPS | {"microphone", "tumbleweed"})}
+   - Screen comic gags (use freely on angry/shocked/nervous beats!): `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
    - Valid places ONLY from: {sorted(VALID_BUILDS)}
-   - Clear physical actions: walk, run, sneak, sit, give, point, yell, cry, laugh, jump, trip, faint, hide, wave, shrug, throw, write, sleep, open door.
-   NEVER write unfilmable abstractions ("everyone's memories erased invisibly") — show an obvious physical gag on screen instead!
-4. ZERO AI CLICHES ("Little did they know", "Chaos ensued", "Subscribe"). Spoken numbers written as words.
-5. `cast`: 3 to 5 distinct characters. First character MUST be `"me"` (the narrator). Each has:
-   - `"name"`: lowercase alphanumeric (`me`, `mom`, `dad`, `bully`, `mayor`, `teacher`, `guard`, etc.)
-   - `"preset"` from {sorted(VALID_PRESETS)}
-   - `"role"` from {sorted(VALID_ROLES)}
-   - `"personality"` from {sorted(VALID_PERSONALITIES)}
-   - `"style"` from {sorted(VALID_STYLES)}
-   - `"why"`: 1 clear sentence explaining who they are in town.
-6. `places`: 3 distinct builds from {sorted(VALID_BUILDS)}. At least one indoor room (`building:house:living room`, `building:house:kitchen`, `room:classroom`, `room:diner`, `room:shop`, etc.) and one outdoor street/world (`city:house`, `city:school`, `city:store`, `world:suburb`, `world:market`, `world:plaza`, etc.).
+   - Physical slapstick actions: walk, run, sneak, sit, give, point, yell, slap, knocked back, jump, trip, faint, hide, wave, shrug, throw, write, sleep, open door.
+   NEVER write unfilmable abstractions — turn every joke into an exaggerated visual!
+5. ZERO AI CLICHES ("Little did they know", "Chaos ensued", "Subscribe"). Write all numbers as words ("five", "twenty"). Use straight ASCII quotes `"..."` only.
+6. `cast`: 3 to 5 characters. First MUST be `"me"`. Include `"name"`, `"preset"` from {sorted(VALID_PRESETS)}, `"role"` from {sorted(VALID_ROLES)}, `"personality"` from {sorted(VALID_PERSONALITIES)}, `"style"` from {sorted(VALID_STYLES)}, `"why"`.
+7. `places`: 3 distinct builds from {sorted(VALID_BUILDS)}. Mix home/school indoors (`building:house:living room`, `building:house:kitchen`, `room:classroom`) + street/town outdoors (`city:house`, `city:school`, `city:store`, `world:suburb`, `world:plaza`).
 
 Return ONLY valid JSON:
 {{
@@ -253,28 +313,29 @@ Return ONLY valid JSON:
   "slug": "short_slug",
   "genre": "{mode}",
   "premise": "One-line rule + ironic reversal",
-  "device": "pizza",
+  "device": "slipper",
   "youtube": {{
     "title": "In This Town, ... (Intriguing Title) + 1 emoji + #Shorts",
     "description": "1 punchy curiosity hook + #Shorts #InThisTown #RobloxStory #BlockyWeird",
     "tags": ["in this town", "roblox story", "blocky 3d story", "BlockyWeird", "funny shorts"]
   }},
   "cast": [
-    {{"name": "me", "preset": "kid", "role": "kid", "personality": "sly", "style": "normal", "why": "the kid narrating and testing the town rule"}}
+    {{"name": "me", "preset": "kid", "role": "teen", "personality": "sly", "style": "normal", "why": "the sarcastic narrator testing every rule"}},
+    {{"name": "mom", "preset": "mom", "role": "parent", "personality": "strict", "style": "sassy", "why": "strict mom ready to throw her slipper"}}
   ],
   "places": [
-    {{"name": "the street", "build": "city:house", "time": "day"}},
-    {{"name": "the living room", "build": "building:house:living room", "time": "day"}},
-    {{"name": "the classroom", "build": "room:classroom", "time": "day"}}
+    {{"name": "the living room", "build": "building:house:living room", "time": "noon"}},
+    {{"name": "the classroom", "build": "room:classroom", "time": "noon"}},
+    {{"name": "the street", "build": "city:house", "time": "noon"}}
   ],
   "lines": [
     {{
-      "line": "In this town, every lie spawns a flaming bomb.",
-      "place": "the street",
-      "time": "day",
-      "see": "In the street, me holds a ticking black bomb with a wide shock face.",
+      "line": "In this town, skipping chores summons Mom's heat-seeking slipper.",
+      "place": "the living room",
+      "time": "noon",
+      "see": "In the living room, me freezes while mom raises a pink slipper with a red anger cloud.",
       "how": ["establish", "plant"],
-      "props": ["bomb"]
+      "props": ["slipper", "anger cloud"]
     }}
   ]
 }}"""
@@ -287,7 +348,7 @@ Return ONLY valid JSON:
 
 
 def sanitize_stage1_script(script):
-    """Normalize Stage 1 script before TTS and world inspection."""
+    """Normalize Stage 1 script before TTS and world inspection, locking recurring Xenost cast looks."""
     genre = script.get("genre") if script.get("genre") in VALID_GENRES else "comedy"
     cast = []
     seen = set()
@@ -298,6 +359,11 @@ def sanitize_stage1_script(script):
         if name in seen:
             continue
         seen.add(name)
+        if name in XENOST_CAST_ROSTER:
+            locked = dict(XENOST_CAST_ROSTER[name])
+            locked["acting"] = dict(XENOST_CAST_ROSTER[name]["acting"])
+            cast.append(locked)
+            continue
         preset = c.get("preset") if c.get("preset") in VALID_PRESETS else "kid"
         role = c.get("role") if c.get("role") in VALID_ROLES else "kid"
         pers = c.get("personality") if c.get("personality") in VALID_PERSONALITIES else "cheerful"
@@ -313,15 +379,13 @@ def sanitize_stage1_script(script):
         })
     if not cast or cast[0]["name"] != "me":
         cast = [c for c in cast if c["name"] != "me"]
-        cast.insert(0, {
-            "name": "me", "preset": "kid", "role": "kid", "personality": "sly",
-            "why": "the kid narrating and testing the town rule", "acting": {"style": "normal"},
-        })
+        me_locked = dict(XENOST_CAST_ROSTER["me"])
+        me_locked["acting"] = dict(XENOST_CAST_ROSTER["me"]["acting"])
+        cast.insert(0, me_locked)
     if len(cast) < 2:
-        cast.append({
-            "name": "maya", "preset": "girl", "role": "kid", "personality": "cheerful",
-            "why": "the friend who watches the rule unfold", "acting": {"style": "bouncy"},
-        })
+        bro_locked = dict(XENOST_CAST_ROSTER["bro"])
+        bro_locked["acting"] = dict(XENOST_CAST_ROSTER["bro"]["acting"])
+        cast.append(bro_locked)
 
     places = []
     used_builds = set()
@@ -368,7 +432,7 @@ def sanitize_stage1_script(script):
         how = [h for h in (ln.get("how") or []) if h in VALID_HOW]
         if not how:
             how = ["establish", "action"] if idx == 0 else ["action", "reaction"]
-        props = [p for p in (ln.get("props") or []) if p in VALID_PROPS]
+        props = [p for p in (ln.get("props") or []) if p in VALID_THINGS]
         clean_lines.append({
             "line": txt, "place": pname, "time": tm,
             "see": see, "how": how, "props": props,
@@ -377,6 +441,8 @@ def sanitize_stage1_script(script):
     places = [p for p in places if p["lines"]]
     if not clean_lines:
         raise ValueError("No valid lines after Stage 1 sanitization")
+    if genre == "comedy" and not re.search(r"(\?$|^(comment|like|follow)\b)", clean_lines[-1]["line"], re.I):
+        clean_lines[-1]["line"] = clean_lines[-1]["line"].rstrip(".!") + ", right?"
 
     device = str(script.get("device") or "gold star").strip().lower()
     return {
@@ -495,18 +561,24 @@ STRICT v3.8 DIRECTING RULES:
 3. LIVE FACES & MOUTHS (ANTI-FREEZE RULE):
    - EVERY shot has `"face": {{"<who>": "<emotion>"}}` ONLY from: {sorted(VALID_FACES)}.
    - Characters MUST change expressions across cuts AND mid-shot on long shots (`>1.6s`) via `"act": {{"<who>": [{{"on": "<word>", "face": "<new_emotion>", "pose": "<gesture>"}}]}}`.
-   - Use `"talk": "<name>"` ONLY when a character in the shot is actually speaking dialogue on screen; omit `"talk"` during plain narration or set `"talk": ""`.
-4. REAL GESTURES, LOOPS, SEQUENCES & MOVEMENT:
+   - `"talk"`: Set `"talk": "<name>"` ONLY when a character in the shot is actually speaking quoted dialogue (`"..."`) or shouting a reaction! Leave `"talk"` omitted or `""` during plain narration.
+4. REAL GESTURES, LOOPS, SEQUENCES & SLAPSTICK MOVEMENT:
    - `"act"`: `{{"me": [{{"on": 0, "pose": "point_accuse"}}, {{"on": "<word>", "loop": "shake", "face": "shock"}}]}}`
-     * `pose` ONLY from {sorted(VALID_GESTURES)} (e.g. `point_accuse`, `hands_on_head`, `shrug`, `hold_up`, `give`, `shove`, `rant_fist`, `wave`, `facepalm`, `arms_up`, `peek`, `kneel`, `slump`, `type`, `write_lap`, `eat_at_face`, `tada`).
+     * `pose` ONLY from {sorted(VALID_GESTURES)} (e.g. `point_accuse`, `hands_on_head`, `shrug`, `hold_up`, `give`, `shove`, `throw_windup`, `throw_release`, `rant_fist`, `wave`, `facepalm`, `arms_up`, `peek`, `kneel`, `slump`, `type`, `write_lap`, `eat_at_face`, `tada`).
      * `loop` ONLY from {sorted(VALID_LOOPS)}.
-     * `seq` ONLY from {sorted(VALID_SEQUENCES)}.
+     * `seq` ONLY from {sorted(VALID_SEQUENCES)} (use `"slap"` + `"knocked_back"` or `"jump"` on comedic slapstick hits!).
      * Optional `reach`: `{{"armR": "<person_or_prop>"}}`, `rise`: 0..6, `drop`: 0..2, `tilt`: [-25..25, 0].
    - `"move"`: `{{"me": {{"to": [2.5, 0], "speed": "walk"|"sneak"|"hurry"|"run", "pose": "stand"}}}}` OR `"leave"` | `"run off"` | `"faint"` | `"trip"` | `"hide"` | `{{"approach": "<name>", "run": true}}`.
-5. PROPS (`has`):
-   - `"has": [{{"thing": "<prop>", "hold": true|"hug"|"lift"|"up"|false, "owner": "<name>"}}]` (ONLY from {sorted(VALID_PROPS)}).
-   - ONLY ONE held prop per person at a time! If giving someone a new prop, drop/remove old one first (`"gone": true` or `"at": "table"`).
-   - Every prop/word in `"line"` that matches a `VALID_PROPS` item MUST appear in that line's `"has"`!
+5. PROPS & XENOST COMIC GAGS (`has`):
+   - Built-in & custom 3D props: {sorted(VALID_PROPS | {"microphone", "tumbleweed"})}
+     * Held props: `{{"thing": "<prop>", "hold": true|"hug"|"lift"|"up", "owner": "<name>"}}` (MAX 1 held prop per person! Drop previous with `"gone": true` before holding a new one). Note `"tumbleweed"` always uses `"hold": false`.
+   - Screen comic gags (do NOT take hand slot! Pair freely with any held prop!):
+     * `"anger cloud"` -> `{{"thing": "anger cloud", "owner": "mom"}}` (furious head rage cloud!)
+     * `"shock lines"` -> `{{"thing": "shock lines", "owner": "me"}}` (impact speed-line burst!)
+     * `"sweat drops"` -> `{{"thing": "sweat drops", "owner": "me"}}` (nervous sweat drops!)
+     * `"question marks"` -> `{{"thing": "question marks", "owner": "me"}}` (`???` bubble)
+     * `"speech bubble"` / `"thought bubble"` / `"chant bubbles"` -> `{{"thing": "speech bubble", "text": "WAIT WHAT?!", "owner": "mom"}}`
+   - Every prop/word in `"line"` that matches a built-in prop, `"microphone"`, or `"tumbleweed"` MUST appear in that line's `"has"`!
 6. CAMERA & SFX:
    - `"subject"`: who/what the shot is about (`who[0]` or a prop in `"has"`). Never set a shot subject who isn't in `"who"` or `"has"`.
    - `"camera"` ONLY from {sorted(VALID_CAMERAS)} (`two` requires 2+ people in `who`; `over` requires `"over": "<name_in_who>"` and 2+ people).
@@ -620,7 +692,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
     prev_face = {}        # name -> last face emotion
     all_frames = []
     face_shot_count = 0
-    gshot = {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.1)
+    gshot = {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.05)
     distinct_faces = ["grin", "shock", "angry", "laugh", "scared", "sad", "wink", "determined"]
     beats = []
 
@@ -675,7 +747,8 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
 
         # Collect props explicitly named in the spoken line so say-it-show-it passes
         line_lower = s1["line"].lower()
-        required_props = [p for p in VALID_PROPS if re.search(rf"\b{re.escape(p)}s?\b", line_lower)]
+        physical_things = VALID_PROPS | {"microphone", "tumbleweed"}
+        required_props = [p for p in physical_things if re.search(rf"\b{re.escape(p)}s?\b", line_lower)]
 
         held = place_held.setdefault(pname, {})
         raw_shots = rb.get("shots") if isinstance(rb.get("shots"), list) and rb["shots"] else [{}]
@@ -781,23 +854,35 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
 
             subject = rs.get("subject") if rs.get("subject") in who else who[0]
 
-            # Sanitize props (`has`): max 1 held item per owner at a time!
+            # Sanitize props (`has`): screen overlays never occupy hands; max 1 held item per owner at a time!
             has_list = []
             raw_has = rs.get("has") if isinstance(rs.get("has"), list) else []
             for h in raw_has:
                 if isinstance(h, str):
-                    h = {"thing": h, "hold": True, "owner": who[0]}
+                    h = {"thing": h, "hold": (h not in SCREEN_OVERLAY_PROPS and h != "tumbleweed"), "owner": who[0]}
                 if not isinstance(h, dict):
                     continue
                 th = str(h.get("thing", "")).lower().strip()
-                if th not in VALID_PROPS:
+                if th not in VALID_THINGS:
                     continue
                 owner = h.get("owner") if h.get("owner") in cast_set else who[0]
                 item = {"thing": th}
+                if th in SCREEN_OVERLAY_PROPS:
+                    item["owner"] = owner
+                    if h.get("text"):
+                        item["text"] = str(h["text"])[:48]
+                    if h.get("color"):
+                        item["color"] = str(h["color"])
+                    if isinstance(h.get("n"), int) and 1 <= h["n"] <= 7:
+                        item["n"] = h["n"]
+                    has_list.append(item)
+                    continue
                 if h.get("gone") is True:
                     item["gone"] = True
                     if held.get(owner) == th:
                         held.pop(owner, None)
+                elif th == "tumbleweed":
+                    item["hold"] = False
                 elif h.get("at") in {"table", "wall", "side"}:
                     item["at"] = h["at"]
                     item["owner"] = owner
@@ -822,6 +907,9 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
                 present_things = {h["thing"] for h in has_list if not h.get("gone")}
                 for rp in required_props:
                     if rp not in present_things:
+                        if rp == "tumbleweed":
+                            has_list.append({"thing": rp, "hold": False})
+                            continue
                         prev_h = held.get(who[0])
                         if prev_h and prev_h != rp:
                             has_list.append({"thing": prev_h, "gone": True})
@@ -834,7 +922,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
             for w, mv in raw_mv.items():
                 if w not in who:
                     continue
-                if mv in {"leave", "run off", "faint", "trip", "hide"}:
+                if isinstance(mv, str) and mv in {"leave", "run off", "faint", "trip", "hide"}:
                     move_map[w] = mv
                 elif isinstance(mv, dict) and mv.get("approach") in cast_set and mv["approach"] != w:
                     move_map[w] = {"approach": mv["approach"], **({"run": True} if mv.get("run") else {})}
@@ -846,6 +934,26 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
                     lb[w] = {"at": to_m, "pose": pose_m}
 
             act_map = sanitize_act_map(rs.get("act"), set(who), line_words_set)
+
+            # Satisfy plan-scene.mjs --strict verb checks on the primary shot if Stage 1 mentions them
+            if sk == 0:
+                actor0 = who[0]
+                if re.search(r"\b(hid|hide|hides|hiding)\b", line_lower) and actor0 not in move_map:
+                    move_map[actor0] = "hide"
+                if re.search(r"\b(yell|yelled|yells|shout|shouted|shouts|scream|screamed|screams)\b", line_lower):
+                    if not any(v in {"scream", "shout"} for v in face_map.values()):
+                        face_map[actor0] = "shout"
+                if re.search(r"\b(laugh|laughed|laughs)\b", line_lower):
+                    if not any(v in {"laugh", "epic", "xd"} for v in face_map.values()):
+                        face_map[actor0] = "laugh"
+                if re.search(r"\b(cry|cries|cried|crying|sob|sobs|sobbed)\b", line_lower):
+                    if not any(v in {"cry", "sad", "frown"} for v in face_map.values()):
+                        face_map[actor0] = "cry"
+                if re.search(r"\b(throw|throws|threw|throwing)\b", line_lower):
+                    ev_cur = json.dumps(act_map or {})
+                    if "throw" not in ev_cur:
+                        act_map = act_map or {}
+                        act_map.setdefault(actor0, []).append({"on": 0, "pose": "throw_release"})
 
             shot_obj = {
                 "on": on_val,
@@ -1036,12 +1144,13 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
         "genre": stage1["genre"],
         "premise": stage1["premise"],
         "device": stage1["device"],
+        "taste": XENOST_TASTE,
         "format": "vertical",
         "fps": 30,
         "captions": True,
         "captionWords": 1,
         "music": "audio/bg.mp3",
-        "musicVolume": 0.14,
+        "musicVolume": 0.16,
         "cast": cast,
         "places": final_places,
         "beats": beats,
@@ -1082,7 +1191,7 @@ def synthesize_kokoro_adam_beats(story, vdir):
 
     for idx, beat in enumerate(story["beats"]):
         text = beat["line"]
-        samples, sr = tts.create(text, voice="am_adam", speed=1.12, lang="en-us")
+        samples, sr = tts.create(text, voice="am_adam", speed=1.16, lang="en-us")
         samples = np.asarray(samples, dtype=np.float32)
         if sr != sr_out:
             ratio = sr_out / sr
