@@ -168,27 +168,35 @@ def _call_llm_json(prompt, temperature=0.85):
 
 def generate_story(used_topics):
     used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
+    mode = "mystery" if len(used_topics) % 2 == 0 else "comedy"
 
-    # Stage 1: Tight deadpan comedy script (75-115 words, zero AI-slop filler)
-    writer_prompt = f"""You are a comedy Shorts writer (@GreenBroRants / "Clap Town" style). Write a razor-tight, deadpan 25-35 second script (75 to 110 words TOTAL) about a town with ONE absurd physical rule.
+    if mode == "mystery":
+        style_guide = """FORMAT: FIRST-PERSON MYSTERY & PLOT-TWIST STORYTIME ("In This Town" / Roblox Story viral style, 30-42s, 85-115 words, 14-18 fast shots):
+1. Hook + Weird Clue (Shots 1-2): "In this town, [everyday thing] is illegal..." + "...but my [mom/dad/brother] [weird secret clue]."
+2. Backstory Flash (Shots 3-4): Quick visual of what happened to the last person who broke the law (`"Last year, Mr. Pike vanished."`).
+3. Sneaking Out (Shots 5-8): Nighttime trailing (`night` mood, `sneak` action, `street` -> `clinic`/`office`/`classroom`).
+4. Discovery (Shots 9-12): Opening the door / peeking behind something -> shocking bright reveal (`mood` flip or `sparkles`, `shock` face, `crash` zoom!).
+5. Plot Twist Ending (Shots 13-16): The supposedly missing person or authority is running the secret operation -> chilling/funny 1-line twist (`"Welcome to book club."` / `"Want a slice?"`)."""
+    else:
+        style_guide = """FORMAT: DEADPAN ABSURD-RULE COMEDY ("Clap Town" / @GreenBroRants style, 25-35s, 75-105 words, 14-18 fast shots):
+1. Rule Hook (Shots 1-2): "In this town, when you [everyday action]..." -> immediate visible physical consequence ("...day turns to night.").
+2. Exploit (Shots 3-4): One lazy kid discovers it's a cheat code (`bulb` + `sparkles`).
+3. Rule of Three (Shots 5-7, 3 DIFFERENT sets): Ultra-punchy fragments! `"Pop quiz?"` / `"*Yawn.*"` / `"School's over."`
+4. The Turn & Chaos (Shots 8-10): `"But he forgot *one thing.*" -> town-wide chaos (`flicker`, `walkers`, animals).
+5. Authority Ban & Trigger (Shots 11-14): Mayor slams gavel (`"No. More. [Action]."`) -> mundane trigger breaks everyone.
+6. Payoff + Dry Callback (Shots 15-16): Max-scale chaos + dry deadpan callback line."""
+
+    # Stage 1: Tight script (zero AI-slop filler)
+    writer_prompt = f"""You are a viral Roblox Story Shorts writer. Write a razor-tight, high-retention script (75 to 115 words TOTAL).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-MANDATORY 9-BEAT STRUCTURE (14-18 SHOTS TOTAL):
-1. Rule Hook (2 shots): "In this town, when you [everyday action]..." -> immediate visible physical consequence ("...day turns to night.").
-2. Exploit (1-2 shots): One lazy kid discovers it's a cheat code ("One kid found a cheat code.").
-3. Rule of Three (3 shots on 3 DIFFERENT sets — e.g. classroom, bedroom, clinic, office): Ultra-punchy fragments! Example: `"Pop quiz?"` / `"*Yawn.*"` / `"School's over."`
-4. The Turn (1 shot): `"But he forgot"` / `"*one thing.*"` (unexpected side effect).
-5. Chaos (2 shots): The side effect spreads town-wide (`flicker`, crowds, roosters/animals freaking out).
-6. Authority Ban (1-2 shots): Mayor at podium slams gavel: `"No. More. [Action]."`
-7. Tension (1-2 shots): Everyone holds it in, suffering (`strain` + `tremble`).
-8. Trigger (1-2 shots): The most mundane everyday thing breaks someone (teacher's boring lecture, alarm clock, spicy taco).
-9. Payoff + Dry Callback Button (2 shots): Town-wide chaos at max scale + dry deadpan final punchline calling back to an earlier character.
+{style_guide}
 
 ANTI-AI-SLOP RULES (STRICT):
-- TOTAL WORDS MUST BE 75 TO 110 WORDS. Never pad or explain!
-- Use fragments, staccato periods ("No. More. Yawning."), and ellipses before reveals ("when you", "*clap...*").
+- TOTAL WORDS MUST BE 75 TO 115 WORDS. Never pad, lecture, or explain!
+- Use short punchy fragments and ellipses before reveals (`"when you"`, `"*clap...*"`).
 - Each shot's `"lines"` = 2-3 chunks of 1-3 words max, with EXACTLY ONE `*keyword*` in asterisks per shot.
 - FORBIDDEN clichés: "Little did they know", "Chaos ensued", "Needless to say", "Moral of the story", "Subscribe", "Like", or generic adjectives ("crazy", "unbelievable", "shocking").
 
@@ -197,12 +205,12 @@ Return ONLY valid JSON:
   "topic": "Short 4-6 word premise",
   "slug": "short_slug",
   "youtube": {{
-    "title": "2-4 Word Title + 1 emoji + #Shorts",
-    "description": "1 punchy hook line + #Shorts #BlockyWeird #RobloxStory #FunnyShorts",
-    "tags": ["BlockyWeird", "in this town", "roblox story", "3d animation", "funny shorts"]
+    "title": "Intriguing Hook Title + 1 emoji + #Shorts",
+    "description": "1 punchy hook line + #Shorts #InThisTown #RobloxStory #BlockyWeird #FunnyShorts",
+    "tags": ["in this town", "roblox story", "BlockyWeird", "3d animation", "funny shorts"]
   }},
   "beats": [
-    {{"beat": "hook", "set": "plaza", "visual": "hero walks toward camera and claps -> punch-in", "lines": ["In this town,", "when you", "*clap...*"]}}
+    {{"beat": "hook", "set": "street", "visual": "hero sneaks behind mom at night -> punch-in", "lines": ["In this town,", "candy is", "*illegal...*"]}}
   ]
 }}"""
 
@@ -367,6 +375,10 @@ def sanitize_story(story_raw):
             sh_cast[rname] = actor
         if not sh_cast:
             sh_cast = {cast_keys[0]: {"spot": "center"}}
+        first_actor = next(iter(sh_cast.values()))
+        if "do" not in first_actor or not first_actor["do"]:
+            fallback_act = "sneak" if mood == "night" else ("point" if idx % 2 == 1 else "talk")
+            first_actor["do"] = [{"do": fallback_act, "at": 0, "dur": 0.9}]
 
         # Clean camera
         cam_in = sh.get("camera") if isinstance(sh.get("camera"), dict) else {}
@@ -402,6 +414,8 @@ def sanitize_story(story_raw):
             out_sh["setOpts"] = sh["setOpts"]
         if isinstance(sh.get("extras"), dict):
             out_sh["extras"] = sh["extras"]
+        elif s_name in ("plaza", "street"):
+            out_sh["extras"] = {"walkers": 6}
         if isinstance(sh.get("props"), list):
             props = [p for p in sh["props"] if isinstance(p, dict) and p.get("type") in VALID_PROPS]
             if props:
@@ -418,7 +432,11 @@ def sanitize_story(story_raw):
     return {
         "title": str(story_raw.get("title") or "Blocky Short"),
         "fps": 30,
-        "style": {"caption": {"size": 50, "y": 0.725}, "clapBursts": True, "saturate": 1.18},
+        "style": {
+            "caption": {"size": 54, "y": 0.72, "uppercase": True, "anim": "bounce", "stroke": 11},
+            "clapBursts": True,
+            "saturate": 1.24,
+        },
         "cast": clean_cast,
         "shots": clean_shots,
     }
