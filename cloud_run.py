@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -218,14 +219,14 @@ def _call_llm_json(prompt, temperature=0.85):
                 last_err = RuntimeError(f"Gemini model {m} failed: {e}")
 
     if groq_key:
-        groq_models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]
+        groq_models = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
         for gm in groq_models:
             payload = {
                 "model": gm,
                 "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"},
                 "temperature": temperature,
-                "max_tokens": 4096,
+                "max_tokens": 2400,
             }
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/chat/completions",
@@ -245,6 +246,14 @@ def _call_llm_json(prompt, temperature=0.85):
                 parsed = json.loads(raw)
                 print(f"LLM JSON via Groq model: {gm}", flush=True)
                 return parsed
+            except urllib.error.HTTPError as e:
+                err_body = ""
+                try:
+                    err_body = e.read().decode("utf-8", errors="ignore")[:300]
+                except Exception:
+                    pass
+                print(f"Groq model {gm} HTTP {e.code} failed: {err_body or e}", flush=True)
+                last_err = RuntimeError(f"Groq model {gm} HTTP {e.code}: {err_body or e}")
             except Exception as e:
                 print(f"Groq model {gm} failed: {e}", flush=True)
                 last_err = RuntimeError(f"Groq model {gm} failed: {e}")
@@ -258,7 +267,7 @@ def _norm_word(w):
 
 def generate_world_script(used_topics):
     """Stage 1: Write a tight 'In This World / In This Town' viral script built on filmable v3.8 props and actions."""
-    used_list = "\n".join(f"- {t}" for t in used_topics[-50:])
+    used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     mode = "horror" if len(used_topics) % 3 == 2 else ("adventure" if len(used_topics) % 3 == 1 else "comedy")
 
     if mode == "horror":
@@ -521,7 +530,7 @@ def direct_v38_shots(stage1, timing_lines, world_txt):
         tl = timing_lines[i] if i < len(timing_lines) else {"start": 0.0, "end": 3.0, "words": []}
         dur = round(max(0.8, tl["end"] - tl["start"]), 2)
         words = [
-            {"word": _norm_word(w["word"]), "t": round(float(w["start"]) - tl["start"], 2)}
+            [_norm_word(w["word"]), round(float(w["start"]) - tl["start"], 2)]
             for w in (tl.get("words") or []) if _norm_word(w["word"])
         ]
         timed_lines.append({
@@ -536,6 +545,8 @@ def direct_v38_shots(stage1, timing_lines, world_txt):
             "words_t": words,
         })
 
+    compact_cast = [{"name": c["name"], "preset": c["preset"], "role": c["role"]} for c in stage1["cast"]]
+    world_summary = (world_txt or "")[:2200]
     director_prompt = f"""You are the Lead 3D Animation Director for `roblox-shorts` v3.8 in `"directed": true` mode.
 Every single visual comes ONLY from your structured JSON (`blocking`, `move`, `has`, `act`, `face`, `camera`, `frame`, `sfx`). The engine does NOT read free-text `"does"`.
 
@@ -543,13 +554,13 @@ STORY METADATA:
 - genre: {stage1["genre"]}
 - premise: {stage1["premise"]}
 - device (MUST appear visibly 3+ times and in final beat): {stage1["device"]}
-- cast: {json.dumps(stage1["cast"], ensure_ascii=False)}
+- cast: {json.dumps(compact_cast, separators=(",", ":"), ensure_ascii=False)}
 
 ACTUAL GENERATED SETS & VALID FURNITURE MARKS (`world.txt`):
-{world_txt or "(Outdoor/open sets — use coordinate marks like [-2.5, 1], [2.5, 1], [0, -1] or 'center')"}
+{world_summary or "(Outdoor/open sets — use coordinate marks like [-2.5, 1], [2.5, 1], [0, -1] or 'center')"}
 
-SPOKEN LINES WITH EXACT WORD TIMINGS (`dur_s` and word offset `t` in seconds):
-{json.dumps(timed_lines, indent=2, ensure_ascii=False)}
+SPOKEN LINES WITH EXACT WORD TIMINGS (`dur_s` and `[word, t_s]`):
+{json.dumps(timed_lines, separators=(",", ":"), ensure_ascii=False)}
 
 STRICT v3.8 DIRECTING RULES:
 1. CUT TIMING: Each shot >= 0.7s long! Shot 1 starts at `"on": 0`. Shots 2+ use `"on": "<exact_word_from_line>"` where consecutive cuts are >= 0.70s apart and last shot has >= 0.60s before `dur_s`.
