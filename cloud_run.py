@@ -184,6 +184,37 @@ def run_cmd(cmd, cwd=RS_DIR, retries=1, delay=5):
             raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
 
 
+def _get_groq_models(groq_key):
+    """Discover active text/JSON chat models from Groq /v1/models, preferring high-quality/high-TPM ones."""
+    preferred = [
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "llama-3.3-70b-versatile",
+        "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "qwen/qwen3-32b",
+    ]
+    skip_sub = ("whisper", "guard", "safeguard", "orpheus", "tts", "embed")
+    try:
+        req = urllib.request.Request(
+            "https://api.groq.com/openai/v1/models",
+            headers={"Authorization": f"Bearer {groq_key}", "User-Agent": "Mozilla/5.0"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        live = [
+            m["id"] for m in (data.get("data") or [])
+            if isinstance(m, dict) and m.get("id") and not any(s in m["id"].lower() for s in skip_sub)
+        ]
+        if live:
+            ordered = [m for m in preferred if m in live] + [m for m in live if m not in preferred]
+            return ordered[:6]
+    except Exception as e:
+        print(f"Groq /models lookup warning: {e}", flush=True)
+    return ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "qwen/qwen3-32b"]
+
+
 def _call_llm_json(prompt, temperature=0.85):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -219,7 +250,7 @@ def _call_llm_json(prompt, temperature=0.85):
                 last_err = RuntimeError(f"Gemini model {m} failed: {e}")
 
     if groq_key:
-        groq_models = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"]
+        groq_models = _get_groq_models(groq_key)
         for gm in groq_models:
             payload = {
                 "model": gm,
@@ -307,14 +338,14 @@ CRITICAL SCRIPT & VISUAL RULES (Xenost Style + `v3.8 DIRECTING.md`):
    Only add a custom guest (`cop`, `doctor`, `chef`) if the plot strictly demands that job.
 3. RULE OF THREE & PLANT/PAYOFF: Plant one specific prop (`"device"`) in lines 1-3 and bring it back bigger 3+ times including the final punchline.
 4. ONLY FILMABLE VISUALS + COMIC GAG PROPS:
-   - Held/world props: {sorted(VALID_PROPS | {"microphone", "tumbleweed"})}
+   - Held/world props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed'}))}
    - Screen comic gags (use freely on angry/shocked/nervous beats!): `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
-   - Valid places ONLY from: {sorted(VALID_BUILDS)}
+   - Valid places ONLY from: {', '.join(sorted(VALID_BUILDS))}
    - Physical slapstick actions: walk, run, sneak, sit, give, point, yell, slap, knocked back, jump, trip, faint, hide, wave, shrug, throw, write, sleep, open door.
    NEVER write unfilmable abstractions — turn every joke into an exaggerated visual!
 5. ZERO AI CLICHES ("Little did they know", "Chaos ensued", "Subscribe"). Write all numbers as words ("five", "twenty"). Use straight ASCII quotes `"..."` only.
-6. `cast`: 3 to 5 characters. First MUST be `"me"`. Include `"name"`, `"preset"` from {sorted(VALID_PRESETS)}, `"role"` from {sorted(VALID_ROLES)}, `"personality"` from {sorted(VALID_PERSONALITIES)}, `"style"` from {sorted(VALID_STYLES)}, `"why"`.
-7. `places`: 3 distinct builds from {sorted(VALID_BUILDS)}. Mix home/school indoors (`building:house:living room`, `building:house:kitchen`, `room:classroom`) + street/town outdoors (`city:house`, `city:school`, `city:store`, `world:suburb`, `world:plaza`).
+6. `cast`: 3 to 5 characters. First MUST be `"me"`. Include `"name"`, `"preset"` ({', '.join(sorted(VALID_PRESETS))}), `"role"` ({', '.join(sorted(VALID_ROLES))}), `"personality"` ({', '.join(sorted(VALID_PERSONALITIES))}), `"style"` ({', '.join(sorted(VALID_STYLES))}), `"why"`.
+7. `places`: 3 distinct builds from the Valid places list above (mix indoor rooms like `building:house:living room`, `room:classroom` + outdoor streets like `city:house`, `world:suburb`, `world:plaza`).
 
 Return ONLY valid JSON:
 {{
