@@ -184,17 +184,30 @@ def run_cmd(cmd, cwd=RS_DIR, retries=1, delay=5):
             raise RuntimeError(f"Command failed ({res.returncode}): {' '.join(cmd)}")
 
 
+def _extract_json_text(raw):
+    text = re.sub(r"<think>.*?</think>", "", str(raw or ""), flags=re.S).strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.I).strip()
+    try:
+        return json.loads(text)
+    except Exception:
+        m = re.search(r"\{.*\}", text, flags=re.S)
+        if m:
+            return json.loads(m.group(0))
+        raise
+
+
 def _get_groq_models(groq_key):
-    """Discover active text/JSON chat models from Groq /v1/models, preferring high-quality/high-TPM ones."""
+    """Discover active text/JSON chat models from Groq /v1/models, preferring high-reliability JSON ones."""
     preferred = [
-        "openai/gpt-oss-120b",
-        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+        "qwen/qwen3-32b",
         "llama-3.3-70b-versatile",
         "meta-llama/llama-4-maverick-17b-128e-instruct",
         "meta-llama/llama-4-scout-17b-16e-instruct",
-        "qwen/qwen3-32b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
     ]
-    skip_sub = ("whisper", "guard", "safeguard", "orpheus", "tts", "embed")
+    skip_sub = ("whisper", "guard", "safeguard", "orpheus", "tts", "embed", "allam")
     try:
         req = urllib.request.Request(
             "https://api.groq.com/openai/v1/models",
@@ -212,7 +225,7 @@ def _get_groq_models(groq_key):
             return ordered[:6]
     except Exception as e:
         print(f"Groq /models lookup warning: {e}", flush=True)
-    return ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "qwen/qwen3-32b"]
+    return ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 
 
 def _call_llm_json(prompt, temperature=0.85):
@@ -223,7 +236,7 @@ def _call_llm_json(prompt, temperature=0.85):
 
     last_err = None
     if api_key:
-        models = ["gemini-2.5-pro", "gemini-2.5-flash"]
+        models = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash"]
 
         for m in models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
@@ -241,8 +254,7 @@ def _call_llm_json(prompt, temperature=0.85):
                 with urllib.request.urlopen(req, timeout=75) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 raw = data["candidates"][0]["content"]["parts"][0]["text"]
-                raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
-                parsed = json.loads(raw)
+                parsed = _extract_json_text(raw)
                 print(f"LLM JSON via Gemini model: {m}", flush=True)
                 return parsed
             except Exception as e:
@@ -252,42 +264,47 @@ def _call_llm_json(prompt, temperature=0.85):
     if groq_key:
         groq_models = _get_groq_models(groq_key)
         for gm in groq_models:
-            payload = {
-                "model": gm,
-                "messages": [{"role": "user", "content": prompt}],
-                "response_format": {"type": "json_object"},
-                "temperature": temperature,
-                "max_tokens": 2400,
-            }
-            req = urllib.request.Request(
-                "https://api.groq.com/openai/v1/chat/completions",
-                data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "Authorization": f"Bearer {groq_key}",
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0",
-                },
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=75) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                raw = data["choices"][0]["message"]["content"]
-                raw = re.sub(r"^```json\s*|\s*```$", "", raw.strip())
-                parsed = json.loads(raw)
-                print(f"LLM JSON via Groq model: {gm}", flush=True)
-                return parsed
-            except urllib.error.HTTPError as e:
-                err_body = ""
+            for use_json_mode in (True, False):
+                payload = {
+                    "model": gm,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": temperature,
+                    "max_tokens": 3000,
+                }
+                if use_json_mode:
+                    payload["response_format"] = {"type": "json_object"}
+                req = urllib.request.Request(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={
+                        "Authorization": f"Bearer {groq_key}",
+                        "Content-Type": "application/json",
+                        "User-Agent": "Mozilla/5.0",
+                    },
+                    method="POST",
+                )
                 try:
-                    err_body = e.read().decode("utf-8", errors="ignore")[:300]
-                except Exception:
-                    pass
-                print(f"Groq model {gm} HTTP {e.code} failed: {err_body or e}", flush=True)
-                last_err = RuntimeError(f"Groq model {gm} HTTP {e.code}: {err_body or e}")
-            except Exception as e:
-                print(f"Groq model {gm} failed: {e}", flush=True)
-                last_err = RuntimeError(f"Groq model {gm} failed: {e}")
+                    with urllib.request.urlopen(req, timeout=75) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    raw = data["choices"][0]["message"]["content"]
+                    parsed = _extract_json_text(raw)
+                    print(f"LLM JSON via Groq model: {gm}", flush=True)
+                    return parsed
+                except urllib.error.HTTPError as e:
+                    err_body = ""
+                    try:
+                        err_body = e.read().decode("utf-8", errors="ignore")[:300]
+                    except Exception:
+                        pass
+                    print(f"Groq model {gm} HTTP {e.code} failed: {err_body or e}", flush=True)
+                    last_err = RuntimeError(f"Groq model {gm} HTTP {e.code}: {err_body or e}")
+                    if e.code == 400 and "json_validate_failed" in err_body and use_json_mode:
+                        continue
+                    break
+                except Exception as e:
+                    print(f"Groq model {gm} failed: {e}", flush=True)
+                    last_err = RuntimeError(f"Groq model {gm} failed: {e}")
+                    break
 
     raise last_err
 
@@ -458,7 +475,10 @@ def sanitize_stage1_script(script):
     for idx, ln in enumerate(script.get("lines") or []):
         if not isinstance(ln, dict):
             continue
-        txt = re.sub(r"\s+", " ", str(ln.get("line", "")).replace("*", "")).strip()
+        txt = str(ln.get("line", "")).replace("*", "")
+        txt = txt.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+        txt = re.sub(r"[\u2010-\u2015\u2212-]+", " ", txt)
+        txt = re.sub(r"\s+", " ", txt).strip()
         if not txt:
             continue
         pname = str(ln.get("place", "")).strip()
@@ -754,12 +774,13 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
         want_shots = max(1, int(round(dur / gshot)))
         most_shots = max(1, int(math.floor(dur / 0.62)))
 
-        word_pairs = [
-            (_norm_word(w["word"]), float(w["start"]))
-            for w in (tl.get("words") or []) if _norm_word(w["word"])
-        ]
         line_words_all = [_norm_word(w) for w in s1["line"].split() if _norm_word(w)]
         line_words_set = set(line_words_all)
+        word_pairs = [
+            (_norm_word(w["word"]), float(w["start"]))
+            for w in (tl.get("words") or [])
+            if _norm_word(w["word"]) in line_words_set
+        ]
 
         def word_time(on_val, after_t):
             if on_val == 0 or on_val is None:
