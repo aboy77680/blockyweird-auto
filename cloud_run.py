@@ -364,13 +364,16 @@ GENRE: "{mode}" (Full 3-Act Roblox 3D Animated Film, 28-32 lines, 340-440 words 
   * Lines 23-26: Big showdown where the planted `device` returns bigger (`stamp card`, `shock lines`, `slap`/`knocked_back`).
   * Lines 27-30: Emotional/funny resolution mirroring Line 1 + final question ("What would YOU do in this town?").
 
-CRITICAL FILM RULES:
+CRITICAL STORYTELLING & ANTI-SLOP RULES (High-Retention Human Writing):
+- ZERO AI-SLOP CLICHES: Never write silly chore/slipper gags, "slapped into orbit", "Little did they know", "Chaos ensued", "Subscribe", or generic "Would you survive?" filler. Write like a real human storyteller telling a crazy secret!
+- HIGH-STAKES HOOK (Lines 1-2): Start with a chilling or intriguing rule that creates instant curiosity ("In this town, every secret stops a golden clock." / "In this world, nobody can say their own name."). State the real danger or mystery immediately in Line 2.
+- EMOTIONAL ANCHOR + TWIST: Give `me` a genuine reason to care (saving `bro`, protecting `mom`, exposing `principal`'s hidden secret) + plant a subtle clue/object early (`"device"`) + deliver an unexpected mid-story twist and a clever loophole payoff!
 1. LENGTH: 28 to 32 lines total, 9 to 15 words per line (340 to 440 words TOTAL).
 2. RECURRING CAST: Start with `"me"`, include 3 to 5 regulars (`bro`, `mom`, `dad`, `principal`, `bully`).
 3. 4 DISTINCT PLACES from: {', '.join(sorted(VALID_BUILDS))}
-4. FILMABLE PROPS & OVERLAYS ONLY:
+4. FILMABLE PROPS & SUBTLE VISUALS ONLY (never spam overlays):
    - Physical props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed', 'hitbox cube', 'countdown board'}))}
-   - Overlays: `pop word`, `stamp card`, `sticker badge`, `status ring` ("MUTED", "RECONNECTING", "FACE ID"), `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
+   - Minimal clean overlays (use ONLY when the story genuinely needs a sign/status, max 2-3 per story): `countdown board`, `hitbox cube`, `status ring`, `stamp card`, `speech bubble`, `thought bubble`
 5. Straight ASCII quotes `"..."` only; numbers written as words ("three", "ten"). NO `#Shorts` tag in title/description!
 
 Return ONLY valid JSON:
@@ -419,32 +422,31 @@ Return ONLY valid JSON:
 - Lines 7-9 (REFRAME & CLIMAX): The rule bends back twice as hard; big physical payoff.
 - Lines 10-11 (CODA + QUESTION): Present-tense new normal + short 1-word-answer comment question."""
     else:
-        beat_shape = """GENRE: "comedy" (7-Act 'In This Town' Viral Storytime + Loophole Climax, 12-14 lines, 130-165 words TOTAL):
-- Lines 1-2 (HOOK + STAKES): Line 1 <= 9 words: "In this town, [short absurd rule]." Line 2: immediate scary/funny consequence!
-- Lines 3-4 (WORLD-BUILDING): 2 concrete funny details showing everyone obeying the rule ("So at my school...").
-- Lines 5-6 (NARRATOR + LOVED ONE + PLANTED DEVICE): Who "me" is, a family member (`bro`, `mom`, `dad`), and plant the repeatable `device` prop (`slipper`, `money`, `gold star`, `pizza`, `phone`, `bomb`, `microphone`, `trophy`, `tumbleweed`).
-- Lines 7-8 (INCITING INCIDENT + QUOTE): "But one day..." the rule catches someone close; include a punchy quoted line (`Mom yelled, "..."`).
-- Lines 9-10 (DISCOVERY + ESCALATION): Move to a second/third place (`room:classroom`, `city:house`, `world:plaza`); stakes double!
-- Lines 11-12 (LOOPHOLE CLIMAX + SLAPSTICK): Planted `device` or absurd loophole flips the rule on the authority/bully ("Boom." / "Clunk." punch!).
-- Lines 13-14 (CALLBACK + QUESTION): Funny callback mirroring Line 1 + 1-word-answer comment question."""
+        beat_shape = """GENRE: "comedy" (High-Retention Mystery/Rule Storytime + Clever Twist, 12-14 lines, 130-165 words TOTAL):
+- Lines 1-2 (HOOK + STAKES): Line 1 <= 9 words: "In this town, [intriguing uncanny/digital rule]." Line 2: immediate real consequence!
+- Lines 3-4 (WORLD-BUILDING): 2 concrete, surprising details of how people secretly live around the rule.
+- Lines 5-6 (NARRATOR + ANCHOR + PLANTED CLUE): Who "me" is, why `bro` or `mom` is in trouble, and plant a specific physical `device` (`clock`, `phone`, `hitbox cube`, `countdown board`, `microphone`, `gold star`, `money`).
+- Lines 7-8 (INCITING INCIDENT + DIALOGUE): "But one day..." the rule catches someone close; include a sharp, realistic spoken quote (`Mom whispered, "..."`).
+- Lines 9-10 (TWIST & ESCALATION): A twist flips who is really behind the rule across a second/third place (`room:classroom`, `city:house`, `world:plaza`).
+- Lines 11-12 (CLEVER LOOPHOLE CLIMAX): Planted `device` solves the mystery or outsmarts the authority cleanly ("Click." / "Silence.").
+- Lines 13-14 (CALLBACK): Smart closing twist mirroring Line 1 + natural curiosity question."""
 
-    writer_prompt = f"""You are a top YouTube Shorts writer specializing in the viral "In This Town / In This World" blocky 3D storytime format (50-65 seconds runtime).
+    writer_prompt = f"""You are a top YouTube Shorts storytime writer crafting gripping, high-retention 3D Roblox stories (55-65 seconds runtime) — NEVER cheap AI slop.
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
 {beat_shape}
 
-CRITICAL SCRIPT & VISUAL RULES (Pro 7-Act Formula + `v3.8 DIRECTING.md`):
-1. SHORT PUNCHY BEATS (50-65s RETENTION SWEET SPOT): 12 to 14 lines total, 5 to 12 words per line (130 to 165 words TOTAL). Fast-paced first-person narrator (`me`), crisp storytelling, plus 2-3 super short spoken quotes (`Mom shouted, "..."`) so characters lip-sync (`talk`) right on beat!
-2. RECURRING SIGNATURE CAST (USE OUR FAMILY & SCHOOL REGULARS FIRST):
-   Always start with `"me"`, and cast 2 to 4 regulars from this exact recurring squad whenever the story fits:
-   `me` (sly narrator in purple/black shirt), `bro` (hyper little brother in yellow splatter tee), `mom` (strict cardigan mom with the flying slipper), `dad` (deadpan flannel dad), `principal` (stern suit principal), `bully` (cocky varsity bully).
-   Only add a custom guest (`cop`, `doctor`, `chef`) if the plot strictly demands that job.
-3. RULE OF THREE & PLANT/PAYOFF: Plant one specific prop (`"device"`) in lines 1-6 and bring it back bigger at the climax and final callback.
-4. ONLY FILMABLE VISUALS + VIRAL STICKERS & COMIC GAGS:
+CRITICAL STORYTELLING & ANTI-SLOP RULES:
+- ZERO AI-SLOP CLICHES: Ban silly chore/slipper jokes, "slapped into orbit", "Little did they know", "Chaos ensued", "Subscribe", and generic "Would you survive?" endings. Write natural, punchy human sentences with real curiosity and tension!
+1. SHORT PUNCHY BEATS (55-65s RETENTION SWEET SPOT): 12 to 14 lines total, 6 to 12 words per line (130 to 165 words TOTAL). Confident first-person narrator (`me`), plus 2-3 crisp natural dialogue quotes (`Mom whispered, "..."`).
+2. RECURRING SIGNATURE CAST:
+   Always start with `"me"`, and cast 2 to 4 regulars: `me`, `bro`, `mom`, `dad`, `principal`, `bully` (or 1 guest if plot demands).
+3. RULE OF THREE & PLANT/PAYOFF: Plant one specific prop (`"device"`) in lines 1-6 and bring it back cleanly at the twist and ending.
+4. CLEAN FILMABLE VISUALS (avoid cartoon overlay clutter):
    - Held/world props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed', 'hitbox cube', 'countdown board'}))}
-   - Digital-mechanic & comic overlays (drop every 3-5 beats!): `status ring` ("MUTED", "RECONNECTING...", "BLOCKED"), `pop word` ("RULE #1", "THAT NIGHT", "ZERO!"), `stamp card` ("BANNED!", "ILLEGAL!", "DENIED!"), `sticker badge` (icons: `cross`, `check`, `skull`, `dollar`, `star`, `fire`, `heart`, `bolt`), `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
+   - Minimal overlays (use sparingly, ONLY 1-2 times when a scene genuinely shows a screen/sign): `status ring` ("MUTED", "RECONNECTING...", "BLOCKED"), `countdown board`, `hitbox cube`, `stamp card`, `speech bubble`, `thought bubble`
    - Valid places ONLY from: {', '.join(sorted(VALID_BUILDS))}
    - Physical slapstick actions: walk, run, sneak, sit, give, point, yell, slap, knocked back, jump, trip, faint, hide, wave, shrug, throw, write, sleep, open door.
    NEVER write unfilmable abstractions — turn every joke into an exaggerated visual!
@@ -1077,8 +1079,6 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
 
             if sk == 0:
                 present_things = {h["thing"] for h in has_list if not h.get("gone")}
-                if idx == 0 and not (present_things & {"stamp card", "pop word", "sticker badge"}):
-                    has_list.append({"thing": "pop word", "text": "RULE #1", "color": "#ffd21f", "owner": who[0]})
                 for rp in required_props:
                     if rp not in present_things:
                         if rp in NON_HELD_3D_PROPS:
@@ -1329,6 +1329,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
 
     out_story = {
         "directed": True,
+        "look": "natural",
         "title": str(stage1["youtube"].get("title") or ("Roblox 3D Film" if is_film else "In This Town... #Shorts")),
         "genre": stage1["genre"],
         "premise": stage1["premise"],
@@ -1373,7 +1374,7 @@ def synthesize_kokoro_adam_beats(story, vdir):
 
     os.makedirs(vdir, exist_ok=True)
     sr_out = 24000
-    pause_s = 0.14
+    pause_s = 0.20
     pause_samples = np.zeros(int(sr_out * pause_s), dtype=np.float32)
     tail_samples = np.zeros(int(sr_out * 0.55), dtype=np.float32)
 
@@ -1383,7 +1384,7 @@ def synthesize_kokoro_adam_beats(story, vdir):
 
     for idx, beat in enumerate(story["beats"]):
         text = beat["line"]
-        samples, sr = tts.create(text, voice="am_adam", speed=1.16, lang="en-us")
+        samples, sr = tts.create(text, voice="am_adam", speed=1.04, lang="en-us")
         samples = np.asarray(samples, dtype=np.float32)
         if sr != sr_out:
             ratio = sr_out / sr
