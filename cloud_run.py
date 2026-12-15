@@ -556,7 +556,7 @@ def main():
 
         render_cmd = [npx_bin, "remotion", "render", "src/index.ts", "Video", final_mp4, "--concurrency=2"]
         if sys.platform.startswith("linux"):
-            render_cmd.extend(["--gl=angle", "--angle-backend=swiftshader"])
+            render_cmd.append("--gl=swangle")
         run_cmd(render_cmd, env=env_v6, retries=2, delay=8)
 
         if not os.path.exists(final_mp4):
