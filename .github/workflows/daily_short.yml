@@ -1,11 +1,21 @@
-name: BlockyWeird Daily USA Short
+name: BlockyWeird Daily USA Short & Film
 
 on:
   schedule:
-    - cron: '13 17 * * *'  # 17:13 UTC = 10:13 PM PKT -> schedules for 12:00 AM PKT
-    - cron: '13 19 * * *'  # 19:13 UTC = 12:13 AM PKT -> schedules for  2:00 AM PKT
-    - cron: '13 21 * * *'  # 21:13 UTC =  2:13 AM PKT -> schedules for  4:00 AM PKT
+    - cron: '13 15 * * *'  # 15:13 UTC =  8:13 PM PKT -> Daily 16:9 Film (schedules 10:00 PM PKT)
+    - cron: '13 17 * * *'  # 17:13 UTC = 10:13 PM PKT -> Short #1 (schedules 12:00 AM PKT)
+    - cron: '13 19 * * *'  # 19:13 UTC = 12:13 AM PKT -> Short #2 (schedules  2:00 AM PKT)
+    - cron: '13 21 * * *'  # 21:13 UTC =  2:13 AM PKT -> Short #3 (schedules  4:00 AM PKT)
   workflow_dispatch:         # Manual "Run workflow" button
+    inputs:
+      mode:
+        description: 'Video mode to run'
+        required: true
+        default: 'short'
+        type: choice
+        options:
+          - short
+          - film
 
 permissions:
   contents: write
@@ -77,15 +87,16 @@ jobs:
             sleep 5
           done
 
-      - name: Run daily Roblox Shorts v3.8 generation & YouTube upload
+      - name: Run daily Roblox Shorts / 16:9 Film generation & YouTube upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
           TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+          RUN_MODE: ${{ inputs.mode || (github.event.schedule == '13 15 * * *' && 'film' || 'short') }}
           FK_GL: software
           FK_Q: "fk_ao=0&fk_bloom=0"
-        run: python -u cloud_run.py
+        run: python -u cloud_run.py --mode "$RUN_MODE"
 
       - name: Save updated used_topics.json
         if: always()

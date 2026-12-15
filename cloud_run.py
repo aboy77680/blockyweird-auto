@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import json
 import math
@@ -138,6 +139,17 @@ XENOST_TASTE = {
     "acting": {"energy": 1.35, "idle": 1.15, "often": 1.2},
     "life": {"people": 5, "cars": 3},
     "sound": {"sfx": 2.0, "music": 0.16},
+}
+# Validated 3-4 min 16:9 horizontal cinema film taste profile (checked against taste.mjs RANGES)
+FILM_TASTE = {
+    "theme": "sunny",
+    "pace": {"shot": 1.45, "gap": 0.65, "hold": 2.2, "speed": 1.1},
+    "shots": {"wide": 0.28, "medium": 0.44, "face": 0.16, "low": 0.08, "top": 0.02, "ots": 0.0, "two": 0.02},
+    "camera": {"lens": 1.0, "shake": 0.2, "push": 0.8, "low": 0.25},
+    "look": {"time": "noon", "saturation": 1.24, "contrast": 1.1, "warmth": 0.1, "brightness": 1.05, "bloom": 0.18},
+    "acting": {"energy": 1.25, "idle": 1.05, "often": 1.0},
+    "life": {"people": 6, "cars": 4},
+    "sound": {"sfx": 2.0, "music": 0.14},
 }
 VALID_SFX = {
     "whoosh", "whoosh2", "swoosh", "click", "tick", "pop", "ting",
@@ -315,10 +327,70 @@ def _norm_word(w):
     return re.sub(r"[^a-z0-9']", "", str(w or "").lower())
 
 
-def generate_world_script(used_topics):
-    """Stage 1: Write a tight 'In This World / In This Town' viral script built on filmable v3.8 props and actions."""
+def generate_world_script(used_topics, run_mode="short"):
+    """Stage 1: Write a viral Short (50-65s) OR a full 3-Act Roblox 3D Film (3-4 min)."""
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     mode = "horror" if len(used_topics) % 3 == 2 else ("adventure" if len(used_topics) % 3 == 1 else "comedy")
+
+    if run_mode == "film":
+        film_prompt = f"""You are a top YouTube Roblox 3D Animation Film Director writing a FULL 3-Act 16:9 Cinema Movie (3 to 4 minutes runtime).
+
+DO NOT REPEAT THESE USED TOPICS:
+{used_list}
+
+GENRE: "{mode}" (Full 3-Act Roblox 3D Animated Film, 28-32 lines, 340-440 words TOTAL):
+- ACT 1 — SETUP & INCITING INCIDENT (Lines 1-8):
+  * Line 1 (COLD OPEN HOOK <= 10 words): "In this town, [uncanny or absurd rule]."
+  * Lines 2-5: Introduce our recurring cast (`me`, `bro`, `mom`, `dad`, `principal`, `bully`), show life under the rule, and plant one repeatable `device` prop (`slipper`, `money`, `gold star`, `pizza`, `phone`, `bomb`, `microphone`, `trophy`, `clock`).
+  * Lines 6-8: "But one day..." — the conflict erupts with a short quoted dialogue line (`Mom yelled, "..."`).
+- ACT 2 — INVESTIGATION, JOURNEY & MIDPOINT TWIST (Lines 9-22):
+  * Move across 4 distinct places (`building:house:living room`, `room:classroom`, `world:market`, `city:house` or `room:office`).
+  * Include 4-5 punchy quoted character dialogue exchanges (`"..."`) so characters talk on screen!
+  * Drop `pop word` chapter/time markers (`"ACT TWO"`, `"THAT NIGHT"`, `"NEXT DAY"`) and escalating complications.
+  * Lines 19-22: Major midpoint betrayal or reversal where `me` gets cornered!
+- ACT 3 — CLIMAX, LOOPHOLE PAYOFF & ENDING (Lines 23-30):
+  * Lines 23-26: Big showdown where the planted `device` returns bigger (`stamp card`, `shock lines`, `slap`/`knocked_back`).
+  * Lines 27-30: Emotional/funny resolution mirroring Line 1 + final question ("What would YOU do in this town?").
+
+CRITICAL FILM RULES:
+1. LENGTH: 28 to 32 lines total, 9 to 15 words per line (340 to 440 words TOTAL).
+2. RECURRING CAST: Start with `"me"`, include 3 to 5 regulars (`bro`, `mom`, `dad`, `principal`, `bully`).
+3. 4 DISTINCT PLACES from: {', '.join(sorted(VALID_BUILDS))}
+4. FILMABLE PROPS & OVERLAYS ONLY:
+   - Physical props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed'}))}
+   - Overlays: `pop word`, `stamp card`, `sticker badge`, `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
+5. Straight ASCII quotes `"..."` only; numbers written as words ("three", "ten"). NO `#Shorts` tag in title/description!
+
+Return ONLY valid JSON:
+{{
+  "topic": "Short 5-7 word movie premise",
+  "slug": "movie_slug",
+  "genre": "{mode}",
+  "premise": "One-line 3-act premise + reversal",
+  "device": "clock",
+  "youtube": {{
+    "title": "Full Dramatic Movie Title (No #Shorts) | Roblox 3D Animated Film",
+    "description": "2-sentence cinema synopsis + chapter summary + #RobloxMovie #RobloxAnimation #Blocky3DFilm",
+    "tags": ["roblox movie", "roblox 3d animation", "blocky 3d film", "roblox story", "animated short film"]
+  }},
+  "cast": [
+    {{"name": "me", "preset": "kid", "role": "teen", "personality": "sly", "style": "normal", "why": "the narrator caught in the town mystery"}}
+  ],
+  "places": [
+    {{"name": "the living room", "build": "building:house:living room", "time": "day"}},
+    {{"name": "the classroom", "build": "room:classroom", "time": "day"}},
+    {{"name": "the market", "build": "world:market", "time": "evening"}},
+    {{"name": "the street", "build": "city:house", "time": "night"}}
+  ],
+  "lines": [
+    {{"line": "In this town, every secret stops a golden clock.", "place": "the living room", "time": "day", "see": "In the living room, me holds a clock while bro watches.", "how": ["establish", "plant"], "props": ["clock", "pop word"]}}
+  ]
+}}"""
+        script = _call_llm_json(film_prompt, temperature=0.88)
+        lines = script.get("lines") or []
+        if len(lines) < 18:
+            raise ValueError(f"Stage 1 film writer returned too few lines ({len(lines)})")
+        return script
 
     if mode == "horror":
         beat_shape = """GENRE: "horror" (creepy 'In This Town' mystery, 9-11 lines, 85-120 words TOTAL):
@@ -602,7 +674,11 @@ def direct_v38_shots(stage1, timing_lines, world_txt):
 
     compact_cast = [{"name": c["name"], "preset": c["preset"], "role": c["role"]} for c in stage1["cast"]]
     world_summary = (world_txt or "")[:2200]
-    director_prompt = f"""You are the Lead 3D Animation Director for `roblox-shorts` v3.8 in `"directed": true` mode.
+    batch_size = 11 if len(timed_lines) > 15 else len(timed_lines)
+    all_beats = []
+    for start_i in range(0, len(timed_lines), batch_size):
+        chunk = timed_lines[start_i:start_i + batch_size]
+        director_prompt = f"""You are the Lead 3D Animation Director for `roblox-shorts` v3.8 in `"directed": true` mode.
 Every single visual comes ONLY from your structured JSON (`blocking`, `move`, `has`, `act`, `face`, `camera`, `frame`, `sfx`). The engine does NOT read free-text `"does"`.
 
 STORY METADATA:
@@ -614,8 +690,8 @@ STORY METADATA:
 ACTUAL GENERATED SETS & VALID FURNITURE MARKS (`world.txt`):
 {world_summary or "(Outdoor/open sets — use coordinate marks like [-2.5, 1], [2.5, 1], [0, -1] or 'center')"}
 
-SPOKEN LINES WITH EXACT WORD TIMINGS (`dur_s` and `[word, t_s]`):
-{json.dumps(timed_lines, separators=(",", ":"), ensure_ascii=False)}
+SPOKEN LINES ({start_i + 1}..{start_i + len(chunk)} of {len(timed_lines)}) WITH WORD TIMINGS (`dur_s` and `[word, t_s]`):
+{json.dumps(chunk, separators=(",", ":"), ensure_ascii=False)}
 
 STRICT v3.8 DIRECTING RULES:
 1. CUT TIMING: Each shot >= 0.7s long! Shot 1 starts at `"on": 0`. Shots 2+ use `"on": "<exact_word_from_line>"` where consecutive cuts are >= 0.70s apart and last shot has >= 0.60s before `dur_s`.
@@ -680,11 +756,12 @@ Return ONLY valid JSON:
     }}
   ]
 }}"""
+        res = _call_llm_json(director_prompt, temperature=0.65)
+        all_beats.extend(res.get("beats") or [])
+    return {"beats": all_beats}
 
-    return _call_llm_json(director_prompt, temperature=0.65)
 
-
-def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
+def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_mode="short"):
     """Deterministically enforce all v3.8 `directed: true` invariants so plan-scene & render.mjs pass cleanly."""
     valid_marks = _valid_marks_by_place(world_json)
     cast = stage1["cast"]
@@ -759,9 +836,10 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
     prev_place = None
     prev_time = None
     prev_face = {}        # name -> last face emotion
+    is_film = (run_mode == "film")
     all_frames = []
     face_shot_count = 0
-    gshot = {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.05)
+    gshot = 1.45 if is_film else {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.05)
     distinct_faces = ["grin", "shock", "angry", "laugh", "scared", "sad", "wink", "determined"]
     beats = []
 
@@ -1227,23 +1305,26 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json):
             p_copy["lines"] = p_lines[p["name"]]
             final_places.append(p_copy)
 
-    return {
+    out_story = {
         "directed": True,
-        "title": str(stage1["youtube"].get("title") or "In This Town... #Shorts"),
+        "title": str(stage1["youtube"].get("title") or ("Roblox 3D Film" if is_film else "In This Town... #Shorts")),
         "genre": stage1["genre"],
         "premise": stage1["premise"],
         "device": stage1["device"],
-        "taste": XENOST_TASTE,
-        "format": "vertical",
-        "fps": 30,
+        "taste": FILM_TASTE if is_film else XENOST_TASTE,
+        "format": "wide" if is_film else "vertical",
+        "fps": 24 if is_film else 30,
         "captions": True,
-        "captionWords": 1,
+        "captionWords": 3 if is_film else 1,
         "music": "audio/bg.mp3",
-        "musicVolume": 0.16,
+        "musicVolume": 0.14 if is_film else 0.16,
         "cast": cast,
         "places": final_places,
         "beats": beats,
     }
+    if is_film:
+        out_story["captionSize"] = 0.058
+    return out_story
 
 
 def synthesize_kokoro_adam_beats(story, vdir):
@@ -1374,6 +1455,13 @@ def synthesize_kokoro_adam_beats(story, vdir):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="BlockyWeird 3D Shorts & Film Pipeline")
+    parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
+    args = parser.parse_args()
+    run_mode = args.mode
+    is_film = (run_mode == "film")
+    print(f"=== BlockyWeird Pipeline Mode: {run_mode.upper()} ===", flush=True)
+
     if os.environ.get("CLIENT_SECRETS_JSON"):
         with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
             f.write(os.environ["CLIENT_SECRETS_JSON"])
@@ -1389,15 +1477,16 @@ def main():
 
     try:
         stage1 = None
+        min_words = 220 if is_film else 60
         for attempt in range(1, 5):
             try:
-                raw_script = generate_world_script(used_topics)
+                raw_script = generate_world_script(used_topics, run_mode=run_mode)
                 if not raw_script.get("topic") or not isinstance(raw_script.get("youtube"), dict):
                     raise ValueError("Missing topic or youtube metadata")
                 stage1 = sanitize_stage1_script(raw_script)
                 words_total = sum(len(ln["line"].split()) for ln in stage1["lines"])
-                if words_total < 60:
-                    raise ValueError(f"Story too short ({words_total} words)")
+                if words_total < min_words:
+                    raise ValueError(f"Story too short ({words_total} words < {min_words})")
                 break
             except Exception as exc:
                 print(f"Stage 1 script attempt {attempt} failed: {exc}", flush=True)
@@ -1413,7 +1502,7 @@ def main():
 
         # 2. Synthesize Kokoro Adam voiceover + Whisper word timings + mouth.json lip-sync
         tts_stub = {
-            "fps": 30,
+            "fps": 24 if is_film else 30,
             "beats": [{"line": ln["line"]} for ln in stage1["lines"]],
         }
         timing_lines = synthesize_kokoro_adam_beats(tts_stub, vdir)
@@ -1423,7 +1512,7 @@ def main():
         for d_attempt in range(1, 4):
             try:
                 raw_dir = direct_v38_shots(stage1, timing_lines, world_txt)
-                story = sanitize_directed_story(stage1, raw_dir, timing_lines, world_json)
+                story = sanitize_directed_story(stage1, raw_dir, timing_lines, world_json, run_mode=run_mode)
                 break
             except Exception as exc:
                 print(f"Stage 2 directing attempt {d_attempt} failed: {exc}", flush=True)
@@ -1436,19 +1525,21 @@ def main():
         # 4. Compile scenes/story.js from directed plan -> validate -> render full video
         run_cmd([node_bin, "plan-scene.mjs", "story", "--force"])
         run_cmd([node_bin, "render.mjs", "check"])
-        run_cmd([node_bin, "render.mjs", "video"], retries=2, delay=5)
+        render_args = [node_bin, "render.mjs", "video", "--res", "720", "--workers", "3"] if is_film else [node_bin, "render.mjs", "video"]
+        run_cmd(render_args, retries=2, delay=5)
 
         if not os.path.exists(out_mp4):
             raise FileNotFoundError(f"Expected rendered video missing: {out_mp4}")
 
-        # 5. Upload to YouTube scheduled for next PKT slot: 12:00 AM (19:00 UTC), 2:00 AM (21:00 UTC), or 4:00 AM (23:00 UTC)
+        # 5. Upload to YouTube scheduled for next PKT slot (Shorts: 12 AM/2 AM/4 AM PKT; Film: 10 PM PKT / 17:00 UTC)
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
+        target_hours = (17,) if is_film else (19, 21, 23)
         candidates = []
         for day_off in (0, 1):
             base_day = now_utc + timedelta(days=day_off)
-            for utc_hr in (19, 21, 23):
+            for utc_hr in target_hours:
                 cand = base_day.replace(hour=utc_hr, minute=0, second=0, microsecond=0)
                 if cand > now_utc + timedelta(minutes=15):
                     candidates.append(cand)
@@ -1458,9 +1549,16 @@ def main():
 
         yt = stage1["youtube"]
         topic = stage1["topic"]
-        title = yt.get("title") or f"{topic[:55]} #Shorts"
-        desc = yt.get("description") or "#Shorts #RobloxStory #InThisTown #BlockyWeird #FunnyShorts"
-        tags = yt.get("tags") or ["roblox story", "in this town", "BlockyWeird", "roblox", "funny shorts"]
+        if is_film:
+            title = str(yt.get("title") or f"{topic[:60]} | Roblox 3D Animated Film").replace("#Shorts", "").strip()
+            desc = str(yt.get("description") or f"{stage1['premise']}\n\n#RobloxMovie #RobloxAnimation #Blocky3DFilm").replace("#Shorts", "").strip()
+            tags = yt.get("tags") or ["roblox movie", "roblox 3d animation", "blocky 3d film", "roblox story", "animated short film"]
+            cat_id = "1"
+        else:
+            title = yt.get("title") or f"{topic[:55]} #Shorts"
+            desc = yt.get("description") or "#Shorts #RobloxStory #InThisTown #BlockyWeird #FunnyShorts"
+            tags = yt.get("tags") or ["roblox story", "in this town", "BlockyWeird", "roblox", "funny shorts"]
+            cat_id = "24"
 
         vid_id = None
         for up_attempt in range(1, 4):
@@ -1470,7 +1568,7 @@ def main():
                     title,
                     desc,
                     tags,
-                    category_id="24",
+                    category_id=cat_id,
                     privacy="private",
                     publish_at=publish_at,
                 )
@@ -1481,9 +1579,10 @@ def main():
                     raise
                 time.sleep(10 * up_attempt)
 
-        used_topics.append(topic)
+        used_topics.append(f"[FILM] {topic}" if is_film else topic)
         save_json(USED_PATH, used_topics)
-        notify_phone("BlockyWeird Uploaded!", f"{title}\nhttps://youtube.com/shorts/{vid_id}")
+        vid_url = f"https://youtu.be/{vid_id}" if is_film else f"https://youtube.com/shorts/{vid_id}"
+        notify_phone("BlockyWeird Film Uploaded!" if is_film else "BlockyWeird Uploaded!", f"{title}\n{vid_url}")
     except Exception as e:
         notify_phone("BlockyWeird Cloud Error", str(e))
         raise
