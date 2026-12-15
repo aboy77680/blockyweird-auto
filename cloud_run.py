@@ -839,7 +839,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
     is_film = (run_mode == "film")
     all_frames = []
     face_shot_count = 0
-    gshot = 1.45 if is_film else {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.05)
+    gshot = {"horror": 2.0, "heartfelt": 2.0, "action": 0.9, "adventure": 1.3, "heist": 1.4}.get(stage1["genre"], 1.1)
     distinct_faces = ["grin", "shock", "angry", "laugh", "scared", "sad", "wink", "determined"]
     beats = []
 
