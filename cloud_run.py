@@ -433,6 +433,16 @@ Return ONLY valid JSON:
     return raw_shots
 
 
+def _to_float(val, default):
+    """Safely coerce an LLM JSON value to float, rejecting booleans and non-numeric strings."""
+    if isinstance(val, bool) or val is None:
+        return default
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default
+
+
 def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
     """Guarantee continuous t0..t1 coverage across all phrases with safe varied camera angles & lively motion."""
     co = stage1["co_star"]
@@ -458,12 +468,12 @@ def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
             if nm not in VALID_RIGS or not isinstance(cfg, dict):
                 continue
             act_name = cfg.get("act") if cfg.get("act") in VALID_ACTS else "idle"
-            x = max(-10.0, min(10.0, float(cfg.get("x", (-1.3 if k_i else 0.8)))))
-            z = max(-8.0, min(10.0, float(cfg.get("z", 2.0))))
+            x = max(-10.0, min(10.0, _to_float(cfg.get("x"), (-1.3 if k_i else 0.8))))
+            z = max(-8.0, min(10.0, _to_float(cfg.get("z"), 2.0)))
             a_obj = {
                 "x": round(x, 2),
                 "z": round(z, 2),
-                "ry": round(float(cfg.get("ry", 0.15 if k_i == 0 else -0.2)), 2),
+                "ry": round(_to_float(cfg.get("ry"), 0.15 if k_i == 0 else -0.2), 2),
                 "act": act_name,
                 "eyes": cfg.get("eyes") if cfg.get("eyes") in VALID_EYES else "normal",
                 "mouth": cfg.get("mouth") if cfg.get("mouth") in VALID_MOUTHS else ("open" if ph["sp"] == "C" else "smile"),
@@ -477,8 +487,8 @@ def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
             if ph["sp"] == "C" and (cfg.get("talk") or nm == co):
                 a_obj["talk"] = True
             if act_name in {"walk", "run"}:
-                a_obj["toX"] = round(max(-10.0, min(10.0, float(cfg.get("toX", x + 1.8)))), 2)
-                a_obj["toZ"] = round(max(-8.0, min(10.0, float(cfg.get("toZ", z + 0.6)))), 2)
+                a_obj["toX"] = round(max(-10.0, min(10.0, _to_float(cfg.get("toX"), x + 1.8))), 2)
+                a_obj["toZ"] = round(max(-8.0, min(10.0, _to_float(cfg.get("toZ"), z + 0.6))), 2)
             actors[nm] = a_obj
 
         if not actors:
@@ -502,15 +512,15 @@ def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
         cam_obj = {
             "on": [a for a in (rc.get("on") or actor_keys) if a in actor_keys] or actor_keys,
             "from": {
-                "yaw": round(float(rc_from.get("yaw", y0)), 2),
-                "pitch": round(max(-0.35, min(1.2, float(rc_from.get("pitch", p0)))), 2),
-                "zoom": round(max(1.0, min(2.2, float(rc_from.get("zoom", 1.18)))), 2),
-                "fov": round(max(24, min(60, float(rc_from.get("fov", 36)))), 1),
+                "yaw": round(_to_float(rc_from.get("yaw"), y0), 2),
+                "pitch": round(max(-0.35, min(1.2, _to_float(rc_from.get("pitch"), p0))), 2),
+                "zoom": round(max(1.0, min(2.2, _to_float(rc_from.get("zoom"), 1.18))), 2),
+                "fov": round(max(24, min(60, _to_float(rc_from.get("fov"), 36))), 1),
             },
             "to": {
-                "yaw": round(float(rc_to.get("yaw", y1)), 2),
-                "pitch": round(max(-0.35, min(1.2, float(rc_to.get("pitch", p0 + 0.08)))), 2),
-                "zoom": round(max(1.0, min(2.2, float(rc_to.get("zoom", 1.04)))), 2),
+                "yaw": round(_to_float(rc_to.get("yaw"), y1), 2),
+                "pitch": round(max(-0.35, min(1.2, _to_float(rc_to.get("pitch"), p0 + 0.08))), 2),
+                "zoom": round(max(1.0, min(2.2, _to_float(rc_to.get("zoom"), 1.04))), 2),
             },
             "hand": 1,
         }
@@ -520,15 +530,20 @@ def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
             cam_obj["head"] = co
         if rc.get("wideTown") and idx % 5 == 0:
             cam_obj["wideTown"] = True
-        if isinstance(rc.get("shake"), (int, float)) and 0 < float(rc["shake"]) <= 0.3:
-            cam_obj["shake"] = round(float(rc["shake"]), 2)
+        shake_val = _to_float(rc.get("shake"), 0.0)
+        if 0 < shake_val <= 0.3:
+            cam_obj["shake"] = round(shake_val, 2)
 
         sh = {"t0": t0, "t1": t1, "mood": mood, "actors": actors, "cam": cam_obj}
         if isinstance(rs.get("extras"), list) and idx % 2 == 0:
             ex_clean = []
             for ex in rs["extras"][:4]:
                 if isinstance(ex, list) and len(ex) >= 2:
-                    ex_clean.append([round(float(ex[0]), 2), round(float(ex[1]), 2), round(float(ex[2]) if len(ex) > 2 else 0.0, 2)])
+                    ex_x = _to_float(ex[0], None)
+                    ex_z = _to_float(ex[1], None)
+                    ex_ry = _to_float(ex[2] if len(ex) > 2 else 0.0, 0.0)
+                    if ex_x is not None and ex_z is not None:
+                        ex_clean.append([round(ex_x, 2), round(ex_z, 2), round(ex_ry, 2)])
             if ex_clean:
                 sh["extras"] = ex_clean
         rfx = rs.get("fx") if isinstance(rs.get("fx"), dict) else {}
