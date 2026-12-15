@@ -46,7 +46,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install system tools (FFmpeg + Chrome headless libs)
+      - name: Install system tools (FFmpeg + Chromium libs)
         run: |
           for i in 1 2 3; do
             sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 libgl1 libegl1 && break
@@ -54,17 +54,24 @@ jobs:
             sleep 5
           done
 
-      - name: Cache Headless Chrome (In-This-Town 3D)
-        id: cache-chrome
+      - name: Cache Shane Kit Node modules & Playwright Chromium
+        id: cache-shane
         uses: actions/cache@v4
         with:
-          path: ~/.cache/puppeteer
-          key: itt3d-chrome-v1
+          path: |
+            shane_kit/node_modules
+            ~/.cache/ms-playwright
+          key: shane-v3-${{ hashFiles('shane_kit/package.json') }}
 
-      - name: Install Headless Chrome
-        if: steps.cache-chrome.outputs.cache-hit != 'true'
+      - name: Install Shane Kit packages & Playwright Chromium
+        if: steps.cache-shane.outputs.cache-hit != 'true'
+        working-directory: shane_kit
         run: |
-          npx -y @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer
+          for i in 1 2 3; do
+            npm install --no-fund --no-audit --loglevel=error && npx playwright install chromium && break
+            echo "npm/playwright retry $i..."
+            sleep 5
+          done
 
       - name: Cache Kokoro TTS models (am_adam)
         uses: actions/cache@v4
@@ -80,7 +87,7 @@ jobs:
             sleep 5
           done
 
-      - name: Run In-This-Town 3D Short / Film generation & YouTube upload
+      - name: Run Shane Toon-3D Short / Film generation & YouTube upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

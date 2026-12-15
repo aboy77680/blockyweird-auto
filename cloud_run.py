@@ -1,6 +1,6 @@
 import argparse
-import glob
 import json
+import math
 import os
 import re
 import shutil
@@ -12,101 +12,16 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ITT_DIR = os.path.join(BASE_DIR, "in-this-town-3d")
-STUDIO_PY = os.path.join(ITT_DIR, "scripts", "studio.py")
-RENDER_MJS = os.path.join(ITT_DIR, "scripts", "render.mjs")
+KIT_DIR = os.path.join(BASE_DIR, "shane_kit")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
 
-VALID_SETS = {
-    "suburb", "park", "downtown", "plaza", "beach", "forest", "school",
-    "skyisland", "lab", "hallway", "classroom", "kitchen", "living_room",
-    "bedroom", "office", "clinic", "farm", "studio",
-}
-SET_SPOTS = {
-    "suburb": ["center", "sidewalk", "sidewalk2", "lawn", "door", "porch", "mailbox", "road", "crosswalk", "far", "left", "right"],
-    "park": ["center", "path", "fountain", "bench", "bench2", "pond", "playground", "slide", "tree", "lawn", "far"],
-    "downtown": ["center", "sidewalk", "door", "shop", "crosswalk", "road", "corner", "far", "bench"],
-    "plaza": ["center", "front", "left", "right", "fountain", "bench", "podium", "far"],
-    "beach": ["center", "sand", "shore", "water", "towel", "umbrella", "sandcastle", "rocks", "far"],
-    "forest": ["center", "path", "deep", "clearing", "log", "tree"],
-    "school": ["center", "yard", "steps", "door", "flag", "bus", "bench", "far"],
-    "skyisland": ["center", "edge", "chest", "tree", "far"],
-    "lab": ["center", "tube1", "tube2", "tube3", "console", "switch", "machine", "door"],
-    "hallway": ["center", "locker", "locker2", "far", "door", "end"],
-    "classroom": ["desk1", "desk2", "desk3", "desk4", "teacher", "board", "center"],
-    "kitchen": ["center", "counter", "fridge", "table", "stove", "door"],
-    "living_room": ["sofa", "sofa2", "center", "tv", "window", "door"],
-    "bedroom": ["bed", "bedside", "center", "window", "door"],
-    "office": ["desk1", "desk2", "desk3", "center", "cooler", "window"],
-    "clinic": ["chair", "doctor", "center", "door"],
-    "farm": ["barn", "field", "center", "post", "fence"],
-    "studio": ["center", "left", "right"],
-}
-VALID_PRESETS = {
-    "hero", "kid", "sister", "girl", "boy", "bestfriend", "bully", "dad", "mom",
-    "grandma", "grandpa", "teacher", "principal", "mayor", "scientist", "boss",
-    "villain", "guard", "worker", "chef", "doctor", "nurse", "cop", "farmer",
-    "gamer", "noob", "king", "queen", "robot", "alien", "ghost", "zombie",
-    "pirate", "knight", "wizard", "astronaut",
-}
-VALID_EXPRS = {
-    "smile", "calm", "grin", "happy", "laugh", "smirk", "surprised", "shock",
-    "scared", "terrified", "sad", "cry", "sob", "angry", "furious", "determined",
-    "worried", "thinking", "confused", "sleepy", "asleep", "yawn", "strain",
-    "sus", "love", "dead", "wink", "nervous", "blank", "empty", "evil", "cool",
-    "disgust", "proud", "embarrassed", "dizzy", "cringe", "talk", "glow", "robot",
-}
-VALID_ACTIONS = {
-    "walk", "run", "sneak", "fly", "slide", "turn", "appear", "vanish", "hide",
-    "show", "sit", "stand", "lie", "float", "wave", "point", "clap", "cheer",
-    "dance", "bow", "salute", "flex", "shrug", "think", "facepalm", "armscross",
-    "handsonhips", "pray", "hug", "reach", "grab", "throw", "punch", "kick",
-    "hold", "type", "eat", "talk", "nod", "headshake", "look", "gasp", "flinch",
-    "scared", "tremble", "shake", "panic", "cry", "laugh", "yawn", "stretch",
-    "sleepy", "sleepstand", "crouch", "kneel", "climb", "swim", "jump", "spin",
-    "fall", "faint", "slam",
-}
-VALID_PROPS = {
-    "bulb", "phone", "book", "paper", "cup", "pizza", "trophy", "money", "gavel",
-    "mic", "balloon", "cake", "alarm", "laptop", "sign", "box", "ball", "car",
-    "chicken", "rooster", "dog", "cat", "tv", "table", "chair", "podium", "bed",
-    "tree", "rock", "sword", "chest", "crystal", "portal", "potion", "key",
-    "lever", "screen", "whiteboard", "flashlight", "cage", "ufo", "meteor",
-    "shell", "backpack",
-}
-VALID_STICKERS = {
-    "cross", "check", "skull", "smiley", "sad", "angry", "cool", "shocked",
-    "heart", "broken", "money", "coin", "brain", "clock", "warning", "lock",
-    "key", "crown", "bolt", "fire", "question", "exclaim", "eye", "ghost",
-    "moon", "sun", "star", "trophy", "paper", "phone", "bomb", "gift", "house",
-    "drop", "shield", "potion", "arrow", "number", "no", "pizza", "music",
-    "sparkles", "target", "calendar", "chip",
-}
-VALID_ICONS = {
-    "exclaim", "question", "interrobang", "zzz", "anger", "heart", "sweat",
-    "dots", "note", "dollar", "star", "skull", "check", "cross", "fire",
-    "bulb", "clap", "clock", "phone", "stop",
-}
-VALID_CAM_SHOTS = {"extreme", "close", "medium", "cowboy", "full", "wide", "establishing"}
-VALID_CAM_ANGLES = {"eye", "low", "high", "top", "worm", "drone"}
-VALID_CAM_FROMS = {"front", "front-left", "front-right", "left", "right", "behind", "behind-left", "behind-right"}
-VALID_CAM_MOVES = {
-    "push", "pull", "static", "zoom-in", "zoom-out", "crane-up", "crane-down",
-    "rise", "track-left", "track-right", "orbit-left", "orbit-right", "follow", "handheld",
-}
-VALID_MOODS = {"day", "golden", "sunset", "overcast", "storm", "night", "dark"}
-VALID_MUSIC = {"mystery", "tension", "chase", "sad", "happy", "funny", "epic", "spooky", "wonder", "calm"}
-VALID_TRANS = {"cut", "whip", "zoom", "flash", "glitch", "fade"}
-
-RECURRING_CAST = {
-    "leo": {"preset": "hero"},
-    "mia": {"preset": "sister", "hairColor": "#2a1a0e"},
-    "mom": {"preset": "mom"},
-    "dad": {"preset": "dad"},
-    "principal": {"preset": "principal"},
-    "bully": {"preset": "bully"},
-}
+VALID_RIGS = {"guy", "pal", "mayor", "bot", "drg", "grf", "cat", "owl", "fox", "bun", "ham", "dwayne", "ex0", "ex1", "ex2", "ex3"}
+VALID_ACTS = {"idle", "walk", "run", "wave", "cheer", "panic", "point", "think", "sit", "throw", "jump"}
+VALID_EYES = {"normal", "happy", "closed", "wide", "half"}
+VALID_MOUTHS = {"smile", "frown", "flat", "wavy", "o", "talk", "grin", "laugh", "open"}
+VALID_BROWS = {"up", "angry", "sad", "flat"}
+VALID_MOODS = {"day", "gold", "atk"}
 
 
 def load_json(path, default=None):
@@ -135,10 +50,13 @@ def notify_phone(title, message):
         print(f"Notification warning: {e}", flush=True)
 
 
-def run_cmd(cmd, cwd=BASE_DIR, retries=1, delay=5):
+def run_cmd(cmd, cwd=KIT_DIR, env=None, retries=1, delay=5):
+    merged_env = os.environ.copy()
+    if env:
+        merged_env.update(env)
     for attempt in range(1, retries + 1):
         print(">>", " ".join(cmd), flush=True)
-        res = subprocess.run(cmd, cwd=cwd)
+        res = subprocess.run(cmd, cwd=cwd, env=merged_env)
         if res.returncode == 0:
             return
         if attempt < retries:
@@ -279,82 +197,91 @@ def _call_llm_json(prompt, temperature=0.85, max_tokens=2200):
     raise last_err
 
 
-def generate_itt_script(used_topics, run_mode="short"):
-    """Stage 1: Write a gripping 7-act In-This-Town storytime script with emphasis marks."""
+def generate_shane_script(used_topics, run_mode="short"):
+    """Stage 1: Write a 60s comedy Short (or 3-min 16:9 film) in Shane Toon-3D format."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    target_words = "340-430" if is_film else "175-215"
-    target_len = "2.5-3.5 min 16:9 movie" if is_film else "60-72s vertical Short"
-    yt_rule = (
-        'No "#Shorts" anywhere. Title like: "The Town Where Birthdays Disappeared | Roblox 3D Movie".'
+    word_range = "320-400" if is_film else "140-175"
+    phrase_range = "32-40" if is_film else "18-24"
+    yt_hint = (
+        'Title like "In This Town, My Pet Saved Everyone | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Title with 1 emoji + "#Shorts", e.g.: "In This Town, Lying Turns You Invisible 😳 #Shorts".'
+        else 'Title with 1 emoji + "#Shorts", e.g. "My Pet Rock Beat A Giant Robot 😳 #Shorts".'
     )
 
-    prompt = f"""You write viral first-person "In this town / In this world" 3D Roblox storytime scripts ({target_len}, {target_words} words TOTAL).
+    prompt = f"""You write viral "Coded 3D Toon Short" comedy stories (like "Death Is My Roommate" & "In This Town, Mine Is a Rock") in AI-with-Shane style.
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-7-ACT STORY STRUCTURE (high retention, zero AI slop):
-1. HOOK (0-5%): First sentence MUST start with "In this town," or "In this world," stating a gripping rule. Sentence 2 states the immediate stakes/danger.
-2. WORLD-BUILDING (5-20%): 2-3 concrete, visual details of how people live with the rule ("So at my school...").
-3. NARRATOR + ANCHOR + PLANTED CLUE (20-30%): Who `leo` (the narrator "I") is, someone they care about (`mia`, `mom`, `dad`), and a small planted physical object (`clock`, `phone`, `key`, `crystal`, `paper`, `toy`).
-4. INCITING INCIDENT (30-40%): "But one day..." the rule catches someone close. Include short quoted dialogue (`"..."`, <= 10 words).
-5. DISCOVERY & ESCALATION (40-70%): Sneak into a new place (`lab`, `school`, `hallway`, `downtown`, `forest`, `office`), uncover who is behind the rule, stakes double.
-6. LOOPHOLE CLIMAX (70-90%): The planted detail flips the rule or outsmarts the villain in a clever payoff ("Boom." / "Click." / "Silence.").
-7. CALLBACK ENDING (90-100%): Warm or twisty final image mirroring the opening scene.
+AVAILABLE CHARACTERS IN OUR TOWN SQUARE:
+- Narrator lead: `guy` (blue hoodie hero)
+- Co-star options (pick 1 main co-star): `bot` (giant killer robot), `drg` (dragon), `grf` (griffin), `cat` (flying cat), `fox`, `bun` (bunny), `owl`, `dwayne` (talking pet rock), `mayor` (pompous mayor), `pal` (best friend).
+- Supporting crowd: `ex0..ex7` (townspeople).
 
-STYLE & ENGINE RULES:
-- Short sentences (4-12 words each). Concrete filmable nouns ONLY. Write numbers as words ("five", "thirty").
-- Straight ASCII quotes `"..."` only; NO Unicode em-dashes or non-breaking hyphens (use plain spaces).
-- Emphasis marks inside `script_marked`: `*word*` for yellow highlight (key rule/numbers), `**word**` for red alert (danger words). About 1 mark every 2 sentences, max 1 mark per phrase.
-- Cast names: start with `"leo"` (narrator "I"), plus 2-5 from `mia`, `mom`, `dad`, `principal`, `bully`, or preset names from: {', '.join(sorted(VALID_PRESETS))}.
-- Sets we can film in: {', '.join(sorted(VALID_SETS))}.
-- {yt_rule}
+STRUCTURE ({phrase_range} phrases, {word_range} words TOTAL):
+1. HOOK (0-3s): Shocking/absurd first-person hook ("In this town, ...").
+2. RULE OF THREE (3-25s): Escalating comedic mishaps with your absurd co-star while everyone else (`pal`, `ex0..ex3`) has something cooler.
+3. TURNING POINT (25-50s): Conflict erupts (`bot` attacks town, `mayor` tries to ban you, race or showdown!).
+4. IRONIC TWIST (50s-end): The absurd weak co-star accidentally wins/saves the day in a dry, deadpan twist!
+
+RULES:
+- Output `phrases` as a JSON array of `["N" | "C", "spoken sentence"]` (`"N"` = narrator, `"C"` = co-star's short quoted reply).
+- Use straight ASCII quotes/apostrophes only, write numbers as words ("five", "twenty"), NO dashes/hyphens (use spaces).
+- {yt_hint}
 
 Return ONLY valid JSON:
 {{
   "topic": "Short 5-7 word premise",
-  "slug": "short_slug",
-  "title": "Clean Short Title",
-  "script_marked": "In this town, *laughing* is **illegal**.\nOne giggle, and guards lock you away.\n...",
-  "cast": {{
-    "leo": {{"preset": "hero"}},
-    "mia": {{"preset": "sister"}}
-  }},
+  "co_star": "drg",
+  "phrases": [
+    ["N", "In this town, everyone gets matched with a guardian monster."],
+    ["C", "Technically I am fun sized."],
+    ["N", "Everyone got dragons. I got a coughing pigeon."]
+  ],
   "youtube": {{
     "title": "...",
     "description": "...",
-    "tags": ["in this town", "roblox story", "roblox animation"]
+    "tags": ["roblox story", "3d animation", "in this town", "funny shorts"]
   }}
 }}"""
 
     res = _call_llm_json(prompt, temperature=0.88, max_tokens=2200)
-    raw_txt = str(res.get("script_marked") or "").strip()
-    raw_txt = raw_txt.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
-    raw_txt = re.sub(r"[\u2010-\u2015\u2212-]+", " ", raw_txt)
-    clean_words = len(re.sub(r"\*", "", raw_txt).split())
-    min_w = 240 if is_film else 120
-    if clean_words < min_w:
-        raise ValueError(f"Stage 1 script too short ({clean_words} < {min_w} words)")
-    res["script_marked"] = raw_txt
+    raw_phrases = res.get("phrases") or []
+    clean_phrases = []
+    for item in raw_phrases:
+        if not isinstance(item, list) or len(item) < 2:
+            continue
+        sp = "C" if str(item[0]).upper() == "C" else "N"
+        txt = str(item[1]).replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+        txt = re.sub(r"[\u2010-\u2015\u2212-]+", " ", txt)
+        txt = re.sub(r"\s+", " ", txt).strip().strip('"')
+        if txt:
+            clean_phrases.append([sp, txt])
+    total_w = sum(len(p[1].split()) for p in clean_phrases)
+    min_w = 220 if is_film else 105
+    if total_w < min_w or len(clean_phrases) < 10:
+        raise ValueError(f"Shane Stage 1 too short ({total_w} words, {len(clean_phrases)} phrases)")
+    res["phrases"] = clean_phrases
+    if res.get("co_star") not in VALID_RIGS:
+        res["co_star"] = "pal"
     return res
 
 
-def synthesize_vo_mp3(vo_text, mp3_path):
-    """Synthesize natural human-paced Kokoro am_adam narration to audio/vo.mp3."""
+def synthesize_and_align_shane(phrases, run_mode="short"):
+    """Synthesize Kokoro am_adam VO, align words with faster-whisper, and write shane_kit/data.js + mix.wav."""
     import numpy as np
     import soundfile as sf
     from kokoro_onnx import Kokoro
+    from faster_whisper import WhisperModel
 
+    is_film = (run_mode == "film")
     kdir = os.path.join(os.path.expanduser("~"), ".cache", "kokoro")
     os.makedirs(kdir, exist_ok=True)
-    files = {
+    for fname, url in {
         "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
         "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
-    }
-    for fname, url in files.items():
+    }.items():
         dst = os.path.join(kdir, fname)
         if not os.path.exists(dst):
             print(f"Downloading Kokoro model {fname}...", flush=True)
@@ -362,14 +289,18 @@ def synthesize_vo_mp3(vo_text, mp3_path):
             os.replace(dst + ".part", dst)
 
     tts = Kokoro(os.path.join(kdir, "kokoro-v1.0.onnx"), os.path.join(kdir, "voices-v1.0.bin"))
-    sr_out = 24000
-    pause_samples = np.zeros(int(sr_out * 0.20), dtype=np.float32)
-    tail_samples = np.zeros(int(sr_out * 0.45), dtype=np.float32)
+    whisper = WhisperModel("small", device="cpu", compute_type="int8")
 
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", vo_text) if s.strip()]
+    sr_out = 24000
+    pause_samples = np.zeros(int(sr_out * 0.16), dtype=np.float32)
     all_audio = []
-    for i, sent in enumerate(sentences):
-        samples, sr = tts.create(sent, voice="am_adam", speed=1.04, lang="en-us")
+    words_out = []   # [start, end, display_word, speaker]
+    phrase_spans = []  # {"i", "sp", "t0", "t1", "text"}
+    t = 0.0
+
+    for idx, (sp, text) in enumerate(phrases):
+        spd = 1.08 if sp == "C" else 1.04
+        samples, sr = tts.create(text, voice="am_adam", speed=spd, lang="en-us")
         samples = np.asarray(samples, dtype=np.float32)
         if sr != sr_out:
             ratio = sr_out / sr
@@ -380,264 +311,258 @@ def synthesize_vo_mp3(vo_text, mp3_path):
             ).astype(np.float32)
         nz = np.where(np.abs(samples) > 0.008)[0]
         if len(nz):
-            samples = samples[max(0, int(nz[0]) - int(0.03 * sr_out)):min(len(samples), int(nz[-1]) + int(0.06 * sr_out))]
+            samples = samples[max(0, int(nz[0]) - int(0.03 * sr_out)):min(len(samples), int(nz[-1]) + int(0.05 * sr_out))]
+        dur = len(samples) / sr_out
+
+        a16 = np.interp(
+            np.linspace(0, len(samples) - 1, max(1, int(len(samples) * 16000 / sr_out))),
+            np.arange(len(samples)),
+            samples,
+        ).astype(np.float32)
+        segs, _ = whisper.transcribe(a16, word_timestamps=True, vad_filter=False, language="en")
+        w_found = [
+            (round(t + float(w.start), 2), round(t + float(w.end), 2), w.word.strip())
+            for seg in segs for w in seg.words if w.word.strip()
+        ]
+        if not w_found:
+            toks = text.split()
+            step = dur / max(1, len(toks))
+            w_found = [(round(t + k * step, 2), round(t + (k + 1) * step, 2), tk) for k, tk in enumerate(toks)]
+
+        for w0, w1, wd in w_found:
+            words_out.append([w0, max(w0 + 0.05, w1), wd, sp])
+
+        phrase_spans.append({"i": idx, "sp": sp, "t0": round(t, 2), "t1": round(t + dur, 2), "text": text})
         all_audio.append(samples)
-        if i < len(sentences) - 1:
+        t += dur
+        if idx < len(phrases) - 1:
             all_audio.append(pause_samples)
-    all_audio.append(tail_samples)
+            t += 0.16
+
+    audio_dur = round(t, 2)
+    total = round(audio_dur + 0.5, 2)
+
+    # Caption chunks: <= 3 words, break on punctuation or speaker change (matches align.py)
+    chunks = []
+    cur = []
+    for i, w in enumerate(words_out):
+        cur.append(i)
+        nx = words_out[i + 1] if i + 1 < len(words_out) else None
+        if len(cur) == 3 or re.search(r"[.,?!…]$", w[2]) or not nx or nx[3] != w[3]:
+            chunks.append([words_out[cur[0]][0], words_out[cur[-1]][1], cur])
+            cur = []
 
     full = np.concatenate(all_audio)
-    wav_tmp = mp3_path + ".wav"
-    os.makedirs(os.path.dirname(mp3_path), exist_ok=True)
-    sf.write(wav_tmp, full, sr_out)
-    run_cmd(["ffmpeg", "-v", "error", "-y", "-i", wav_tmp, "-c:a", "libmp3lame", "-q:a", "2", mp3_path])
-    os.remove(wav_tmp)
+    vo_wav = os.path.join(KIT_DIR, "vo.wav")
+    mix_wav = os.path.join(KIT_DIR, "mix.wav")
+    sf.write(vo_wav, full, sr_out)
+    run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", vo_wav,
+        "-af", f"aformat=channel_layouts=stereo,apad=whole_dur={total},loudnorm=I=-15:TP=-1.5:LRA=11",
+        "-ar", "44100", "-t", str(total), mix_wav,
+    ])
 
-
-def direct_itt_shots(stage1, chunks_data):
-    """Stage 2: Direct deterministic In-This-Town 3D shots over aligned chunks in small batches."""
-    chunks = chunks_data["chunks"]
-    cast_names = list((stage1.get("cast") or {"leo": {"preset": "hero"}}).keys())
-    chunk_rows = [
-        {"i": c.get("i", idx), "len": round(c["end"] - c["start"], 2), "t": c["text"]}
-        for idx, c in enumerate(chunks)
+    # 30fps loudness envelope for talk(t) lip sync
+    hop = int(sr_out / 30)
+    n_env = int(total * 30) + 2
+    env_vals = [
+        float(np.sqrt(np.mean(full[f * hop:min(len(full), (f + 1) * hop)] ** 2))) if f * hop < len(full) else 0.0
+        for f in range(n_env)
     ]
+    arr = np.array(env_vals)
+    pos_vals = arr[arr > 0.01]
+    scale = float(np.percentile(pos_vals, 95)) if len(pos_vals) else 1.0
+    env_norm = [round(float(x), 2) for x in np.clip(arr / max(1e-6, scale), 0, 1)]
 
-    batch_size = 20
+    vw, vh = (854, 480) if is_film else (720, 1280)
+    data_js = (
+        f"export const WORDS={json.dumps(words_out)};\n"
+        f"export const CHUNKS={json.dumps(chunks)};\n"
+        f"export const ENV={json.dumps(env_norm)};\n"
+        f"export const AUDIO_DUR={audio_dur:.2f};\n"
+        f"export const VIDEO_W={vw};\n"
+        f"export const VIDEO_H={vh};\n"
+    )
+    with open(os.path.join(KIT_DIR, "data.js"), "w", encoding="utf-8") as f:
+        f.write(data_js)
+    print(f"Aligned {len(words_out)} words, {len(chunks)} chunks, dur={audio_dur:.2f}s -> data.js, mix.wav", flush=True)
+    return phrase_spans, audio_dur
+
+
+def direct_shane_shots(stage1, phrase_spans):
+    """Stage 2: Choreograph every phrase using Shane Toon-3D characters, camera mv(box), and FX."""
+    co = stage1["co_star"]
+    batch_size = 15
     raw_shots = []
-    music_cues = []
-    for start_i in range(0, len(chunk_rows), batch_size):
+    for start_i in range(0, len(phrase_spans), batch_size):
         if start_i > 0:
             time.sleep(3)
-        batch = chunk_rows[start_i:start_i + batch_size]
-        c0, c1 = batch[0]["i"], batch[-1]["i"]
-        prompt = f"""You are the 3D Storyboard Director for `in-this-town-3d`.
-Map chunks {c0}..{c1} (inclusive, NO gaps or overlaps!) into visual shots (1-2 chunks per shot, <= 2.8s each).
+        batch = phrase_spans[start_i:start_i + batch_size]
+        prompt = f"""You choreograph 3D Toon Roblox shots in `shane_kit` for phrases {batch[0]['i']}..{batch[-1]['i']}.
+Main lead: `guy`. Co-star: `{co}`. Townspeople: `pal`, `mayor`, `ex0`, `ex1`, `ex2`, `ex3`.
 
-CAST: {json.dumps(cast_names)}
-SETS & SPOTS: {', '.join(f"{k}({','.join(v[:5])})" for k, v in sorted(SET_SPOTS.items()))}
-EXPRESSIONS: {', '.join(sorted(VALID_EXPRS))}
-ACTIONS: {', '.join(sorted(VALID_ACTIONS))}
-PROPS: {', '.join(sorted(VALID_PROPS))}
-STICKERS: {', '.join(sorted(VALID_STICKERS))}
-CAMERA shots/angles/from/moves: {sorted(VALID_CAM_SHOTS)} / {sorted(VALID_CAM_ANGLES)} / {sorted(VALID_CAM_FROMS)} / {sorted(VALID_CAM_MOVES)}
-MOODS / MUSIC: {sorted(VALID_MOODS)} / {sorted(VALID_MUSIC)}
-
-CHUNKS ({c0}..{c1}):
+PHRASES:
 {json.dumps(batch, separators=(",", ":"), ensure_ascii=False)}
 
-RULES:
-- Every chunk {c0}..{c1} covered in order: `"c": [first_i, last_i]`.
-- Vary camera size (`wide` -> `full` -> `medium` -> `close`) and `from` every cut! Use `move: "push"|"orbit-left"|"crane-up"|"track-right"|"handheld"`.
-- `"talk": true` on the cast member speaking a quoted line!
-- Add `"fx": [{{"sticker": "<name>", "slam": true}}]` or `"pop"` on key rule/climax shots (about 1 every 4 shots).
+VALID OPTIONS:
+- `act`: {sorted(VALID_ACTS)} (use `walk`/`run` with `[x,z]` -> `[toX,toZ]`, `panic`, `cheer`, `jump`, `wave`, `throw`!)
+- `eyes`: {sorted(VALID_EYES)} | `mouth`: {sorted(VALID_MOUTHS)} | `brow`: {sorted(VALID_BROWS)}
+- `mood`: `day` | `gold` | `atk` (attack/danger)
+- `cam`: `{{"on":["guy","{co}"], "head": "guy" (optional closeup), "wideTown": true (optional), "from":{{"yaw":-0.4,"pitch":0.1,"zoom":1.15,"fov":36,"roll":0}}, "to":{{"yaw":0.3,"pitch":0.2,"zoom":1.05}}, "shake":0.1}}`
+  * NEVER repeat the same `yaw` sign/angle in consecutive shots! Vary close-ups (`head`), two-shots, low angles (`pitch: -0.25`), high angles (`pitch: 0.55`).
+- `fx`: `{{"confetti": true, "speed": true, "flash": true, "dust": true, "impact": "BOOM!"}}` (use sparingly on big moments!).
 
 Return ONLY valid JSON:
 {{
-  "music": [{{"at": "c{c0}", "mood": "mystery"}}],
   "shots": [
     {{
-      "c": [{c0}, {min(c0 + 1, c1)}],
-      "set": "suburb",
+      "i": {batch[0]['i']},
       "mood": "day",
-      "cast": {{
-        "{cast_names[0]}": {{"spot": "sidewalk", "face": "front", "expr": "shock", "do": [{{"do": "gasp", "at": "start"}}]}}
+      "actors": {{
+        "guy": {{"x": 0, "z": 2, "ry": 0.1, "act": "walk", "toX": 1.2, "toZ": 2.4, "eyes": "wide", "mouth": "open", "brow": "up"}},
+        "{co}": {{"x": -1.6, "z": 2.2, "ry": -0.2, "act": "idle", "talk": true}}
       }},
-      "camera": {{"on": "{cast_names[0]}", "shot": "wide", "angle": "low", "from": "front", "move": "push"}},
-      "fx": [{{"sticker": "warning", "slam": true, "at": "start"}}]
+      "extras": [[-3, 0.5, 0.3], [3, -0.5, -0.4]],
+      "cam": {{"on": ["guy", "{co}"], "from": {{"yaw": -0.45, "pitch": -0.15, "zoom": 1.15, "fov": 38}}, "to": {{"yaw": 0.2, "zoom": 1.02}}}},
+      "fx": {{"impact": "WHAT?!"}}
     }}
   ]
 }}"""
-        res = _call_llm_json(prompt, temperature=0.65, max_tokens=2000)
+        res = _call_llm_json(prompt, temperature=0.68, max_tokens=2100)
         raw_shots.extend(res.get("shots") or [])
-        if start_i == 0 and isinstance(res.get("music"), list):
-            music_cues = res["music"]
-
-    return {"music": music_cues, "shots": raw_shots}
+    return raw_shots
 
 
-def sanitize_itt_story(stage1, raw_dir, chunks_data, run_mode="short"):
-    """Enforce zero-warning continuous chunk coverage, valid sets/spots/actions/cameras for In-This-Town 3D."""
-    is_film = (run_mode == "film")
-    chunks = chunks_data["chunks"]
-    n_chunks = len(chunks)
-
-    # 1. Build clean cast dict
-    cast_spec = {}
-    for nm, spec in (stage1.get("cast") or {}).items():
-        clean_nm = re.sub(r"[^a-z0-9_]", "", str(nm).lower()) or "leo"
-        if clean_nm in RECURRING_CAST:
-            cast_spec[clean_nm] = dict(RECURRING_CAST[clean_nm])
-        elif isinstance(spec, dict):
-            preset = spec.get("preset") if spec.get("preset") in VALID_PRESETS else "kid"
-            cast_spec[clean_nm] = {"preset": preset}
-        else:
-            cast_spec[clean_nm] = {"preset": "kid"}
-    if "leo" not in cast_spec:
-        cast_spec = {"leo": {"preset": "hero"}, **cast_spec}
-    cast_names = list(cast_spec.keys())
-
-    # 2. Index raw shots by start chunk and normalize contiguous 0..n_chunks-1 coverage with <= 3.0s duration
-    raw_by_c0 = {}
-    for rs in raw_dir.get("shots") or []:
-        if not isinstance(rs, dict):
-            continue
-        c = rs.get("c")
-        if isinstance(c, int):
-            c0 = c
-        elif isinstance(c, list) and len(c) >= 1 and isinstance(c[0], int):
-            c0 = c[0]
-        else:
-            continue
-        if 0 <= c0 < n_chunks and c0 not in raw_by_c0:
-            raw_by_c0[c0] = rs
-
-    def sanitize_one_shot(rs, c0, c1, idx):
-        st_name = rs.get("set") if rs.get("set") in VALID_SETS else "suburb"
-        valid_spots = SET_SPOTS[st_name]
-        mood = rs.get("mood") if rs.get("mood") in VALID_MOODS else "day"
-
-        raw_cast = rs.get("cast") if isinstance(rs.get("cast"), dict) else {}
-        shot_cast = {}
-        for k_i, (nm, cd) in enumerate(raw_cast.items()):
-            cn = re.sub(r"[^a-z0-9_]", "", str(nm).lower())
-            if cn not in cast_spec or not isinstance(cd, dict):
-                continue
-            entry = {}
-            sp = cd.get("spot")
-            entry["spot"] = sp if sp in valid_spots else valid_spots[k_i % len(valid_spots)]
-            fc = cd.get("face")
-            entry["face"] = fc if (fc in {"front", "back", "left", "right"} or fc in cast_spec) else "front"
-            ex = cd.get("expr")
-            entry["expr"] = ex if ex in VALID_EXPRS else ("shock" if idx == 0 else "calm")
-            if cd.get("talk") is True:
-                entry["talk"] = True
-            if isinstance(cd.get("hold"), str) and cd["hold"] in VALID_PROPS:
-                entry["hold"] = cd["hold"]
-            if isinstance(cd.get("do"), list):
-                dos = []
-                for d in cd["do"]:
-                    if not isinstance(d, dict):
-                        continue
-                    if d.get("do") in VALID_ACTIONS:
-                        act_obj = {"do": d["do"], "at": "start"}
-                        if isinstance(d.get("dur"), (int, float)) and 0.2 <= float(d["dur"]) <= 3.0:
-                            act_obj["dur"] = round(float(d["dur"]), 2)
-                        if d.get("to") in valid_spots or d.get("to") in cast_spec:
-                            act_obj["to"] = d["to"]
-                        dos.append(act_obj)
-                    elif d.get("expr") in VALID_EXPRS:
-                        dos.append({"expr": d["expr"], "at": "mid"})
-                if dos:
-                    entry["do"] = dos
-            shot_cast[cn] = entry
-
-        if not shot_cast:
-            main_nm = cast_names[0]
-            shot_cast[main_nm] = {
-                "spot": valid_spots[0],
-                "face": "front",
-                "expr": "shock" if idx == 0 else "determined",
-                "do": [{"do": "point" if idx % 2 else "talk", "at": "start", "dur": 1.0}],
-            }
-        shot_actors = list(shot_cast.keys())
-
-        cam_cycle_shot = ["wide", "medium", "full", "close"]
-        cam_cycle_from = ["front", "front-left", "front-right", "left", "right"]
-        cam_cycle_move = ["push", "orbit-left", "crane-up", "track-right", "pull"]
-        rc = rs.get("camera") if isinstance(rs.get("camera"), dict) else {}
-        cam = {
-            "on": rc.get("on") if rc.get("on") in shot_actors else shot_actors[0],
-            "shot": rc.get("shot") if rc.get("shot") in VALID_CAM_SHOTS else cam_cycle_shot[idx % len(cam_cycle_shot)],
-            "angle": rc.get("angle") if rc.get("angle") in VALID_CAM_ANGLES else ("low" if idx == 0 else "eye"),
-            "from": rc.get("from") if rc.get("from") in VALID_CAM_FROMS else cam_cycle_from[idx % len(cam_cycle_from)],
-            "move": rc.get("move") if rc.get("move") in VALID_CAM_MOVES else cam_cycle_move[idx % len(cam_cycle_move)],
-        }
-
-        fx_list = []
-        for fx in (rs.get("fx") if isinstance(rs.get("fx"), list) else []):
-            if not isinstance(fx, dict):
-                continue
-            if fx.get("sticker") in VALID_STICKERS:
-                item = {"sticker": fx["sticker"], "at": "start", "size": 0.36}
-                if fx.get("slam"):
-                    item["slam"] = True
-                fx_list.append(item)
-            elif fx.get("pop"):
-                fx_list.append({"pop": str(fx["pop"])[:28], "at": "start", "color": "#ffd21f"})
-            elif fx.get("icon") in VALID_ICONS:
-                fx_list.append({"icon": fx["icon"], "on": fx.get("on") if fx.get("on") in shot_actors else shot_actors[0], "at": "start"})
-            elif fx.get("punch"):
-                fx_list.append({"punch": 0.14, "at": "start"})
-
-        sh = {"c": [c0, c1], "set": st_name, "mood": mood, "cast": shot_cast, "camera": cam}
-        if fx_list:
-            sh["fx"] = fx_list
-        tr = rs.get("in")
-        if tr in VALID_TRANS:
-            sh["in"] = tr
-        return sh
+def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
+    """Guarantee continuous t0..t1 coverage across all phrases with safe varied camera angles & lively motion."""
+    co = stage1["co_star"]
+    by_i = {s.get("i"): s for s in raw_shots if isinstance(s, dict) and isinstance(s.get("i"), int)}
 
     shots = []
-    cur = 0
-    while cur < n_chunks:
-        rs = raw_by_c0.get(cur, {})
-        raw_c = rs.get("c")
-        want_c1 = raw_c[1] if isinstance(raw_c, list) and len(raw_c) >= 2 and isinstance(raw_c[1], int) else (cur + 1)
-        c1 = max(cur, min(n_chunks - 1, want_c1, cur + 2))
-        while c1 > cur:
-            end_t = chunks[c1 + 1]["start"] if c1 + 1 < n_chunks else (chunks[c1]["end"] + 1.0)
-            if (end_t - chunks[cur]["start"]) <= 2.8:
-                break
-            c1 -= 1
-        shots.append(sanitize_one_shot(rs, cur, c1, len(shots)))
-        cur = c1 + 1
+    yaw_presets = [(-0.45, 0.15), (0.5, -0.1), (-0.25, 0.35), (0.35, -0.35), (-0.7, 0.1)]
+    pitch_presets = [0.12, -0.18, 0.42, 0.05, 0.25]
 
-    if shots:
-        if not shots[0].get("fx"):
-            shots[0]["fx"] = [{"sticker": "warning", "slam": True, "at": "start", "size": 0.38}]
-        shots[-1]["out"] = "fade"
+    for idx, ph in enumerate(phrase_spans):
+        t0 = 0.0 if idx == 0 else round(max(0.0, ph["t0"] - 0.05), 2)
+        if idx < len(phrase_spans) - 1:
+            t1 = round(max(t0 + 0.35, phrase_spans[idx + 1]["t0"] - 0.05), 2)
+        else:
+            t1 = round(audio_dur + 0.5, 2)
 
-    # 3. Music cues
-    music = []
-    for mc in (raw_dir.get("music") or []):
-        if isinstance(mc, dict) and mc.get("mood") in VALID_MUSIC:
-            at_val = str(mc.get("at") or "c0")
-            if re.match(r"^c\d+$", at_val) and int(at_val[1:]) < n_chunks:
-                music.append({"at": at_val, "mood": mc["mood"]})
-    if not music or music[0]["at"] != "c0":
-        music.insert(0, {"at": "c0", "mood": "mystery"})
+        rs = by_i.get(idx, {})
+        mood = rs.get("mood") if rs.get("mood") in VALID_MOODS else ("atk" if "danger" in ph["text"].lower() else "day")
 
-    return {
-        "title": str(stage1.get("title") or stage1.get("topic") or "In This Town").strip(),
-        "fps": 24 if is_film else 30,
-        "width": 1280 if is_film else 720,
-        "height": 720 if is_film else 1280,
-        "seed": 7,
-        "tail": 1.0,
-        "style": {
-            "caption": {"preset": "bold"},
-            "faceStyle": "classic",
-            "head": "classic",
-            "dof": 1,
-            "saturate": 1.25,
-            "contrast": 1.08,
-            "vignette": 0.25,
-            "drift": 1,
-        },
-        "cast": cast_spec,
-        "music": music,
-        "shots": shots,
-    }
+        actors = {}
+        raw_actors = rs.get("actors") if isinstance(rs.get("actors"), dict) else {}
+        for k_i, (nm, cfg) in enumerate(raw_actors.items()):
+            if nm not in VALID_RIGS or not isinstance(cfg, dict):
+                continue
+            act_name = cfg.get("act") if cfg.get("act") in VALID_ACTS else "idle"
+            x = max(-10.0, min(10.0, float(cfg.get("x", (-1.3 if k_i else 0.8)))))
+            z = max(-8.0, min(10.0, float(cfg.get("z", 2.0))))
+            a_obj = {
+                "x": round(x, 2),
+                "z": round(z, 2),
+                "ry": round(float(cfg.get("ry", 0.15 if k_i == 0 else -0.2)), 2),
+                "act": act_name,
+                "eyes": cfg.get("eyes") if cfg.get("eyes") in VALID_EYES else "normal",
+                "mouth": cfg.get("mouth") if cfg.get("mouth") in VALID_MOUTHS else ("open" if ph["sp"] == "C" else "smile"),
+            }
+            if cfg.get("brow") in VALID_BROWS:
+                a_obj["brow"] = cfg["brow"]
+            if cfg.get("sweat"):
+                a_obj["sweat"] = True
+            if cfg.get("blush"):
+                a_obj["blush"] = True
+            if ph["sp"] == "C" and (cfg.get("talk") or nm == co):
+                a_obj["talk"] = True
+            if act_name in {"walk", "run"}:
+                a_obj["toX"] = round(max(-10.0, min(10.0, float(cfg.get("toX", x + 1.8)))), 2)
+                a_obj["toZ"] = round(max(-8.0, min(10.0, float(cfg.get("toZ", z + 0.6)))), 2)
+            actors[nm] = a_obj
+
+        if not actors:
+            acts_cycle = ["walk", "point", "panic", "wave", "cheer", "jump"]
+            actors["guy"] = {
+                "x": 0.9, "z": 2.2, "ry": -0.25, "act": acts_cycle[idx % len(acts_cycle)],
+                "toX": 2.1, "toZ": 2.4, "eyes": "wide" if idx % 3 == 0 else "normal",
+                "mouth": "open" if idx % 2 == 0 else "grin", "brow": "up" if idx % 2 == 0 else "flat",
+            }
+            actors[co] = {
+                "x": -1.2, "z": 2.0, "ry": 0.3, "act": "jump" if idx % 3 == 1 else "idle",
+                "talk": ph["sp"] == "C", "eyes": "normal", "mouth": "smile",
+            }
+
+        actor_keys = list(actors.keys())
+        rc = rs.get("cam") if isinstance(rs.get("cam"), dict) else {}
+        y0, y1 = yaw_presets[idx % len(yaw_presets)]
+        p0 = pitch_presets[idx % len(pitch_presets)]
+        rc_from = rc.get("from") if isinstance(rc.get("from"), dict) else {}
+        rc_to = rc.get("to") if isinstance(rc.get("to"), dict) else {}
+        cam_obj = {
+            "on": [a for a in (rc.get("on") or actor_keys) if a in actor_keys] or actor_keys,
+            "from": {
+                "yaw": round(float(rc_from.get("yaw", y0)), 2),
+                "pitch": round(max(-0.35, min(1.2, float(rc_from.get("pitch", p0)))), 2),
+                "zoom": round(max(1.0, min(2.2, float(rc_from.get("zoom", 1.18)))), 2),
+                "fov": round(max(24, min(60, float(rc_from.get("fov", 36)))), 1),
+            },
+            "to": {
+                "yaw": round(float(rc_to.get("yaw", y1)), 2),
+                "pitch": round(max(-0.35, min(1.2, float(rc_to.get("pitch", p0 + 0.08)))), 2),
+                "zoom": round(max(1.0, min(2.2, float(rc_to.get("zoom", 1.04)))), 2),
+            },
+            "hand": 1,
+        }
+        if rc.get("head") in actor_keys:
+            cam_obj["head"] = rc["head"]
+        elif idx % 4 == 2 and ph["sp"] == "C" and co in actor_keys:
+            cam_obj["head"] = co
+        if rc.get("wideTown") and idx % 5 == 0:
+            cam_obj["wideTown"] = True
+        if isinstance(rc.get("shake"), (int, float)) and 0 < float(rc["shake"]) <= 0.3:
+            cam_obj["shake"] = round(float(rc["shake"]), 2)
+
+        sh = {"t0": t0, "t1": t1, "mood": mood, "actors": actors, "cam": cam_obj}
+        if isinstance(rs.get("extras"), list) and idx % 2 == 0:
+            ex_clean = []
+            for ex in rs["extras"][:4]:
+                if isinstance(ex, list) and len(ex) >= 2:
+                    ex_clean.append([round(float(ex[0]), 2), round(float(ex[1]), 2), round(float(ex[2]) if len(ex) > 2 else 0.0, 2)])
+            if ex_clean:
+                sh["extras"] = ex_clean
+        rfx = rs.get("fx") if isinstance(rs.get("fx"), dict) else {}
+        fx_out = {}
+        for k_fx in ("confetti", "speed", "flash", "dust"):
+            if rfx.get(k_fx):
+                fx_out[k_fx] = True
+        if isinstance(rfx.get("impact"), str) and rfx["impact"].strip():
+            fx_out["impact"] = rfx["impact"].strip()[:16].upper()
+        if fx_out:
+            sh["fx"] = fx_out
+        shots.append(sh)
+
+    return {"shots": shots}
+
+
+def build_film_js(story_data):
+    """Assemble shane_kit/film.js = engine.js + STORY_DATA + shots_auto.js."""
+    with open(os.path.join(KIT_DIR, "engine.js"), "r", encoding="utf-8") as f:
+        eng = f.read()
+    with open(os.path.join(KIT_DIR, "shots_auto.js"), "r", encoding="utf-8") as f:
+        runner = f.read()
+    assembled = f"{eng}\n\nconst STORY_DATA = {json.dumps(story_data, ensure_ascii=False)};\n\n{runner}\n"
+    with open(os.path.join(KIT_DIR, "film.js"), "w", encoding="utf-8") as f:
+        f.write(assembled)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="BlockyWeird In-This-Town 3D Pipeline")
+    parser = argparse.ArgumentParser(description="BlockyWeird AI-with-Shane Toon 3D Pipeline")
     parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
     args = parser.parse_args()
     run_mode = args.mode
     is_film = (run_mode == "film")
-    print(f"=== BlockyWeird In-This-Town 3D Mode: {run_mode.upper()} ===", flush=True)
+    print(f"=== BlockyWeird Shane Toon-3D Mode: {run_mode.upper()} ===", flush=True)
 
     if os.environ.get("CLIENT_SECRETS_JSON"):
         with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
@@ -648,13 +573,12 @@ def main():
 
     used_topics = load_json(USED_PATH, [])
     node_bin = shutil.which("node") or "node"
-    py_bin = sys.executable
 
     try:
         stage1 = None
         for attempt in range(1, 5):
             try:
-                stage1 = generate_itt_script(used_topics, run_mode=run_mode)
+                stage1 = generate_shane_script(used_topics, run_mode=run_mode)
                 if not stage1.get("topic") or not isinstance(stage1.get("youtube"), dict):
                     raise ValueError("Missing topic or youtube metadata")
                 break
@@ -664,28 +588,18 @@ def main():
                     raise
                 time.sleep(4)
 
-        slug = re.sub(r"[^a-z0-9_-]", "", str(stage1.get("slug") or "town_story").lower()) or "town_story"
-        proj_dir = os.path.join(BASE_DIR, "projects", slug)
-        shutil.rmtree(proj_dir, ignore_errors=True)
-        run_cmd([py_bin, STUDIO_PY, "init", proj_dir])
+        for folder in ("parts", "board", "checks", "stills"):
+            shutil.rmtree(os.path.join(KIT_DIR, folder), ignore_errors=True)
+        final_mp4 = os.path.join(KIT_DIR, "final.mp4")
+        if os.path.exists(final_mp4):
+            os.remove(final_mp4)
 
-        with open(os.path.join(proj_dir, "script.txt"), "w", encoding="utf-8") as f:
-            f.write(stage1["script_marked"])
-        run_cmd([py_bin, STUDIO_PY, "script", proj_dir])
+        phrase_spans, audio_dur = synthesize_and_align_shane(stage1["phrases"], run_mode=run_mode)
 
-        vo_script = open(os.path.join(proj_dir, "build", "vo_script.txt"), encoding="utf-8").read()
-        vo_mp3 = os.path.join(proj_dir, "audio", "vo.mp3")
-        synthesize_vo_mp3(vo_script, vo_mp3)
-
-        run_cmd([py_bin, STUDIO_PY, "align", proj_dir, "--model", "base.en"])
-        chunks_data = load_json(os.path.join(proj_dir, "build", "chunks.json"))
-        if not chunks_data or not chunks_data.get("chunks"):
-            raise RuntimeError("studio.py align produced no chunks")
-
-        raw_dir = None
+        raw_shots = []
         for d_attempt in range(1, 4):
             try:
-                raw_dir = direct_itt_shots(stage1, chunks_data)
+                raw_shots = direct_shane_shots(stage1, phrase_spans)
                 break
             except Exception as exc:
                 print(f"Stage 2 directing attempt {d_attempt} failed: {exc}", flush=True)
@@ -693,19 +607,14 @@ def main():
                     raise
                 time.sleep(4)
 
-        story = sanitize_itt_story(stage1, raw_dir, chunks_data, run_mode=run_mode)
-        save_json(os.path.join(proj_dir, "story.json"), story)
+        story_data = sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur)
+        build_film_js(story_data)
 
-        run_cmd([node_bin, RENDER_MJS, "check", proj_dir])
-        workers = "3" if is_film else "4"
-        run_cmd([node_bin, RENDER_MJS, "frames", proj_dir, "--workers", workers], retries=2, delay=5)
-        run_cmd([py_bin, STUDIO_PY, "mix", proj_dir])
-        run_cmd([py_bin, STUDIO_PY, "encode", proj_dir])
+        run_cmd([node_bin, "film-render.js", "board"], env={"CPU": "1"})
+        run_cmd([node_bin, "film-render.js", "all"], env={"CPU": "1", "WORKERS": "3"}, retries=2, delay=5)
 
-        mp4s = glob.glob(os.path.join(proj_dir, "out", "*.mp4"))
-        if not mp4s:
-            raise FileNotFoundError(f"Expected rendered MP4 missing in {os.path.join(proj_dir, 'out')}")
-        out_mp4 = mp4s[0]
+        if not os.path.exists(final_mp4):
+            raise FileNotFoundError(f"Expected rendered video missing: {final_mp4}")
 
         from upload_youtube import upload_video
 
@@ -724,21 +633,21 @@ def main():
         yt = stage1["youtube"]
         topic = stage1["topic"]
         if is_film:
-            title = str(yt.get("title") or f"{topic[:60]} | Roblox 3D Animated Film").replace("#Shorts", "").strip()
-            desc = str(yt.get("description") or f"{topic}\n\n#RobloxMovie #RobloxAnimation #InThisTown").replace("#Shorts", "").strip()
-            tags = yt.get("tags") or ["roblox movie", "roblox animation", "in this town", "roblox story"]
+            title = str(yt.get("title") or f"{topic[:60]} | Roblox 3D Movie").replace("#Shorts", "").strip()
+            desc = str(yt.get("description") or f"{topic}\n\n#RobloxMovie #RobloxAnimation #3DAnimation").replace("#Shorts", "").strip()
+            tags = yt.get("tags") or ["roblox movie", "3d animation", "roblox story"]
             cat_id = "1"
         else:
             title = yt.get("title") or f"{topic[:55]} #Shorts"
-            desc = yt.get("description") or "#Shorts #InThisTown #RobloxStory #RobloxAnimation"
-            tags = yt.get("tags") or ["in this town", "roblox story", "roblox animation", "shorts"]
+            desc = yt.get("description") or "#Shorts #RobloxStory #3DAnimation #BlockyWeird"
+            tags = yt.get("tags") or ["roblox story", "3d animation", "shorts"]
             cat_id = "24"
 
         vid_id = None
         for up_attempt in range(1, 4):
             try:
                 vid_id = upload_video(
-                    out_mp4,
+                    final_mp4,
                     title,
                     desc,
                     tags,

@@ -6,6 +6,13 @@ roblox_shorts/voice/
 roblox_shorts/out/
 roblox_shorts/stills/
 roblox_shorts/.fk-gl
+shane_kit/node_modules/
+shane_kit/parts/
+shane_kit/board/
+shane_kit/checks/
+shane_kit/stills/
+shane_kit/data.js
+shane_kit/film.js
 __pycache__/
 *.mp3
 !roblox_shorts/audio/bg.mp3
