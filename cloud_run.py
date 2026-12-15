@@ -151,13 +151,15 @@ def _get_groq_models(groq_key):
 
 def _get_gemini_models(api_key):
     preferred = [
-        "gemini-2.5-pro",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-flash-latest",
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite",
         "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
-        "gemini-1.5-pro",
-        "gemini-1.5-flash",
     ]
+    skip_sub = ("tts", "image", "lyria", "transcribe", "robotics", "computer-use", "nano-banana")
     try:
         req = urllib.request.Request(
             f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}",
@@ -171,13 +173,14 @@ def _get_gemini_models(api_key):
             if isinstance(m, dict)
             and "generateContent" in (m.get("supportedGenerationMethods") or [])
             and "gemini" in (m.get("name") or "").lower()
+            and not any(s in m["name"].lower() for s in skip_sub)
         ]
         if live:
             ordered = [m for m in preferred if m in live] + [m for m in live if m not in preferred]
-            return ordered[:5]
+            return ordered[:6]
     except Exception as e:
         print(f"Gemini /models lookup warning: {e}", flush=True)
-    return ["gemini-2.5-flash", "gemini-2.0-flash"]
+    return ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
 
 
 def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
