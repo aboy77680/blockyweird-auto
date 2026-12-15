@@ -554,7 +554,7 @@ def main():
         if os.path.exists(final_mp4):
             os.remove(final_mp4)
 
-        render_cmd = [npx_bin, "remotion", "render", "src/index.ts", "Video", final_mp4, "--concurrency=2"]
+        render_cmd = [npx_bin, "remotion", "render", "src/index.ts", "Video", final_mp4, "--concurrency=1", "--timeout=120000"]
         if sys.platform.startswith("linux"):
             render_cmd.append("--gl=swangle")
         run_cmd(render_cmd, env=env_v6, retries=2, delay=8)
