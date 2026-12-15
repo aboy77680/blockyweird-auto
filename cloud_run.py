@@ -398,7 +398,10 @@ def direct_itt_shots(stage1, chunks_data):
     """Stage 2: Direct deterministic In-This-Town 3D shots over aligned chunks in small batches."""
     chunks = chunks_data["chunks"]
     cast_names = list((stage1.get("cast") or {"leo": {"preset": "hero"}}).keys())
-    chunk_rows = [{"i": c["i"], "len": round(c["end"] - c["start"], 2), "t": c["text"]} for c in chunks]
+    chunk_rows = [
+        {"i": c.get("i", idx), "len": round(c["end"] - c["start"], 2), "t": c["text"]}
+        for idx, c in enumerate(chunks)
+    ]
 
     batch_size = 20
     raw_shots = []
