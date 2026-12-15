@@ -149,6 +149,37 @@ def _get_groq_models(groq_key):
     return ["qwen/qwen3.8-27b", "llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
 
 
+def _get_gemini_models(api_key):
+    preferred = [
+        "gemini-2.5-pro",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash",
+        "gemini-1.5-pro",
+        "gemini-1.5-flash",
+    ]
+    try:
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}",
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        live = [
+            m["name"].split("/")[-1]
+            for m in (data.get("models") or [])
+            if isinstance(m, dict)
+            and "generateContent" in (m.get("supportedGenerationMethods") or [])
+            and "gemini" in (m.get("name") or "").lower()
+        ]
+        if live:
+            ordered = [m for m in preferred if m in live] + [m for m in live if m not in preferred]
+            return ordered[:5]
+    except Exception as e:
+        print(f"Gemini /models lookup warning: {e}", flush=True)
+    return ["gemini-2.5-flash", "gemini-2.0-flash"]
+
+
 def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -157,7 +188,7 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
 
     last_err = None
     if api_key:
-        for m in ("gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash"):
+        for m in _get_gemini_models(api_key):
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
@@ -241,7 +272,7 @@ def generate_blocky_story(used_topics, run_mode="short"):
     """Stage 1: Write a tight, visual-first comedy script; Stage 2: Choreograph matching 3D shots & props."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    shot_target = "22-28" if is_film else "11-15"
+    shot_target = "28-36" if is_film else "16-22"
     yt_hint = (
         'Title like "In This Town, One Sneeze Broke Reality | Roblox 3D Movie" (NO #Shorts).'
         if is_film
@@ -264,8 +295,9 @@ STRUCTURE ({shot_target} shots):
 4. TWIST ENDING (Final 2 shots): Deadpan callback + ironic twist!
 
 RULES:
-- Each shot has 2-3 short caption lines (1-3 words per line, wrap the punch word in `*word*`).
-- Include a concrete `visual_note` describing WHICH characters are in the shot, WHAT props/animals appear, and WHAT physical action happens to match the words.
+- Cut FAST every 1.0-1.8 seconds! Each shot has ONLY 1-2 short caption lines (1-3 words per line, wrap the punch word in `*word*`).
+- Almost every shot should have 2 characters interacting (one doing the action, one reacting in shock/anger/laugh) or a crowd reaction!
+- Include a concrete `visual_note` describing WHICH characters are in the shot, how they face/react to each other, WHAT props/animals appear, and WHAT physical action happens.
 - Straight ASCII quotes/apostrophes only. Numbers as words ("five", "twenty").
 - {yt_hint}
 
@@ -326,10 +358,11 @@ EXACT ENGINE VOCABULARY:
   * `clinic`: chair, doctor, center, door
 - Expressions: `smile`, `grin`, `happy`, `laugh`, `smirk`, `surprised`, `shock`, `scared`, `sad`, `cry`, `angry`, `furious`, `sleepy`, `yawn`, `strain`, `sus`, `nervous`, `blank`, `evil`, `cool`, `proud`, `dizzy`
 - Actions (`do`): `walk`, `run`, `sneak`, `clap`, `wave`, `point`, `cheer`, `jump`, `dance`, `bow`, `slam`, `facepalm`, `shrug`, `think`, `salute`, `flex`, `yawn`, `tremble`, `scared`, `cry`, `laugh`, `nod`, `headshake`, `talk`, `fall`, `faint`, `spin`, `panic`, `type`, `eat`
+  * Use `"face": "friend"` (or `"front"`, `"left"`, `"right"`) on cast entries so characters actually look at each other instead of staring straight at the camera!
   * Use `"at": "<exact word from that shot's lines>"` or `"at": 0` so the action fires ON the punch word!
-  * Add `"talk"` when a character is speaking/reacting verbally, `"hold": "phone"` (or `pizza`, `trophy`, `money`, `gavel`, `mic`, `book`, `cup`, `alarm`, `laptop`, `sword`) when holding an item!
+  * Add `"talk"` when a character is speaking/reacting verbally, `"hold": "phone"` (or `pizza`, `trophy`, `money`, `gavel`, `mic`, `book`, `cup`, `alarm`, `laptop`, `sword`) when holding an item, and `"burst": true` on `clap`!
 - Props (`props` array): `bulb`, `phone`, `book`, `paper`, `cup`, `pizza`, `trophy`, `money`, `gavel`, `mic`, `balloon`, `cake`, `alarm`, `laptop`, `sign`, `box`, `ball`, `car`, `chicken`, `rooster`, `dog`, `cat`, `tv`, `table`, `chair`, `podium`, `bed`, `tree`, `rock`, `sword`
-- Camera: `on` (actor name or `["hero","friend"]`), `shot` (`extreme`, `close`, `medium`, `cowboy`, `full`, `wide`), `angle` (`eye`, `low`, `high`), `from` (`front`, `front-left`, `front-right`, `left`, `right`), `move` (`push`, `pull`, `crane-up`, `track-left`, `track-right`, `orbit-left`, `orbit-right`).
+- Camera: NEVER repeat the same `shot` + `from` twice in a row! Mix `close`, `medium`, `full`, `wide`, `extreme`, `low`/`high` angles, `move` (`push`, `pull`, `crane-up`, `track-left`, `track-right`, `orbit-left`, `orbit-right`), and `whip` pans (`"whip": {{"to": "friend", "at": "<word>", "dur": 0.25, "shot": "close"}}`).
   {"* On the VERY LAST shot, add `\"crash\": {\"at\": 0.2, \"dur\": 0.35, \"shot\": \"close\"}`!" if is_last_batch else ""}
 - FX: `{{"punch": 0.18, "at": "<word>"}}`, `{{"shake": 0.1, "dur": 0.25, "at": "<word>"}}`, `{{"mood": "night", "at": "<word>"}}`, `{{"bulb": "hero"}}`, `{{"glint": "hero"}}`, `{{"sparkle": "hero"}}`, `{{"stamp": "BANNED!"}}`, `{{"sign": {{"text": "NO\\nYAWNING", "slash": true}}, "until": "end"}}`, `{{"icon": "!", "on": "hero"}}`.
 
@@ -451,6 +484,11 @@ def sanitize_blocky_story(raw, run_mode="short"):
                 a_out["expr"] = acfg["expr"]
             if acfg.get("hold") in VALID_PROPS:
                 a_out["hold"] = acfg["hold"]
+            face_val = acfg.get("face")
+            if isinstance(face_val, (int, float)) and not isinstance(face_val, bool):
+                a_out["face"] = face_val
+            elif isinstance(face_val, str) and (face_val in cast_out or face_val in {"front", "back", "left", "right"}):
+                a_out["face"] = face_val
 
             dos = []
             for d in (acfg.get("do") if isinstance(acfg.get("do"), list) else []):
@@ -464,13 +502,23 @@ def sanitize_blocky_story(raw, run_mode="short"):
                         "at": _valid_at(d.get("at", 0), lines_joined),
                         "dur": round(max(0.25, min(4.0, _to_float(d.get("dur"), 0.8))), 2),
                     }
+                    if d.get("hold"):
+                        d_out["hold"] = True
+                    if d.get("burst"):
+                        d_out["burst"] = True
                     if d["do"] in {"walk", "run", "sneak", "slide"}:
-                        if isinstance(d.get("to"), list) and len(d["to"]) == 3:
+                        if isinstance(d.get("to"), list) and len(d.get("to")) == 3:
                             d_out["to"] = [round(_to_float(x, 0), 2) for x in d["to"]]
                         elif d.get("to") in valid_spots or d.get("to") in cast_out:
                             d_out["to"] = d["to"]
                         else:
                             d_out["to"] = valid_spots[(len(sh_cast) + 1) % len(valid_spots)]
+                    elif d["do"] == "turn":
+                        t_val = d.get("to")
+                        if isinstance(t_val, (int, float)) and not isinstance(t_val, bool):
+                            d_out["to"] = t_val
+                        elif isinstance(t_val, str) and (t_val in cast_out or t_val in {"front", "back", "left", "right"}):
+                            d_out["to"] = t_val
                     dos.append(d_out)
             if dos:
                 a_out["do"] = dos
@@ -493,8 +541,21 @@ def sanitize_blocky_story(raw, run_mode="short"):
             "from": cam_in.get("from") if cam_in.get("from") in VALID_FROMS else froms_cycle[si % len(froms_cycle)],
             "move": cam_in.get("move") if cam_in.get("move") in VALID_MOVES else moves_cycle[si % len(moves_cycle)],
         }
+        if isinstance(cam_in.get("whip"), dict):
+            w_to = cam_in["whip"].get("to")
+            if isinstance(w_to, list):
+                w_to = [x for x in w_to if isinstance(x, str) and x in sh_cast]
+            elif not (isinstance(w_to, str) and w_to in sh_cast):
+                w_to = None
+            if w_to:
+                cam_out["whip"] = {
+                    "to": w_to,
+                    "at": _valid_at(cam_in["whip"].get("at", 0.3), lines_joined),
+                    "dur": round(max(0.18, min(0.45, _to_float(cam_in["whip"].get("dur"), 0.26))), 2),
+                    "shot": cam_in["whip"].get("shot") if cam_in["whip"].get("shot") in VALID_SHOTS else "medium",
+                }
         if isinstance(cam_in.get("crash"), dict):
-            cam_out["crash"] = {"at": 0.2, "dur": 0.35, "shot": "close"}
+            cam_out["crash"] = {"at": _valid_at(cam_in["crash"].get("at", 0.2), lines_joined), "dur": 0.35, "shot": "close"}
 
         fx_out = []
         for fx in (sh.get("fx") if isinstance(sh.get("fx"), list) else []):
