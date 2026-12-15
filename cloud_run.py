@@ -81,12 +81,14 @@ VALID_CUSTOM_PROPS = {
     "anger cloud", "shock lines", "sweat drops", "tumbleweed", "microphone",
     "speech bubble", "thought bubble", "question marks", "chant bubbles",
     "stamp card", "pop word", "sticker badge",
+    "hitbox cube", "countdown board", "status ring",
 }
 SCREEN_OVERLAY_PROPS = {
     "anger cloud", "shock lines", "sweat drops",
     "speech bubble", "thought bubble", "question marks", "chant bubbles",
-    "stamp card", "pop word", "sticker badge",
+    "stamp card", "pop word", "sticker badge", "status ring",
 }
+NON_HELD_3D_PROPS = {"tumbleweed", "hitbox cube", "countdown board"}
 VALID_THINGS = VALID_PROPS | VALID_CUSTOM_PROPS
 
 # Locked recurring Xenost-style family & school universe cast so viewers recognize characters every Short
@@ -129,24 +131,24 @@ XENOST_CAST_ROSTER = {
     },
 }
 
-# Validated Xenost 40-45s punchy comedy taste profile (checked against taste.mjs RANGES)
+# Validated Ashyyy/Xenost punchy comedy taste profile (warm sunlit look + 1-word bold captions)
 XENOST_TASTE = {
     "theme": "sunny",
     "pace": {"shot": 1.05, "gap": 0.62, "hold": 1.6, "speed": 1.25},
     "shots": {"wide": 0.2, "medium": 0.48, "face": 0.22, "low": 0.06, "top": 0.02, "ots": 0.0, "two": 0.02},
     "camera": {"lens": 1.05, "shake": 0.25, "push": 0.85, "low": 0.2},
-    "look": {"time": "noon", "saturation": 1.28, "contrast": 1.08, "warmth": 0.12, "brightness": 1.08, "bloom": 0.15},
+    "look": {"time": "noon", "saturation": 1.30, "contrast": 1.08, "warmth": 0.24, "brightness": 1.08, "bloom": 0.20},
     "acting": {"energy": 1.35, "idle": 1.15, "often": 1.2},
     "life": {"people": 5, "cars": 3},
     "sound": {"sfx": 2.0, "music": 0.16},
 }
-# Validated 3-4 min 16:9 horizontal cinema film taste profile (checked against taste.mjs RANGES)
+# Validated 3-4 min 16:9 horizontal cinema film taste profile (Ashyyy warm sunlit R6 style)
 FILM_TASTE = {
     "theme": "sunny",
     "pace": {"shot": 1.45, "gap": 0.65, "hold": 2.2, "speed": 1.1},
     "shots": {"wide": 0.28, "medium": 0.44, "face": 0.16, "low": 0.08, "top": 0.02, "ots": 0.0, "two": 0.02},
     "camera": {"lens": 1.0, "shake": 0.2, "push": 0.8, "low": 0.25},
-    "look": {"time": "noon", "saturation": 1.24, "contrast": 1.1, "warmth": 0.1, "brightness": 1.05, "bloom": 0.18},
+    "look": {"time": "noon", "saturation": 1.28, "contrast": 1.1, "warmth": 0.24, "brightness": 1.06, "bloom": 0.22},
     "acting": {"energy": 1.25, "idle": 1.05, "often": 1.0},
     "life": {"people": 6, "cars": 4},
     "sound": {"sfx": 2.0, "music": 0.14},
@@ -367,8 +369,8 @@ CRITICAL FILM RULES:
 2. RECURRING CAST: Start with `"me"`, include 3 to 5 regulars (`bro`, `mom`, `dad`, `principal`, `bully`).
 3. 4 DISTINCT PLACES from: {', '.join(sorted(VALID_BUILDS))}
 4. FILMABLE PROPS & OVERLAYS ONLY:
-   - Physical props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed'}))}
-   - Overlays: `pop word`, `stamp card`, `sticker badge`, `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
+   - Physical props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed', 'hitbox cube', 'countdown board'}))}
+   - Overlays: `pop word`, `stamp card`, `sticker badge`, `status ring` ("MUTED", "RECONNECTING", "FACE ID"), `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
 5. Straight ASCII quotes `"..."` only; numbers written as words ("three", "ten"). NO `#Shorts` tag in title/description!
 
 Return ONLY valid JSON:
@@ -441,8 +443,8 @@ CRITICAL SCRIPT & VISUAL RULES (Pro 7-Act Formula + `v3.8 DIRECTING.md`):
    Only add a custom guest (`cop`, `doctor`, `chef`) if the plot strictly demands that job.
 3. RULE OF THREE & PLANT/PAYOFF: Plant one specific prop (`"device"`) in lines 1-6 and bring it back bigger at the climax and final callback.
 4. ONLY FILMABLE VISUALS + VIRAL STICKERS & COMIC GAGS:
-   - Held/world props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed'}))}
-   - Screen stickers & comic gags (drop every 3-5 beats on rule words, time skips, and twists!): `pop word` ("RULE #1", "THAT NIGHT", "ZERO!"), `stamp card` ("BANNED!", "ILLEGAL!", "DENIED!"), `sticker badge` (icons: `cross`, `check`, `skull`, `dollar`, `star`, `fire`, `heart`, `bolt`), `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
+   - Held/world props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed', 'hitbox cube', 'countdown board'}))}
+   - Digital-mechanic & comic overlays (drop every 3-5 beats!): `status ring` ("MUTED", "RECONNECTING...", "BLOCKED"), `pop word` ("RULE #1", "THAT NIGHT", "ZERO!"), `stamp card` ("BANNED!", "ILLEGAL!", "DENIED!"), `sticker badge` (icons: `cross`, `check`, `skull`, `dollar`, `star`, `fire`, `heart`, `bolt`), `anger cloud`, `shock lines`, `sweat drops`, `question marks`, `speech bubble`, `thought bubble`, `chant bubbles`
    - Valid places ONLY from: {', '.join(sorted(VALID_BUILDS))}
    - Physical slapstick actions: walk, run, sneak, sit, give, point, yell, slap, knocked back, jump, trip, faint, hide, wave, shrug, throw, write, sleep, open door.
    NEVER write unfilmable abstractions — turn every joke into an exaggerated visual!
@@ -723,10 +725,12 @@ STRICT v3.8 DIRECTING RULES:
      * `seq` ONLY from {', '.join(sorted(VALID_SEQUENCES))} (use `"slap"` + `"knocked_back"` or `"jump"` on comedic slapstick hits!).
      * Optional `reach`: `{{"armR": "<person_or_prop>"}}`, `rise`: 0..6, `drop`: 0..2, `tilt`: [-25..25, 0].
    - `"move"`: `{{"me": {{"to": [2.5, 0], "speed": "walk"|"sneak"|"hurry"|"run", "pose": "stand"}}}}` OR `"leave"` | `"run off"` | `"faint"` | `"trip"` | `"hide"` | `{{"approach": "<name>", "run": true}}`.
-5. PROPS & XENOST COMIC GAGS (`has`):
-   - Built-in & custom 3D props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed'}))}
-     * Held props: `{{"thing": "<prop>", "hold": true|"hug"|"lift"|"up", "owner": "<name>"}}` (MAX 1 held prop per person! Drop previous with `"gone": true` before holding a new one). Note `"tumbleweed"` always uses `"hold": false`.
-   - Screen viral overlays & comic gags (do NOT take hand slot! Pair freely with any held prop — use 1 every 3-5 shots AND ALWAYS put a `stamp card`, `pop word`, or `sticker badge` on Shot 1 of Line 1 to hook viewers!):
+5. PROPS & ASHYYY / XENOST COMIC GAGS (`has`):
+   - Built-in & custom 3D props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed', 'hitbox cube', 'countdown board'}))}
+     * Held props: `{{"thing": "<prop>", "hold": true|"hug"|"lift"|"up", "owner": "<name>"}}` (MAX 1 held prop per person! Drop previous with `"gone": true` before holding a new one).
+     * World 3D gags (`"hold": false`): `"tumbleweed"`, `"hitbox cube"` (giant blue wireframe box!), `"countdown board"` (`{{"thing": "countdown board", "hold": false, "text": "9 DAYS"}}`).
+   - Screen viral overlays & HUD badges (do NOT take hand slot! Pair freely with any held prop — use 1 every 3-5 shots AND ALWAYS put a `stamp card`, `pop word`, or `sticker badge` on Shot 1 of Line 1 to hook viewers!):
+     * `"status ring"` -> `{{"thing": "status ring", "text": "MUTED", "color": "#ff3b30", "owner": "me"}}` (digital HUD badge!)
      * `"stamp card"` -> `{{"thing": "stamp card", "text": "BANNED!", "color": "#e0242b"}}` (rubber stamp slam!)
      * `"pop word"` -> `{{"thing": "pop word", "text": "THAT NIGHT", "color": "#ffd21f"}}` (glowing rule/time-skip pop text!)
      * `"sticker badge"` -> `{{"thing": "sticker badge", "icon": "cross"|"check"|"skull"|"dollar"|"star"|"fire"|"heart"|"bolt", "owner": "me"}}` (glowing vector sticker!)
@@ -907,7 +911,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
 
         # Collect props explicitly named in the spoken line so say-it-show-it passes
         line_lower = s1["line"].lower()
-        physical_things = VALID_PROPS | {"microphone", "tumbleweed"}
+        physical_things = VALID_PROPS | {"microphone", "tumbleweed", "hitbox cube", "countdown board"}
         required_props = [p for p in physical_things if re.search(rf"\b{re.escape(p)}s?\b", line_lower)]
 
         held = place_held.setdefault(pname, {})
@@ -1019,7 +1023,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
             raw_has = rs.get("has") if isinstance(rs.get("has"), list) else []
             for h in raw_has:
                 if isinstance(h, str):
-                    h = {"thing": h, "hold": (h not in SCREEN_OVERLAY_PROPS and h != "tumbleweed"), "owner": who[0]}
+                    h = {"thing": h, "hold": (h not in SCREEN_OVERLAY_PROPS and h not in NON_HELD_3D_PROPS), "owner": who[0]}
                 if not isinstance(h, dict):
                     continue
                 th = str(h.get("thing", "")).lower().strip()
@@ -1043,8 +1047,14 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
                     item["gone"] = True
                     if held.get(owner) == th:
                         held.pop(owner, None)
-                elif th == "tumbleweed":
+                elif th in NON_HELD_3D_PROPS:
                     item["hold"] = False
+                    if h.get("text"):
+                        item["text"] = str(h["text"])[:24]
+                    if h.get("color"):
+                        item["color"] = str(h["color"])
+                    if isinstance(h.get("size"), (int, float)) and 0.4 <= float(h["size"]) <= 3.5:
+                        item["size"] = round(float(h["size"]), 2)
                 elif h.get("at") in {"table", "wall", "side"}:
                     item["at"] = h["at"]
                     item["owner"] = owner
@@ -1071,7 +1081,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
                     has_list.append({"thing": "pop word", "text": "RULE #1", "color": "#ffd21f", "owner": who[0]})
                 for rp in required_props:
                     if rp not in present_things:
-                        if rp == "tumbleweed":
+                        if rp in NON_HELD_3D_PROPS:
                             has_list.append({"thing": rp, "hold": False})
                             continue
                         prev_h = held.get(who[0])
@@ -1327,7 +1337,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
         "format": "wide" if is_film else "vertical",
         "fps": 24 if is_film else 30,
         "captions": True,
-        "captionWords": 3 if is_film else 1,
+        "captionWords": 1,
         "music": "audio/bg.mp3",
         "musicVolume": 0.14 if is_film else 0.16,
         "cast": cast,
@@ -1335,7 +1345,7 @@ def sanitize_directed_story(stage1, raw_directed, timing_lines, world_json, run_
         "beats": beats,
     }
     if is_film:
-        out_story["captionSize"] = 0.058
+        out_story["captionSize"] = 0.068
     return out_story
 
 
