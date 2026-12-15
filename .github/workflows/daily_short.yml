@@ -54,22 +54,19 @@ jobs:
             sleep 5
           done
 
-      - name: Cache Shane Kit Node modules & Playwright Chromium
-        id: cache-shane
+      - name: Cache Playwright Chromium
+        id: cache-pw
         uses: actions/cache@v4
         with:
-          path: |
-            shane_kit/node_modules
-            ~/.cache/ms-playwright
-          key: shane-v3-${{ hashFiles('shane_kit/package.json') }}
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-v1
 
-      - name: Install Shane Kit packages & Playwright Chromium
-        if: steps.cache-shane.outputs.cache-hit != 'true'
-        working-directory: shane_kit
+      - name: Install Playwright Chromium
+        if: steps.cache-pw.outputs.cache-hit != 'true'
         run: |
           for i in 1 2 3; do
-            npm install --no-fund --no-audit --loglevel=error && npx playwright install chromium && break
-            echo "npm/playwright retry $i..."
+            npx playwright install chromium && break
+            echo "playwright retry $i..."
             sleep 5
           done
 

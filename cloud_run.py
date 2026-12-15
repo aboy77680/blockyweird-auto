@@ -1,6 +1,5 @@
 import argparse
 import json
-import math
 import os
 import re
 import shutil
@@ -12,16 +11,57 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-KIT_DIR = os.path.join(BASE_DIR, "shane_kit")
+SKILL_DIR = os.path.join(BASE_DIR, "blocky_skill")
+PROJ_DIR = os.path.join(BASE_DIR, "blocky_work")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
 
-VALID_RIGS = {"guy", "pal", "mayor", "bot", "drg", "grf", "cat", "owl", "fox", "bun", "ham", "dwayne", "ex0", "ex1", "ex2", "ex3"}
-VALID_ACTS = {"idle", "walk", "run", "wave", "cheer", "panic", "point", "think", "sit", "throw", "jump"}
-VALID_EYES = {"normal", "happy", "closed", "wide", "half"}
-VALID_MOUTHS = {"smile", "frown", "flat", "wavy", "o", "talk", "grin", "laugh", "open"}
-VALID_BROWS = {"up", "angry", "sad", "flat"}
-VALID_MOODS = {"day", "gold", "atk"}
+SET_SPOTS = {
+    "plaza": ["center", "front", "left", "right", "fountain", "bench", "podium", "far"],
+    "street": ["sidewalk", "center", "road", "left", "right", "door", "crosswalk"],
+    "living_room": ["sofa", "sofa2", "center", "tv", "window", "door"],
+    "bedroom": ["bed", "bedside", "center", "window", "door"],
+    "classroom": ["desk1", "desk2", "desk3", "desk4", "desk5", "desk6", "teacher", "board", "center"],
+    "office": ["desk1", "desk2", "desk3", "desk4", "desk5", "desk6", "center", "cooler", "window"],
+    "farm": ["barn", "field", "center", "post", "fence"],
+    "clinic": ["chair", "doctor", "center", "door"],
+    "studio": ["center", "left", "right"],
+}
+VALID_SETS = set(SET_SPOTS.keys())
+VALID_PRESETS = {
+    "kid", "girl", "boy", "dad", "mom", "grandma", "grandpa", "teacher", "mayor",
+    "boss", "worker", "chef", "doctor", "dentist", "cop", "farmer", "gamer",
+    "noob", "king", "robot", "villain",
+}
+VALID_EXPRS = {
+    "smile", "grin", "happy", "laugh", "smirk", "surprised", "shock", "scared",
+    "sad", "cry", "angry", "furious", "sleepy", "asleep", "yawn", "strain",
+    "sus", "love", "dead", "wink", "nervous", "blank", "evil", "cool",
+    "disgust", "proud", "dizzy", "cringe", "talk",
+}
+VALID_ACTIONS = {
+    "walk", "run", "sneak", "slide", "turn", "sit", "stand", "lie", "float",
+    "appear", "vanish", "show", "hide", "clap", "wave", "point", "cheer",
+    "jump", "dance", "bow", "slam", "facepalm", "shrug", "think", "salute",
+    "flex", "hug", "kneel", "yawn", "stretch", "tremble", "shake", "scared",
+    "cry", "laugh", "nod", "headshake", "look", "talk", "hold", "fall",
+    "faint", "spin", "panic", "type", "eat", "sleepstand",
+}
+VALID_SHOTS = {"extreme", "close", "medium", "cowboy", "full", "wide", "establishing"}
+VALID_ANGLES = {"eye", "low", "high", "top", "worm"}
+VALID_FROMS = {"front", "front-left", "front-right", "left", "right", "behind", "behind-left", "behind-right"}
+VALID_MOVES = {
+    "push", "pull", "static", "zoom-in", "zoom-out", "crane-up", "crane-down",
+    "track-left", "track-right", "orbit-left", "orbit-right", "handheld",
+}
+VALID_MOODS = {"day", "sunset", "night"}
+VALID_PROPS = {
+    "bulb", "phone", "book", "paper", "cup", "pizza", "trophy", "money", "gavel",
+    "mic", "balloon", "cake", "alarm", "laptop", "sign", "box", "ball", "car",
+    "chicken", "rooster", "dog", "cat", "tv", "table", "chair", "podium",
+    "bed", "tree", "rock", "sword",
+}
+VALID_INS = {"cut", "flash", "fade", "zoom", "whip", "glitch"}
 
 
 def load_json(path, default=None):
@@ -50,7 +90,7 @@ def notify_phone(title, message):
         print(f"Notification warning: {e}", flush=True)
 
 
-def run_cmd(cmd, cwd=KIT_DIR, env=None, retries=1, delay=5):
+def run_cmd(cmd, cwd=SKILL_DIR, env=None, retries=1, delay=5):
     merged_env = os.environ.copy()
     if env:
         merged_env.update(env)
@@ -106,10 +146,10 @@ def _get_groq_models(groq_key):
             return ordered[:6]
     except Exception as e:
         print(f"Groq /models lookup warning: {e}", flush=True)
-    return ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+    return ["qwen/qwen3.8-27b", "llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
 
 
-def _call_llm_json(prompt, temperature=0.85, max_tokens=2200):
+def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key and not groq_key:
@@ -164,7 +204,7 @@ def _call_llm_json(prompt, temperature=0.85, max_tokens=2200):
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=75) as resp:
+                    with urllib.request.urlopen(req, timeout=90) as resp:
                         data = json.loads(resp.read().decode("utf-8"))
                     raw = data["choices"][0]["message"]["content"]
                     parsed = _extract_json_text(raw)
@@ -197,102 +237,268 @@ def _call_llm_json(prompt, temperature=0.85, max_tokens=2200):
     raise last_err
 
 
-def generate_shane_script(used_topics, run_mode="short"):
-    """Stage 1: Write a 60s comedy Short (or 3-min 16:9 film) in Shane Toon-3D format."""
+def generate_blocky_story(used_topics, run_mode="short"):
+    """Generate a complete blocky-shorts story.json storyboard + YouTube metadata."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    word_range = "320-400" if is_film else "140-175"
-    phrase_range = "32-40" if is_film else "18-24"
+    shot_target = "24-30" if is_film else "12-16"
     yt_hint = (
-        'Title like "In This Town, My Pet Saved Everyone | Roblox 3D Movie" (NO #Shorts).'
+        'Title like "In This Town, One Sneeze Broke Reality | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Title with 1 emoji + "#Shorts", e.g. "My Pet Rock Beat A Giant Robot 😳 #Shorts".'
+        else 'Title with 1 emoji + "#Shorts", e.g. "In This Town, Never Yawn In Class 😳 #Shorts".'
     )
 
-    prompt = f"""You write viral "Coded 3D Toon Short" comedy stories (like "Death Is My Roommate" & "In This Town, Mine Is a Rock") in AI-with-Shane style.
+    prompt = f"""You create viral "In This Town" 3D blocky comedy animations for the `blocky-shorts` engine (exactly like Clap Town).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-AVAILABLE CHARACTERS IN OUR TOWN SQUARE:
-- Narrator lead: `guy` (blue hoodie hero)
-- Co-star options (pick 1 main co-star): `bot` (giant killer robot), `drg` (dragon), `grf` (griffin), `cat` (flying cat), `fox`, `bun` (bunny), `owl`, `dwayne` (talking pet rock), `mayor` (pompous mayor), `pal` (best friend).
-- Supporting crowd: `ex0..ex7` (townspeople).
+ENGINE VOCABULARY (use ONLY exact names):
+- Sets & spots:
+  * `plaza`: center, front, left, right, fountain, bench, podium, far
+  * `street`: sidewalk, center, road, left, right, door, crosswalk
+  * `living_room`: sofa, sofa2, center, tv, window, door
+  * `bedroom`: bed, bedside, center, window, door
+  * `classroom`: desk1..desk6, teacher, board, center
+  * `office`: desk1..desk6, center, cooler, window
+  * `farm`: barn, field, center, post, fence
+  * `clinic`: chair, doctor, center, door
+- Cast presets: `kid`, `girl`, `boy`, `dad`, `mom`, `teacher`, `mayor`, `boss`, `worker`, `chef`, `doctor`, `cop`, `farmer`, `gamer`, `noob`, `king`, `robot`, `villain`
+- Expressions: `smile`, `grin`, `happy`, `laugh`, `smirk`, `surprised`, `shock`, `scared`, `sad`, `cry`, `angry`, `furious`, `sleepy`, `yawn`, `strain`, `sus`, `nervous`, `blank`, `evil`, `cool`, `proud`, `dizzy`
+- Actions: `walk`, `run`, `clap`, `wave`, `point`, `cheer`, `jump`, `dance`, `bow`, `slam`, `facepalm`, `shrug`, `think`, `salute`, `flex`, `yawn`, `tremble`, `scared`, `cry`, `laugh`, `nod`, `headshake`, `talk`, `fall`, `faint`, `spin`, `panic`, `type`, `eat`
+- Camera:
+  * `shot`: `extreme`, `close`, `medium`, `cowboy`, `full`, `wide`
+  * `angle`: `eye`, `low`, `high`
+  * `from`: `front`, `front-left`, `front-right`, `left`, `right`
+  * `move`: `push`, `pull`, `crane-up`, `track-left`, `track-right`, `orbit-left`, `orbit-right`
+  * Ending shot can include `"crash": {{"at": 0.2, "dur": 0.35, "shot": "close"}}`
+- FX (put 1-2 per big beat):
+  * `{{"punch": 0.18}}`, `{{"shake": 0.1, "dur": 0.25}}`, `{{"bulb": "hero"}}`, `{{"glint": "hero"}}`, `{{"sparkle": "hero"}}`, `{{"stamp": "BANNED!"}}`, `{{"sign": {{"text": "NO\\nYAWNING", "slash": true}}, "until": "end"}}`, `{{"icon": "!", "on": "hero"}}`
 
-STRUCTURE ({phrase_range} phrases, {word_range} words TOTAL):
-1. HOOK (0-3s): Shocking/absurd first-person hook ("In this town, ...").
-2. RULE OF THREE (3-25s): Escalating comedic mishaps with your absurd co-star while everyone else (`pal`, `ex0..ex3`) has something cooler.
-3. TURNING POINT (25-50s): Conflict erupts (`bot` attacks town, `mayor` tries to ban you, race or showdown!).
-4. IRONIC TWIST (50s-end): The absurd weak co-star accidentally wins/saves the day in a dry, deadpan twist!
-
-RULES:
-- Output `phrases` as a JSON array of `["N" | "C", "spoken sentence"]` (`"N"` = narrator, `"C"` = co-star's short quoted reply).
-- Use straight ASCII quotes/apostrophes only, write numbers as words ("five", "twenty"), NO dashes/hyphens (use spaces).
-- {yt_hint}
+STORY RULES:
+1. Hook (Shot 1-2): "In this town, when you <everyday action>, <absurd physical rule happens>." Show it immediately!
+2. Rule of Three (Middle shots): Hero exploits the rule across DIFFERENT sets (`classroom`, `office`, `living_room`, `street`, `farm`, `clinic`)!
+3. Escalation: Authority (`mayor`/`teacher`/`boss`/`cop`) bans it with a `sign` or `stamp`, chaos erupts!
+4. Ironic Twist (Final 2 shots): Deadpan callback + `crash` zoom into a funny face + `glint`!
+5. Generate {shot_target} shots. Each shot has 2-3 short lines (1-3 words per line, wrap the key word in `*word*`).
+6. Use straight ASCII quotes/apostrophes only. Write numbers as words.
+7. {yt_hint}
 
 Return ONLY valid JSON:
 {{
-  "topic": "Short 5-7 word premise",
-  "co_star": "drg",
-  "phrases": [
-    ["N", "In this town, everyone gets matched with a guardian monster."],
-    ["C", "Technically I am fun sized."],
-    ["N", "Everyone got dragons. I got a coughing pigeon."]
+  "title": "Short 3-5 word title",
+  "logline": "One sentence summary",
+  "cast": {{
+    "hero": {{"preset": "kid"}},
+    "friend": {{"preset": "boy"}},
+    "authority": {{"preset": "mayor", "expr": "smirk"}}
+  }},
+  "shots": [
+    {{
+      "set": "plaza",
+      "mood": "day",
+      "lines": ["In this town,", "when you", "*sneeze...*"],
+      "cast": {{
+        "hero": {{"spot": "front", "expr": "strain", "do": [{{"do": "tremble", "at": 0, "dur": 1.0}}]}}
+      }},
+      "extras": {{"walkers": 6}},
+      "camera": {{"on": "hero", "shot": "full", "from": "front-right", "move": "push"}},
+      "fx": [{{"punch": 0.18, "at": "sneeze..."}}]
+    }}
   ],
   "youtube": {{
     "title": "...",
     "description": "...",
-    "tags": ["roblox story", "3d animation", "in this town", "funny shorts"]
+    "tags": ["roblox story", "3d animation", "in this town", "shorts"]
   }}
 }}"""
 
-    res = _call_llm_json(prompt, temperature=0.88, max_tokens=2200)
-    raw_phrases = res.get("phrases") or []
-    clean_phrases = []
-    for item in raw_phrases:
-        if not isinstance(item, list) or len(item) < 2:
-            continue
-        sp = "C" if str(item[0]).upper() == "C" else "N"
-        txt = str(item[1]).replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
-        txt = re.sub(r"[\u2010-\u2015\u2212-]+", " ", txt)
-        txt = re.sub(r"\s+", " ", txt).strip().strip('"')
-        if txt:
-            clean_phrases.append([sp, txt])
-    total_w = sum(len(p[1].split()) for p in clean_phrases)
-    min_w = 220 if is_film else 105
-    if total_w < min_w or len(clean_phrases) < 10:
-        raise ValueError(f"Shane Stage 1 too short ({total_w} words, {len(clean_phrases)} phrases)")
-    res["phrases"] = clean_phrases
-    if res.get("co_star") not in VALID_RIGS:
-        res["co_star"] = "pal"
+    res = _call_llm_json(prompt, temperature=0.85, max_tokens=4096)
+    if not isinstance(res.get("shots"), list) or len(res["shots"]) < 8:
+        raise ValueError(f"Story has too few shots ({len(res.get('shots') or [])})")
     return res
 
 
-CO_VOICES = {
-    "cat": "af_bella",
-    "bun": "af_bella",
-    "fox": "af_bella",
-    "owl": "af_sky",
-    "ham": "af_sky",
-    "bot": "am_fenrir",
-    "drg": "am_fenrir",
-    "grf": "am_fenrir",
-    "pal": "am_michael",
-    "dwayne": "am_michael",
-    "mayor": "am_michael",
-}
-GIANT_RIGS = {"bot", "drg", "grf"}
+def _to_float(val, default):
+    if isinstance(val, bool) or val is None:
+        return default
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default
 
 
-def synthesize_and_align_shane(phrases, run_mode="short", co_star="pal"):
-    """Synthesize Kokoro VO (distinct narrator & co-star voices), align words, and write data.js + vo.wav."""
+def sanitize_blocky_story(raw, run_mode="short"):
+    """Validate and normalize story.json against blocky-shorts engine rules."""
+    is_film = (run_mode == "film")
+    cast_in = raw.get("cast") if isinstance(raw.get("cast"), dict) else {}
+    cast_out = {}
+    for cname, cdef in cast_in.items():
+        if not isinstance(cname, str) or not cname.strip():
+            continue
+        key = re.sub(r"[^a-zA-Z0-9_]", "", cname)[:20]
+        if not key:
+            continue
+        if isinstance(cdef, dict):
+            preset = cdef.get("preset") if cdef.get("preset") in VALID_PRESETS else "kid"
+            entry = {"preset": preset}
+            if cdef.get("expr") in VALID_EXPRS:
+                entry["expr"] = cdef["expr"]
+            cast_out[key] = entry
+        else:
+            cast_out[key] = {"preset": "kid"}
+    if "hero" not in cast_out:
+        cast_out["hero"] = {"preset": "kid"}
+    default_actor = next(iter(cast_out.keys()))
+
+    shots_out = []
+    froms_cycle = ["front-right", "front-left", "front", "right", "left"]
+    moves_cycle = ["push", "crane-up", "track-right", "push", "track-left", "orbit-left"]
+    shots_cycle = ["full", "medium", "wide", "close", "medium"]
+
+    for si, sh in enumerate(raw.get("shots") or []):
+        if not isinstance(sh, dict):
+            continue
+        set_name = sh.get("set") if sh.get("set") in VALID_SETS else "plaza"
+        valid_spots = SET_SPOTS[set_name]
+        mood = sh.get("mood") if sh.get("mood") in VALID_MOODS else "day"
+
+        raw_lines = sh.get("lines") if isinstance(sh.get("lines"), list) else []
+        lines = []
+        for ln in raw_lines:
+            txt = ln.get("text") if isinstance(ln, dict) else str(ln)
+            txt = txt.replace("\u2018", "'").replace("\u2019", "'").replace("\u201c", '"').replace("\u201d", '"')
+            txt = re.sub(r"[\u2010-\u2015\u2212]+", " ", txt)
+            txt = re.sub(r"\s+", " ", txt).strip()
+            if txt:
+                lines.append(txt)
+        if not lines:
+            lines = ["Watch closely."]
+
+        sh_cast_in = sh.get("cast") if isinstance(sh.get("cast"), dict) else {}
+        sh_cast = {}
+        for aname, acfg in sh_cast_in.items():
+            if aname not in cast_out or not isinstance(acfg, dict):
+                continue
+            a_out = {}
+            if isinstance(acfg.get("at"), list) and len(acfg["at"]) == 3:
+                a_out["at"] = [round(_to_float(acfg["at"][0], 0), 2), round(_to_float(acfg["at"][1], 0), 2), round(_to_float(acfg["at"][2], 6), 2)]
+            elif acfg.get("spot") in valid_spots:
+                a_out["spot"] = acfg["spot"]
+            else:
+                a_out["spot"] = valid_spots[len(sh_cast) % len(valid_spots)]
+
+            if acfg.get("expr") in VALID_EXPRS:
+                a_out["expr"] = acfg["expr"]
+            if acfg.get("hold") in VALID_PROPS:
+                a_out["hold"] = acfg["hold"]
+
+            dos = []
+            for d in (acfg.get("do") if isinstance(acfg.get("do"), list) else []):
+                if not isinstance(d, dict):
+                    continue
+                if d.get("expr") in VALID_EXPRS and "do" not in d:
+                    dos.append({"expr": d["expr"], "at": d.get("at", 0) if isinstance(d.get("at"), (int, float, str)) else 0})
+                elif d.get("do") in VALID_ACTIONS:
+                    d_out = {
+                        "do": d["do"],
+                        "at": d.get("at", 0) if isinstance(d.get("at"), (int, float, str)) else 0,
+                        "dur": round(max(0.25, min(4.0, _to_float(d.get("dur"), 0.8))), 2),
+                    }
+                    if d["do"] in {"walk", "run", "sneak", "slide"}:
+                        if isinstance(d.get("to"), list) and len(d["to"]) == 3:
+                            d_out["to"] = [round(_to_float(x, 0), 2) for x in d["to"]]
+                        elif d.get("to") in valid_spots or d.get("to") in cast_out:
+                            d_out["to"] = d["to"]
+                        else:
+                            d_out["to"] = valid_spots[(len(sh_cast) + 1) % len(valid_spots)]
+                    dos.append(d_out)
+            if dos:
+                a_out["do"] = dos
+            sh_cast[aname] = a_out
+
+        if not sh_cast:
+            sh_cast[default_actor] = {"spot": valid_spots[0], "expr": "smile"}
+
+        cam_in = sh.get("camera") if isinstance(sh.get("camera"), dict) else {}
+        cam_on = cam_in.get("on")
+        if isinstance(cam_on, list):
+            cam_on = [x for x in cam_on if x in sh_cast] or list(sh_cast.keys())
+        elif cam_on not in sh_cast and cam_on != "crowd" and cam_on not in valid_spots:
+            cam_on = next(iter(sh_cast.keys()))
+
+        cam_out = {
+            "on": cam_on,
+            "shot": cam_in.get("shot") if cam_in.get("shot") in VALID_SHOTS else shots_cycle[si % len(shots_cycle)],
+            "angle": cam_in.get("angle") if cam_in.get("angle") in VALID_ANGLES else ("low" if si % 5 == 3 else "eye"),
+            "from": cam_in.get("from") if cam_in.get("from") in VALID_FROMS else froms_cycle[si % len(froms_cycle)],
+            "move": cam_in.get("move") if cam_in.get("move") in VALID_MOVES else moves_cycle[si % len(moves_cycle)],
+        }
+        if isinstance(cam_in.get("crash"), dict):
+            cam_out["crash"] = {"at": 0.2, "dur": 0.35, "shot": "close"}
+
+        fx_out = []
+        for fx in (sh.get("fx") if isinstance(sh.get("fx"), list) else []):
+            if not isinstance(fx, dict):
+                continue
+            cleaned = {}
+            if "punch" in fx:
+                cleaned["punch"] = round(max(0.08, min(0.35, _to_float(fx["punch"], 0.18))), 2)
+            elif "shake" in fx:
+                cleaned["shake"] = round(max(0.04, min(0.25, _to_float(fx["shake"], 0.1))), 2)
+                cleaned["dur"] = round(max(0.1, min(0.6, _to_float(fx.get("dur"), 0.25))), 2)
+            elif fx.get("mood") in VALID_MOODS:
+                cleaned["mood"] = fx["mood"]
+            elif fx.get("bulb") in sh_cast:
+                cleaned["bulb"] = fx["bulb"]
+            elif fx.get("glint") in sh_cast:
+                cleaned["glint"] = fx["glint"]
+            elif fx.get("sparkle") in sh_cast:
+                cleaned["sparkle"] = fx["sparkle"]
+            elif isinstance(fx.get("stamp"), str) and fx["stamp"].strip():
+                cleaned["stamp"] = fx["stamp"].strip()[:20].upper()
+            elif isinstance(fx.get("sign"), dict) and fx["sign"].get("text"):
+                cleaned["sign"] = {"text": str(fx["sign"]["text"])[:32], "slash": bool(fx["sign"].get("slash", True))}
+            if cleaned:
+                if "at" in fx and isinstance(fx["at"], (int, float, str)):
+                    cleaned["at"] = fx["at"]
+                fx_out.append(cleaned)
+
+        sh_out = {
+            "set": set_name,
+            "mood": mood,
+            "lines": lines,
+            "cast": sh_cast,
+            "camera": cam_out,
+        }
+        if sh.get("in") in VALID_INS:
+            sh_out["in"] = sh["in"]
+        if set_name in {"plaza", "street"}:
+            sh_out["extras"] = {"walkers": 5}
+        if fx_out:
+            sh_out["fx"] = fx_out
+        shots_out.append(sh_out)
+
+    story = {
+        "title": str(raw.get("title") or "In This Town")[:60],
+        "logline": str(raw.get("logline") or "")[:200],
+        "fps": 30,
+        "width": 1280 if is_film else 720,
+        "height": 720 if is_film else 1280,
+        "style": {"caption": {"size": 44 if is_film else 50, "y": 0.78 if is_film else 0.725}, "clapBursts": True, "saturate": 1.16},
+        "cast": cast_out,
+        "shots": shots_out,
+    }
+    return story
+
+
+def synthesize_and_time_blocky(story):
+    """Synthesize Kokoro VO per line, align word timestamps with faster-whisper, write audio/vo.wav & build/timing.json."""
     import numpy as np
     import soundfile as sf
     from kokoro_onnx import Kokoro
     from faster_whisper import WhisperModel
 
-    is_film = (run_mode == "film")
-    co_voice = CO_VOICES.get(co_star, "am_michael")
     kdir = os.path.join(os.path.expanduser("~"), ".cache", "kokoro")
     os.makedirs(kdir, exist_ok=True)
     for fname, url in {
@@ -309,381 +515,82 @@ def synthesize_and_align_shane(phrases, run_mode="short", co_star="pal"):
     whisper = WhisperModel("small", device="cpu", compute_type="int8")
 
     sr_out = 24000
-    pause_samples = np.zeros(int(sr_out * 0.16), dtype=np.float32)
+    pause_samples = np.zeros(int(sr_out * 0.14), dtype=np.float32)
     all_audio = []
-    words_out = []   # [start, end, display_word, speaker]
-    phrase_spans = []  # {"i", "sp", "t0", "t1", "text"}
+    lines_out = []
+    words_out = []
     t = 0.0
+    line_idx = 0
 
-    for idx, (sp, text) in enumerate(phrases):
-        spd = 1.08 if sp == "C" else 1.04
-        v_name = co_voice if sp == "C" else "am_adam"
-        samples, sr = tts.create(text, voice=v_name, speed=spd, lang="en-us")
-        samples = np.asarray(samples, dtype=np.float32)
-        if sr != sr_out:
-            ratio = sr_out / sr
-            samples = np.interp(
-                np.linspace(0, len(samples) - 1, int(len(samples) * ratio)),
+    for sh in story["shots"]:
+        for raw_txt in sh["lines"]:
+            clean_txt = raw_txt.replace("*", "").strip()
+            samples, sr = tts.create(clean_txt or "uh", voice="am_adam", speed=1.08, lang="en-us")
+            samples = np.asarray(samples, dtype=np.float32)
+            if sr != sr_out:
+                ratio = sr_out / sr
+                samples = np.interp(
+                    np.linspace(0, len(samples) - 1, int(len(samples) * ratio)),
+                    np.arange(len(samples)),
+                    samples,
+                ).astype(np.float32)
+            nz = np.where(np.abs(samples) > 0.008)[0]
+            if len(nz):
+                samples = samples[max(0, int(nz[0]) - int(0.025 * sr_out)):min(len(samples), int(nz[-1]) + int(0.04 * sr_out))]
+            dur = len(samples) / sr_out
+
+            a16 = np.interp(
+                np.linspace(0, len(samples) - 1, max(1, int(len(samples) * 16000 / sr_out))),
                 np.arange(len(samples)),
                 samples,
             ).astype(np.float32)
-        nz = np.where(np.abs(samples) > 0.008)[0]
-        if len(nz):
-            samples = samples[max(0, int(nz[0]) - int(0.03 * sr_out)):min(len(samples), int(nz[-1]) + int(0.05 * sr_out))]
-        dur = len(samples) / sr_out
+            segs, _ = whisper.transcribe(a16, word_timestamps=True, vad_filter=False, language="en")
+            w_found = [
+                (round(t + float(w.start), 3), round(t + float(w.end), 3), w.word.strip())
+                for seg in segs for w in seg.words if w.word.strip()
+            ]
+            if not w_found:
+                toks = clean_txt.split()
+                step = dur / max(1, len(toks))
+                w_found = [(round(t + k * step, 3), round(t + (k + 1) * step, 3), tk) for k, tk in enumerate(toks)]
 
-        a16 = np.interp(
-            np.linspace(0, len(samples) - 1, max(1, int(len(samples) * 16000 / sr_out))),
-            np.arange(len(samples)),
-            samples,
-        ).astype(np.float32)
-        segs, _ = whisper.transcribe(a16, word_timestamps=True, vad_filter=False, language="en")
-        w_found = [
-            (round(t + float(w.start), 2), round(t + float(w.end), 2), w.word.strip())
-            for seg in segs for w in seg.words if w.word.strip()
-        ]
-        if not w_found:
-            toks = text.split()
-            step = dur / max(1, len(toks))
-            w_found = [(round(t + k * step, 2), round(t + (k + 1) * step, 2), tk) for k, tk in enumerate(toks)]
+            for w0, w1, wd in w_found:
+                words_out.append({"w": wd, "start": w0, "end": max(w0 + 0.05, w1), "line": line_idx})
 
-        for w0, w1, wd in w_found:
-            words_out.append([w0, max(w0 + 0.05, w1), wd, sp])
-
-        phrase_spans.append({"i": idx, "sp": sp, "t0": round(t, 2), "t1": round(t + dur, 2), "text": text})
-        all_audio.append(samples)
-        t += dur
-        if idx < len(phrases) - 1:
+            lines_out.append({"text": raw_txt, "start": round(t, 3), "end": round(t + dur, 3)})
+            all_audio.append(samples)
+            t += dur
             all_audio.append(pause_samples)
-            t += 0.16
+            t += 0.14
+            line_idx += 1
 
-    audio_dur = round(t, 2)
-    total = round(audio_dur + 0.5, 2)
-
-    # Caption chunks: <= 3 words, break on punctuation or speaker change (matches align.py)
-    chunks = []
-    cur = []
-    for i, w in enumerate(words_out):
-        cur.append(i)
-        nx = words_out[i + 1] if i + 1 < len(words_out) else None
-        if len(cur) == 3 or re.search(r"[.,?!…]$", w[2]) or not nx or nx[3] != w[3]:
-            chunks.append([words_out[cur[0]][0], words_out[cur[-1]][1], cur])
-            cur = []
-
+    total_dur = round(t + 0.35, 3)
     full = np.concatenate(all_audio)
-    vo_wav = os.path.join(KIT_DIR, "vo.wav")
+    os.makedirs(os.path.join(PROJ_DIR, "audio"), exist_ok=True)
+    os.makedirs(os.path.join(PROJ_DIR, "build"), exist_ok=True)
+    vo_wav = os.path.join(PROJ_DIR, "audio", "vo.wav")
     sf.write(vo_wav, full, sr_out)
 
-    # 30fps loudness envelope for talk(t) lip sync
-    hop = int(sr_out / 30)
-    n_env = int(total * 30) + 2
-    env_vals = [
-        float(np.sqrt(np.mean(full[f * hop:min(len(full), (f + 1) * hop)] ** 2))) if f * hop < len(full) else 0.0
-        for f in range(n_env)
-    ]
-    arr = np.array(env_vals)
-    pos_vals = arr[arr > 0.01]
-    scale = float(np.percentile(pos_vals, 95)) if len(pos_vals) else 1.0
-    env_norm = [round(float(x), 2) for x in np.clip(arr / max(1e-6, scale), 0, 1)]
+    bg_src = os.path.join(BASE_DIR, "roblox_shorts", "audio", "bg.mp3")
+    if os.path.exists(bg_src):
+        shutil.copyfile(bg_src, os.path.join(PROJ_DIR, "audio", "music.mp3"))
 
-    vw, vh = (854, 480) if is_film else (720, 1280)
-    data_js = (
-        f"export const WORDS={json.dumps(words_out)};\n"
-        f"export const CHUNKS={json.dumps(chunks)};\n"
-        f"export const ENV={json.dumps(env_norm)};\n"
-        f"export const AUDIO_DUR={audio_dur:.2f};\n"
-        f"export const VIDEO_W={vw};\n"
-        f"export const VIDEO_H={vh};\n"
-    )
-    with open(os.path.join(KIT_DIR, "data.js"), "w", encoding="utf-8") as f:
-        f.write(data_js)
-    print(f"Aligned {len(words_out)} words, {len(chunks)} chunks, dur={audio_dur:.2f}s -> data.js, vo.wav", flush=True)
-    return phrase_spans, audio_dur
-
-
-def mix_shane_audio(story_data, audio_dur):
-    """Mix vo.wav with background music (bg.mp3) and shot-synced SFX into shane_kit/mix.wav."""
-    total = round(audio_dur + 0.5, 2)
-    vo_wav = os.path.join(KIT_DIR, "vo.wav")
-    mix_wav = os.path.join(KIT_DIR, "mix.wav")
-    bg_mp3 = os.path.join(BASE_DIR, "roblox_shorts", "audio", "bg.mp3")
-    sfx_dir = os.path.join(BASE_DIR, "in-this-town-3d", "assets", "sfx")
-
-    inputs = ["-i", vo_wav]
-    filters = [f"[0:a]aformat=channel_layouts=stereo,aresample=44100,apad=whole_dur={total},volume=1.05[vo]"]
-    mix_labels = ["[vo]"]
-
-    if os.path.exists(bg_mp3):
-        fade_st = max(0.2, total - 1.2)
-        inputs.extend(["-stream_loop", "-1", "-i", bg_mp3])
-        filters.append(
-            f"[1:a]aformat=channel_layouts=stereo,aresample=44100,atrim=0:{total},"
-            f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_st:.2f}:d=1.2,volume=0.14[bg]"
-        )
-        mix_labels.append("[bg]")
-
-    sfx_events = []
-    for idx, sh in enumerate(story_data.get("shots") or []):
-        t_ms = max(0, int(round(sh.get("t0", 0) * 1000)))
-        fx = sh.get("fx") or {}
-        if fx.get("impact"):
-            sfx_events.append((t_ms, "impact.wav", 0.45))
-        elif fx.get("flash"):
-            sfx_events.append((t_ms, "flash.wav", 0.35))
-        elif fx.get("confetti"):
-            sfx_events.append((t_ms, "cheer.wav", 0.35))
-        elif any((a or {}).get("act") == "jump" for a in (sh.get("actors") or {}).values()):
-            sfx_events.append((t_ms, "boing.wav", 0.32))
-        elif any((a or {}).get("act") == "panic" for a in (sh.get("actors") or {}).values()):
-            sfx_events.append((t_ms, "gasp_hit.wav", 0.32))
-        elif idx > 0 and idx % 3 == 0:
-            sfx_events.append((t_ms, "whoosh.wav", 0.25))
-
-    sfx_idx = len(inputs) // 2
-    for t_ms, fname, vol in sfx_events[:18]:
-        fpath = os.path.join(sfx_dir, fname)
-        if not os.path.exists(fpath):
-            continue
-        inputs.extend(["-i", fpath])
-        lbl = f"[s{sfx_idx}]"
-        filters.append(
-            f"[{sfx_idx}:a]aformat=channel_layouts=stereo,aresample=44100,"
-            f"adelay={t_ms}|{t_ms},volume={vol}[{lbl[1:-1]}]"
-        )
-        mix_labels.append(lbl)
-        sfx_idx += 1
-
-    if len(mix_labels) == 1:
-        run_cmd([
-            "ffmpeg", "-y", "-loglevel", "error", "-i", vo_wav,
-            "-af", f"aformat=channel_layouts=stereo,apad=whole_dur={total},loudnorm=I=-14:TP=-1.5:LRA=11",
-            "-ar", "44100", "-t", str(total), mix_wav,
-        ])
-    else:
-        n_mix = len(mix_labels)
-        fc = ";".join(filters) + f";{''.join(mix_labels)}amix=inputs={n_mix}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]"
-        run_cmd([
-            "ffmpeg", "-y", "-loglevel", "error", *inputs,
-            "-filter_complex", fc, "-map", "[out]", "-ar", "44100", "-t", str(total), mix_wav,
-        ])
-    print(f"Mixed audio -> mix.wav ({len(mix_labels) - 1} music/sfx layers)", flush=True)
-
-
-def direct_shane_shots(stage1, phrase_spans):
-    """Stage 2: Choreograph every phrase using Shane Toon-3D characters, camera mv(box), and FX."""
-    co = stage1["co_star"]
-    batch_size = 15
-    raw_shots = []
-    for start_i in range(0, len(phrase_spans), batch_size):
-        if start_i > 0:
-            time.sleep(3)
-        batch = phrase_spans[start_i:start_i + batch_size]
-        prompt = f"""You choreograph 3D Toon Roblox shots in `shane_kit` for phrases {batch[0]['i']}..{batch[-1]['i']}.
-Main lead: `guy`. Co-star: `{co}`. Townspeople: `pal`, `mayor`, `ex0`, `ex1`, `ex2`, `ex3`.
-
-PHRASES:
-{json.dumps(batch, separators=(",", ":"), ensure_ascii=False)}
-
-VALID OPTIONS:
-- `act`: {sorted(VALID_ACTS)} (use `walk`/`run` with `[x,z]` -> `[toX,toZ]`, `panic`, `cheer`, `jump`, `wave`, `throw`!)
-- `eyes`: {sorted(VALID_EYES)} | `mouth`: {sorted(VALID_MOUTHS)} | `brow`: {sorted(VALID_BROWS)}
-- `mood`: `day` | `gold` | `atk` (attack/danger)
-- `cam`: `{{"on":["guy","{co}"], "head": "guy" (optional closeup), "wideTown": true (optional), "from":{{"yaw":-0.4,"pitch":0.1,"zoom":1.15,"fov":36,"roll":0}}, "to":{{"yaw":0.3,"pitch":0.2,"zoom":1.05}}, "shake":0.1}}`
-  * NEVER repeat the same `yaw` sign/angle in consecutive shots! Vary close-ups (`head`), two-shots, low angles (`pitch: -0.25`), high angles (`pitch: 0.55`).
-- `fx`: `{{"confetti": true, "speed": true, "flash": true, "dust": true, "impact": "BOOM!"}}` (use sparingly on big moments!).
-
-Return ONLY valid JSON:
-{{
-  "shots": [
-    {{
-      "i": {batch[0]['i']},
-      "mood": "day",
-      "actors": {{
-        "guy": {{"x": 0, "z": 2, "ry": 0.1, "act": "walk", "toX": 1.2, "toZ": 2.4, "eyes": "wide", "mouth": "open", "brow": "up"}},
-        "{co}": {{"x": -1.6, "z": 2.2, "ry": -0.2, "act": "idle", "talk": true}}
-      }},
-      "extras": [[-3, 0.5, 0.3], [3, -0.5, -0.4]],
-      "cam": {{"on": ["guy", "{co}"], "from": {{"yaw": -0.45, "pitch": -0.15, "zoom": 1.15, "fov": 38}}, "to": {{"yaw": 0.2, "zoom": 1.02}}}},
-      "fx": {{"impact": "WHAT?!"}}
-    }}
-  ]
-}}"""
-        res = _call_llm_json(prompt, temperature=0.68, max_tokens=2100)
-        raw_shots.extend(res.get("shots") or [])
-    return raw_shots
-
-
-def _to_float(val, default):
-    """Safely coerce an LLM JSON value to float, rejecting booleans and non-numeric strings."""
-    if isinstance(val, bool) or val is None:
-        return default
-    try:
-        return float(val)
-    except (TypeError, ValueError):
-        return default
-
-
-def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
-    """Guarantee continuous t0..t1 coverage across all phrases with safe varied camera angles & lively motion."""
-    co = stage1["co_star"]
-    by_i = {s.get("i"): s for s in raw_shots if isinstance(s, dict) and isinstance(s.get("i"), int)}
-
-    shots = []
-    yaw_presets = [(-0.45, 0.15), (0.5, -0.1), (-0.25, 0.35), (0.35, -0.35), (-0.7, 0.1)]
-    pitch_presets = [0.12, -0.18, 0.42, 0.05, 0.25]
-
-    for idx, ph in enumerate(phrase_spans):
-        t0 = 0.0 if idx == 0 else round(max(0.0, ph["t0"] - 0.05), 2)
-        if idx < len(phrase_spans) - 1:
-            t1 = round(max(t0 + 0.35, phrase_spans[idx + 1]["t0"] - 0.05), 2)
-        else:
-            t1 = round(audio_dur + 0.5, 2)
-
-        rs = by_i.get(idx, {})
-        mood = rs.get("mood") if rs.get("mood") in VALID_MOODS else ("atk" if "danger" in ph["text"].lower() else "day")
-
-        actors = {}
-        raw_actors = rs.get("actors") if isinstance(rs.get("actors"), dict) else {}
-        for k_i, (nm, cfg) in enumerate(raw_actors.items()):
-            if nm not in VALID_RIGS or not isinstance(cfg, dict):
-                continue
-            act_name = cfg.get("act") if cfg.get("act") in VALID_ACTS else "idle"
-            x = max(-9.0, min(9.0, _to_float(cfg.get("x"), (-1.4 if k_i else 0.9))))
-            z = max(-4.0, min(9.0, _to_float(cfg.get("z"), 2.0)))
-            if abs(x) < 3.1 and -9.1 < z < -2.9:
-                z = -2.3
-            is_move = act_name in {"walk", "run"}
-            a_obj = {
-                "x": round(x, 2),
-                "z": round(z, 2),
-                "act": act_name,
-                "eyes": cfg.get("eyes") if cfg.get("eyes") in VALID_EYES else "normal",
-                "mouth": cfg.get("mouth") if cfg.get("mouth") in VALID_MOUTHS else ("open" if ph["sp"] == "C" else "smile"),
-            }
-            if not is_move:
-                default_ry = -0.32 if nm == "guy" else (0.32 if k_i else 0.0)
-                a_obj["ry"] = round(_to_float(cfg.get("ry"), default_ry), 2)
-            if cfg.get("brow") in VALID_BROWS:
-                a_obj["brow"] = cfg["brow"]
-            if cfg.get("sweat"):
-                a_obj["sweat"] = True
-            if cfg.get("blush"):
-                a_obj["blush"] = True
-            if (ph["sp"] == "C" and nm == co) or (ph["sp"] == "N" and nm == "guy"):
-                a_obj["talk"] = True
-            elif cfg.get("talk") and ph["sp"] == "C":
-                a_obj["talk"] = True
-            if is_move:
-                tx = max(-9.0, min(9.0, _to_float(cfg.get("toX"), x + (1.8 if k_i == 0 else -1.4))))
-                tz = max(-3.5, min(9.0, _to_float(cfg.get("toZ"), z + 0.6)))
-                if abs(tx) < 3.1 and -9.1 < tz < -2.9:
-                    tz = -2.2
-                a_obj["toX"] = round(tx, 2)
-                a_obj["toZ"] = round(tz, 2)
-            actors[nm] = a_obj
-
-        if not actors:
-            acts_cycle = ["walk", "point", "panic", "wave", "cheer", "jump"]
-            actors["guy"] = {
-                "x": 1.0, "z": 2.2, "act": acts_cycle[idx % len(acts_cycle)],
-                "toX": 2.2, "toZ": 2.6, "talk": ph["sp"] == "N",
-                "eyes": "wide" if idx % 3 == 0 else "normal",
-                "mouth": "open" if idx % 2 == 0 else "grin", "brow": "up" if idx % 2 == 0 else "flat",
-            }
-            actors[co] = {
-                "x": -1.3, "z": 2.0, "ry": 0.32, "act": "jump" if idx % 3 == 1 else "idle",
-                "talk": ph["sp"] == "C", "eyes": "normal", "mouth": "smile",
-            }
-
-        # Enforce minimum 1.6 stud separation so actors never clip into each other
-        placed = []
-        for nm, a_obj in actors.items():
-            for px, pz in placed:
-                dx, dz = a_obj["x"] - px, a_obj["z"] - pz
-                dist = math.hypot(dx, dz)
-                if dist < 1.6:
-                    a_obj["x"] = round(max(-9.0, min(9.0, px + (1.8 if dx >= 0 else -1.8))), 2)
-            placed.append((a_obj["x"], a_obj["z"]))
-
-        actor_keys = list(actors.keys())
-        rc = rs.get("cam") if isinstance(rs.get("cam"), dict) else {}
-        y0, y1 = yaw_presets[idx % len(yaw_presets)]
-        p0 = pitch_presets[idx % len(pitch_presets)]
-        rc_from = rc.get("from") if isinstance(rc.get("from"), dict) else {}
-        rc_to = rc.get("to") if isinstance(rc.get("to"), dict) else {}
-        cam_on = [a for a in (rc.get("on") or actor_keys) if a in actor_keys] or actor_keys
-        if ph["sp"] == "N" and "guy" in actor_keys and any(g in cam_on for g in GIANT_RIGS) and idx % 3 != 0:
-            cam_on = ["guy"]
-        z_start, z_end = (1.04, 1.18) if idx % 2 == 0 else (1.16, 1.03)
-        cam_obj = {
-            "on": cam_on,
-            "from": {
-                "yaw": round(_to_float(rc_from.get("yaw"), y0), 2),
-                "pitch": round(max(-0.35, min(1.2, _to_float(rc_from.get("pitch"), p0))), 2),
-                "zoom": round(max(1.0, min(2.0, _to_float(rc_from.get("zoom"), z_start))), 2),
-                "fov": round(max(24, min(55, _to_float(rc_from.get("fov"), 35))), 1),
-            },
-            "to": {
-                "yaw": round(_to_float(rc_to.get("yaw"), y1), 2),
-                "pitch": round(max(-0.35, min(1.2, _to_float(rc_to.get("pitch"), p0 + 0.06))), 2),
-                "zoom": round(max(1.0, min(2.0, _to_float(rc_to.get("zoom"), z_end))), 2),
-            },
-            "hand": 1,
-        }
-        if rc.get("head") in actor_keys:
-            cam_obj["head"] = rc["head"]
-        elif idx % 4 == 2:
-            cam_obj["head"] = co if (ph["sp"] == "C" and co in actor_keys) else ("guy" if "guy" in actor_keys else actor_keys[0])
-        if idx == 0 or (rc.get("wideTown") and idx % 5 == 0):
-            cam_obj["wideTown"] = True
-        shake_val = _to_float(rc.get("shake"), 0.0)
-        if 0 < shake_val <= 0.3:
-            cam_obj["shake"] = round(shake_val, 2)
-
-        sh = {"t0": t0, "t1": t1, "mood": mood, "actors": actors, "cam": cam_obj}
-        if isinstance(rs.get("extras"), list) and idx % 2 == 0:
-            ex_clean = []
-            for ex in rs["extras"][:4]:
-                if isinstance(ex, list) and len(ex) >= 2:
-                    ex_x = _to_float(ex[0], None)
-                    ex_z = _to_float(ex[1], None)
-                    ex_ry = _to_float(ex[2] if len(ex) > 2 else 0.0, 0.0)
-                    if ex_x is not None and ex_z is not None:
-                        ex_clean.append([round(ex_x, 2), round(ex_z, 2), round(ex_ry, 2)])
-            if ex_clean:
-                sh["extras"] = ex_clean
-        rfx = rs.get("fx") if isinstance(rs.get("fx"), dict) else {}
-        fx_out = {}
-        for k_fx in ("confetti", "speed", "flash", "dust"):
-            if rfx.get(k_fx):
-                fx_out[k_fx] = True
-        if isinstance(rfx.get("impact"), str) and rfx["impact"].strip():
-            fx_out["impact"] = rfx["impact"].strip()[:16].upper()
-        if fx_out:
-            sh["fx"] = fx_out
-        shots.append(sh)
-
-    return {"shots": shots}
-
-
-def build_film_js(story_data):
-    """Assemble shane_kit/film.js = engine.js + STORY_DATA + shots_auto.js."""
-    with open(os.path.join(KIT_DIR, "engine.js"), "r", encoding="utf-8") as f:
-        eng = f.read()
-    with open(os.path.join(KIT_DIR, "shots_auto.js"), "r", encoding="utf-8") as f:
-        runner = f.read()
-    assembled = f"{eng}\n\nconst STORY_DATA = {json.dumps(story_data, ensure_ascii=False)};\n\n{runner}\n"
-    with open(os.path.join(KIT_DIR, "film.js"), "w", encoding="utf-8") as f:
-        f.write(assembled)
+    save_json(os.path.join(PROJ_DIR, "build", "timing.json"), {
+        "source": "faster-whisper",
+        "total": total_dur,
+        "lines": lines_out,
+        "words": words_out,
+    })
+    print(f"Synthesized {len(lines_out)} lines, {len(words_out)} words, total={total_dur:.2f}s", flush=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="BlockyWeird AI-with-Shane Toon 3D Pipeline")
+    parser = argparse.ArgumentParser(description="BlockyWeird blocky-shorts Pipeline")
     parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
     args = parser.parse_args()
     run_mode = args.mode
     is_film = (run_mode == "film")
-    print(f"=== BlockyWeird Shane Toon-3D Mode: {run_mode.upper()} ===", flush=True)
+    print(f"=== BlockyWeird blocky-shorts Mode: {run_mode.upper()} ===", flush=True)
 
     if os.environ.get("CLIENT_SECRETS_JSON"):
         with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
@@ -694,48 +601,41 @@ def main():
 
     used_topics = load_json(USED_PATH, [])
     node_bin = shutil.which("node") or "node"
+    py_bin = sys.executable
 
     try:
-        stage1 = None
+        raw_story = None
         for attempt in range(1, 5):
             try:
-                stage1 = generate_shane_script(used_topics, run_mode=run_mode)
-                if not stage1.get("topic") or not isinstance(stage1.get("youtube"), dict):
-                    raise ValueError("Missing topic or youtube metadata")
+                raw_story = generate_blocky_story(used_topics, run_mode=run_mode)
+                if not isinstance(raw_story.get("youtube"), dict):
+                    raise ValueError("Missing youtube metadata")
                 break
             except Exception as exc:
-                print(f"Stage 1 script attempt {attempt} failed: {exc}", flush=True)
+                print(f"Stage 1 story attempt {attempt} failed: {exc}", flush=True)
                 if attempt == 4:
                     raise
                 time.sleep(4)
 
-        for folder in ("parts", "board", "checks", "stills"):
-            shutil.rmtree(os.path.join(KIT_DIR, folder), ignore_errors=True)
-        final_mp4 = os.path.join(KIT_DIR, "final.mp4")
-        if os.path.exists(final_mp4):
-            os.remove(final_mp4)
+        shutil.rmtree(PROJ_DIR, ignore_errors=True)
+        os.makedirs(PROJ_DIR, exist_ok=True)
+        os.makedirs(os.path.join(PROJ_DIR, "out"), exist_ok=True)
 
-        phrase_spans, audio_dur = synthesize_and_align_shane(
-            stage1["phrases"], run_mode=run_mode, co_star=stage1.get("co_star", "pal")
-        )
+        story = sanitize_blocky_story(raw_story, run_mode=run_mode)
+        save_json(os.path.join(PROJ_DIR, "story.json"), story)
+        synthesize_and_time_blocky(story)
 
-        raw_shots = []
-        for d_attempt in range(1, 4):
-            try:
-                raw_shots = direct_shane_shots(stage1, phrase_spans)
-                break
-            except Exception as exc:
-                print(f"Stage 2 directing attempt {d_attempt} failed: {exc}", flush=True)
-                if d_attempt == 3:
-                    raise
-                time.sleep(4)
+        run_cmd([node_bin, "scripts/render.mjs", "check", PROJ_DIR])
+        run_cmd([node_bin, "scripts/render.mjs", "preview", PROJ_DIR])
+        run_cmd([node_bin, "scripts/render.mjs", "frames", PROJ_DIR, "--workers", "3"], retries=2, delay=5)
 
-        story_data = sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur)
-        mix_shane_audio(story_data, audio_dur)
-        build_film_js(story_data)
+        mix_cmd = [py_bin, "scripts/bs.py", "mix", PROJ_DIR]
+        if os.path.exists(os.path.join(PROJ_DIR, "audio", "music.mp3")):
+            mix_cmd.extend(["--music", "audio/music.mp3"])
+        run_cmd(mix_cmd)
 
-        run_cmd([node_bin, "film-render.js", "board"], env={"CPU": "1"})
-        run_cmd([node_bin, "film-render.js", "all"], env={"CPU": "1", "WORKERS": "3"}, retries=2, delay=5)
+        final_mp4 = os.path.join(PROJ_DIR, "out", "final.mp4")
+        run_cmd([py_bin, "scripts/bs.py", "encode", PROJ_DIR, "--out", final_mp4])
 
         if not os.path.exists(final_mp4):
             raise FileNotFoundError(f"Expected rendered video missing: {final_mp4}")
@@ -754,16 +654,16 @@ def main():
         publish_at = min(candidates).strftime("%Y-%m-%dT%H:%M:%SZ")
         print(f"Scheduled YouTube publishAt: {publish_at} (UTC)", flush=True)
 
-        yt = stage1["youtube"]
-        topic = stage1["topic"]
+        yt = raw_story["youtube"]
+        topic = story["title"]
         if is_film:
-            title = str(yt.get("title") or f"{topic[:60]} | Roblox 3D Movie").replace("#Shorts", "").strip()
-            desc = str(yt.get("description") or f"{topic}\n\n#RobloxMovie #RobloxAnimation #3DAnimation").replace("#Shorts", "").strip()
-            tags = yt.get("tags") or ["roblox movie", "3d animation", "roblox story"]
+            title = str(yt.get("title") or f"{topic} | Roblox 3D Movie").replace("#Shorts", "").strip()
+            desc = str(yt.get("description") or f"{story['logline']}\n\n#RobloxMovie #3DAnimation").replace("#Shorts", "").strip()
+            tags = yt.get("tags") or ["roblox movie", "3d animation", "in this town"]
             cat_id = "1"
         else:
-            title = yt.get("title") or f"{topic[:55]} #Shorts"
-            desc = yt.get("description") or "#Shorts #RobloxStory #3DAnimation #BlockyWeird"
+            title = yt.get("title") or f"{topic} #Shorts"
+            desc = yt.get("description") or f"{story['logline']}\n\n#Shorts #RobloxStory #3DAnimation"
             tags = yt.get("tags") or ["roblox story", "3d animation", "shorts"]
             cat_id = "24"
 
@@ -784,14 +684,17 @@ def main():
                 print(f"YouTube upload attempt {up_attempt} failed: {exc}", flush=True)
                 if up_attempt == 3:
                     raise
-                time.sleep(10 * up_attempt)
+                time.sleep(8)
 
-        used_topics.append(f"[FILM] {topic}" if is_film else topic)
-        save_json(USED_PATH, used_topics)
-        vid_url = f"https://youtu.be/{vid_id}" if is_film else f"https://youtube.com/shorts/{vid_id}"
-        notify_phone("BlockyWeird Film Uploaded!" if is_film else "BlockyWeird Uploaded!", f"{title}\n{vid_url}")
-    except Exception as e:
-        notify_phone("BlockyWeird Cloud Error", str(e))
+        used_topics.append(topic)
+        save_json(USED_PATH, used_topics[-100:])
+        notify_phone(
+            f"BlockyWeird {run_mode.title()} Uploaded",
+            f"{title}\nPublish: {publish_at}\nhttps://youtube.com/watch?v={vid_id}",
+        )
+        print(f"SUCCESS: https://youtube.com/watch?v={vid_id}", flush=True)
+    except Exception as exc:
+        notify_phone(f"BlockyWeird {run_mode.title()} FAILED", f"{type(exc).__name__}: {exc}")
         raise
 
 

@@ -1,6 +1,8 @@
 client_secrets.json
 token.json
 projects/
+blocky_work/
+blocky_skill/projects/
 roblox_shorts/node_modules/
 roblox_shorts/voice/
 roblox_shorts/out/
