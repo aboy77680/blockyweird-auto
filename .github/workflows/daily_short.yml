@@ -46,29 +46,17 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install system tools (FFmpeg + Chromium libs)
+      - name: Ensure FFmpeg & Chrome are available
         run: |
-          for i in 1 2 3; do
-            sudo apt-get update && sudo apt-get install -y --fix-missing ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2t64 libgl1 libegl1 && break
-            echo "apt-get retry $i..."
-            sleep 5
-          done
-
-      - name: Cache Playwright Chromium
-        id: cache-pw
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: pw-chromium-v1
-
-      - name: Install Playwright Chromium
-        if: steps.cache-pw.outputs.cache-hit != 'true'
-        run: |
-          for i in 1 2 3; do
-            npx playwright install chromium && break
-            echo "playwright retry $i..."
-            sleep 5
-          done
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
+          fi
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
+            npx -y playwright install chromium
+          fi
+          ffmpeg -version | head -n 1
+          (google-chrome --version || chromium --version)
 
       - name: Cache Kokoro TTS models (am_adam)
         uses: actions/cache@v4
