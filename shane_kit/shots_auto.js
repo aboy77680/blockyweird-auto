@@ -62,7 +62,7 @@ function applyActor(a, cfg, t, k) {
     else if (act === 'think') a.pose({ aRx: -1.35, eRx: -1.6, hx: 0.18 });
     else if (act === 'sit') a.pose({ lL: -1.5, lR: -1.5, aLz: 0.15, aRz: 0.15 });
     else if (act === 'throw') { const q = ss(k * 1.4); a.pose({ aRx: lerp(2.2, -1.6, q), aLx: lerp(-0.9, 0.5, q), ty: lerp(0.3, -0.35, q) }); }
-    else a.pose({ aLz: 0.12, aRz: 0.12 });
+    else a.pose({ aLz: 0.12 + Math.sin(t * 2.4) * 0.03, aRz: 0.12 - Math.sin(t * 2.4) * 0.03, aLx: Math.sin(t * 1.9) * 0.05, aRx: -Math.sin(t * 1.9) * 0.05, hx: Math.sin(t * 2.1) * 0.04, y: Math.abs(Math.sin(t * 2.2)) * 0.025 });
   } else if (a.kind === 'robot') {
     if (act === 'walk' || act === 'run') a.pose({ lL: Math.sin(t * 8) * 0.5, lR: -Math.sin(t * 8) * 0.5, aLx: -Math.sin(t * 8) * 0.4, aRx: Math.sin(t * 8) * 0.4 });
     else a.pose({ aRx: act === 'point' ? -1.2 : 0.1, aLx: act === 'cheer' ? -2.2 : 0.1 });
@@ -79,7 +79,7 @@ const S = (STORY_DATA.shots || []).map(sh => ({
   t1: sh.t1,
   fn(u, t, k) {
     mood(sh.mood || 'day');
-    if (sh.banner === false) banner.visible = false;
+    banner.visible = !!sh.banner;
     if (sh.race) race.visible = true;
     if (sh.fountain === false) fountain.visible = false;
     if (sh.ped) { ped.visible = true; statue.visible = true; }
@@ -139,7 +139,7 @@ window.SHOT_COUNT = S.length;
 window.SHOTS = S.map(s => [s.t0, s.t1]);
 window.DUR = DUR;
 function draw(t) {
-  T = t; octx.setTransform(1.5, 0, 0, 1.5, 0, 0);
+  T = t; octx.setTransform(out.width / W, 0, 0, out.height / H, 0, 0);
   if (t >= END) { octx.fillStyle = '#000'; octx.fillRect(0, 0, W, H); return; }
   const s = S.find(x => t >= x.t0 && t < x.t1) || S[S.length - 1];
   reset(); const u = t - s.t0, k = cl(u / Math.max(0.05, s.t1 - s.t0)); const r = s.fn(u, t, k);

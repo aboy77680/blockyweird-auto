@@ -6,9 +6,9 @@ let T = 0;
 
 const W = VIDEO_W || 720, H = VIDEO_H || 1280, V3 = THREE.Vector3, PI = Math.PI;
 const out = document.getElementById('out'), octx = out.getContext('2d');
-out.width = Math.round(W * 1.5); out.height = Math.round(H * 1.5);
+out.width = Math.round(W * 1.5) & ~1; out.height = Math.round(H * 1.5) & ~1;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setSize(W * 1.5, H * 1.5); renderer.setPixelRatio(1);
+renderer.setSize(out.width, out.height); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;

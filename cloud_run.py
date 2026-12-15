@@ -268,14 +268,31 @@ Return ONLY valid JSON:
     return res
 
 
-def synthesize_and_align_shane(phrases, run_mode="short"):
-    """Synthesize Kokoro am_adam VO, align words with faster-whisper, and write shane_kit/data.js + mix.wav."""
+CO_VOICES = {
+    "cat": "af_bella",
+    "bun": "af_bella",
+    "fox": "af_bella",
+    "owl": "af_sky",
+    "ham": "af_sky",
+    "bot": "am_fenrir",
+    "drg": "am_fenrir",
+    "grf": "am_fenrir",
+    "pal": "am_michael",
+    "dwayne": "am_michael",
+    "mayor": "am_michael",
+}
+GIANT_RIGS = {"bot", "drg", "grf"}
+
+
+def synthesize_and_align_shane(phrases, run_mode="short", co_star="pal"):
+    """Synthesize Kokoro VO (distinct narrator & co-star voices), align words, and write data.js + vo.wav."""
     import numpy as np
     import soundfile as sf
     from kokoro_onnx import Kokoro
     from faster_whisper import WhisperModel
 
     is_film = (run_mode == "film")
+    co_voice = CO_VOICES.get(co_star, "am_michael")
     kdir = os.path.join(os.path.expanduser("~"), ".cache", "kokoro")
     os.makedirs(kdir, exist_ok=True)
     for fname, url in {
@@ -300,7 +317,8 @@ def synthesize_and_align_shane(phrases, run_mode="short"):
 
     for idx, (sp, text) in enumerate(phrases):
         spd = 1.08 if sp == "C" else 1.04
-        samples, sr = tts.create(text, voice="am_adam", speed=spd, lang="en-us")
+        v_name = co_voice if sp == "C" else "am_adam"
+        samples, sr = tts.create(text, voice=v_name, speed=spd, lang="en-us")
         samples = np.asarray(samples, dtype=np.float32)
         if sr != sr_out:
             ratio = sr_out / sr
@@ -354,13 +372,7 @@ def synthesize_and_align_shane(phrases, run_mode="short"):
 
     full = np.concatenate(all_audio)
     vo_wav = os.path.join(KIT_DIR, "vo.wav")
-    mix_wav = os.path.join(KIT_DIR, "mix.wav")
     sf.write(vo_wav, full, sr_out)
-    run_cmd([
-        "ffmpeg", "-y", "-loglevel", "error", "-i", vo_wav,
-        "-af", f"aformat=channel_layouts=stereo,apad=whole_dur={total},loudnorm=I=-15:TP=-1.5:LRA=11",
-        "-ar", "44100", "-t", str(total), mix_wav,
-    ])
 
     # 30fps loudness envelope for talk(t) lip sync
     hop = int(sr_out / 30)
@@ -385,8 +397,76 @@ def synthesize_and_align_shane(phrases, run_mode="short"):
     )
     with open(os.path.join(KIT_DIR, "data.js"), "w", encoding="utf-8") as f:
         f.write(data_js)
-    print(f"Aligned {len(words_out)} words, {len(chunks)} chunks, dur={audio_dur:.2f}s -> data.js, mix.wav", flush=True)
+    print(f"Aligned {len(words_out)} words, {len(chunks)} chunks, dur={audio_dur:.2f}s -> data.js, vo.wav", flush=True)
     return phrase_spans, audio_dur
+
+
+def mix_shane_audio(story_data, audio_dur):
+    """Mix vo.wav with background music (bg.mp3) and shot-synced SFX into shane_kit/mix.wav."""
+    total = round(audio_dur + 0.5, 2)
+    vo_wav = os.path.join(KIT_DIR, "vo.wav")
+    mix_wav = os.path.join(KIT_DIR, "mix.wav")
+    bg_mp3 = os.path.join(BASE_DIR, "roblox_shorts", "audio", "bg.mp3")
+    sfx_dir = os.path.join(BASE_DIR, "in-this-town-3d", "assets", "sfx")
+
+    inputs = ["-i", vo_wav]
+    filters = [f"[0:a]aformat=channel_layouts=stereo,aresample=44100,apad=whole_dur={total},volume=1.05[vo]"]
+    mix_labels = ["[vo]"]
+
+    if os.path.exists(bg_mp3):
+        fade_st = max(0.2, total - 1.2)
+        inputs.extend(["-stream_loop", "-1", "-i", bg_mp3])
+        filters.append(
+            f"[1:a]aformat=channel_layouts=stereo,aresample=44100,atrim=0:{total},"
+            f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_st:.2f}:d=1.2,volume=0.14[bg]"
+        )
+        mix_labels.append("[bg]")
+
+    sfx_events = []
+    for idx, sh in enumerate(story_data.get("shots") or []):
+        t_ms = max(0, int(round(sh.get("t0", 0) * 1000)))
+        fx = sh.get("fx") or {}
+        if fx.get("impact"):
+            sfx_events.append((t_ms, "impact.wav", 0.45))
+        elif fx.get("flash"):
+            sfx_events.append((t_ms, "flash.wav", 0.35))
+        elif fx.get("confetti"):
+            sfx_events.append((t_ms, "cheer.wav", 0.35))
+        elif any((a or {}).get("act") == "jump" for a in (sh.get("actors") or {}).values()):
+            sfx_events.append((t_ms, "boing.wav", 0.32))
+        elif any((a or {}).get("act") == "panic" for a in (sh.get("actors") or {}).values()):
+            sfx_events.append((t_ms, "gasp_hit.wav", 0.32))
+        elif idx > 0 and idx % 3 == 0:
+            sfx_events.append((t_ms, "whoosh.wav", 0.25))
+
+    sfx_idx = len(inputs) // 2
+    for t_ms, fname, vol in sfx_events[:18]:
+        fpath = os.path.join(sfx_dir, fname)
+        if not os.path.exists(fpath):
+            continue
+        inputs.extend(["-i", fpath])
+        lbl = f"[s{sfx_idx}]"
+        filters.append(
+            f"[{sfx_idx}:a]aformat=channel_layouts=stereo,aresample=44100,"
+            f"adelay={t_ms}|{t_ms},volume={vol}[{lbl[1:-1]}]"
+        )
+        mix_labels.append(lbl)
+        sfx_idx += 1
+
+    if len(mix_labels) == 1:
+        run_cmd([
+            "ffmpeg", "-y", "-loglevel", "error", "-i", vo_wav,
+            "-af", f"aformat=channel_layouts=stereo,apad=whole_dur={total},loudnorm=I=-14:TP=-1.5:LRA=11",
+            "-ar", "44100", "-t", str(total), mix_wav,
+        ])
+    else:
+        n_mix = len(mix_labels)
+        fc = ";".join(filters) + f";{''.join(mix_labels)}amix=inputs={n_mix}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]"
+        run_cmd([
+            "ffmpeg", "-y", "-loglevel", "error", *inputs,
+            "-filter_complex", fc, "-map", "[out]", "-ar", "44100", "-t", str(total), mix_wav,
+        ])
+    print(f"Mixed audio -> mix.wav ({len(mix_labels) - 1} music/sfx layers)", flush=True)
 
 
 def direct_shane_shots(stage1, phrase_spans):
@@ -468,40 +548,62 @@ def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
             if nm not in VALID_RIGS or not isinstance(cfg, dict):
                 continue
             act_name = cfg.get("act") if cfg.get("act") in VALID_ACTS else "idle"
-            x = max(-10.0, min(10.0, _to_float(cfg.get("x"), (-1.3 if k_i else 0.8))))
-            z = max(-8.0, min(10.0, _to_float(cfg.get("z"), 2.0)))
+            x = max(-9.0, min(9.0, _to_float(cfg.get("x"), (-1.4 if k_i else 0.9))))
+            z = max(-4.0, min(9.0, _to_float(cfg.get("z"), 2.0)))
+            if abs(x) < 3.1 and -9.1 < z < -2.9:
+                z = -2.3
+            is_move = act_name in {"walk", "run"}
             a_obj = {
                 "x": round(x, 2),
                 "z": round(z, 2),
-                "ry": round(_to_float(cfg.get("ry"), 0.15 if k_i == 0 else -0.2), 2),
                 "act": act_name,
                 "eyes": cfg.get("eyes") if cfg.get("eyes") in VALID_EYES else "normal",
                 "mouth": cfg.get("mouth") if cfg.get("mouth") in VALID_MOUTHS else ("open" if ph["sp"] == "C" else "smile"),
             }
+            if not is_move:
+                default_ry = -0.32 if nm == "guy" else (0.32 if k_i else 0.0)
+                a_obj["ry"] = round(_to_float(cfg.get("ry"), default_ry), 2)
             if cfg.get("brow") in VALID_BROWS:
                 a_obj["brow"] = cfg["brow"]
             if cfg.get("sweat"):
                 a_obj["sweat"] = True
             if cfg.get("blush"):
                 a_obj["blush"] = True
-            if ph["sp"] == "C" and (cfg.get("talk") or nm == co):
+            if (ph["sp"] == "C" and nm == co) or (ph["sp"] == "N" and nm == "guy"):
                 a_obj["talk"] = True
-            if act_name in {"walk", "run"}:
-                a_obj["toX"] = round(max(-10.0, min(10.0, _to_float(cfg.get("toX"), x + 1.8))), 2)
-                a_obj["toZ"] = round(max(-8.0, min(10.0, _to_float(cfg.get("toZ"), z + 0.6))), 2)
+            elif cfg.get("talk") and ph["sp"] == "C":
+                a_obj["talk"] = True
+            if is_move:
+                tx = max(-9.0, min(9.0, _to_float(cfg.get("toX"), x + (1.8 if k_i == 0 else -1.4))))
+                tz = max(-3.5, min(9.0, _to_float(cfg.get("toZ"), z + 0.6)))
+                if abs(tx) < 3.1 and -9.1 < tz < -2.9:
+                    tz = -2.2
+                a_obj["toX"] = round(tx, 2)
+                a_obj["toZ"] = round(tz, 2)
             actors[nm] = a_obj
 
         if not actors:
             acts_cycle = ["walk", "point", "panic", "wave", "cheer", "jump"]
             actors["guy"] = {
-                "x": 0.9, "z": 2.2, "ry": -0.25, "act": acts_cycle[idx % len(acts_cycle)],
-                "toX": 2.1, "toZ": 2.4, "eyes": "wide" if idx % 3 == 0 else "normal",
+                "x": 1.0, "z": 2.2, "act": acts_cycle[idx % len(acts_cycle)],
+                "toX": 2.2, "toZ": 2.6, "talk": ph["sp"] == "N",
+                "eyes": "wide" if idx % 3 == 0 else "normal",
                 "mouth": "open" if idx % 2 == 0 else "grin", "brow": "up" if idx % 2 == 0 else "flat",
             }
             actors[co] = {
-                "x": -1.2, "z": 2.0, "ry": 0.3, "act": "jump" if idx % 3 == 1 else "idle",
+                "x": -1.3, "z": 2.0, "ry": 0.32, "act": "jump" if idx % 3 == 1 else "idle",
                 "talk": ph["sp"] == "C", "eyes": "normal", "mouth": "smile",
             }
+
+        # Enforce minimum 1.6 stud separation so actors never clip into each other
+        placed = []
+        for nm, a_obj in actors.items():
+            for px, pz in placed:
+                dx, dz = a_obj["x"] - px, a_obj["z"] - pz
+                dist = math.hypot(dx, dz)
+                if dist < 1.6:
+                    a_obj["x"] = round(max(-9.0, min(9.0, px + (1.8 if dx >= 0 else -1.8))), 2)
+            placed.append((a_obj["x"], a_obj["z"]))
 
         actor_keys = list(actors.keys())
         rc = rs.get("cam") if isinstance(rs.get("cam"), dict) else {}
@@ -509,26 +611,30 @@ def sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur):
         p0 = pitch_presets[idx % len(pitch_presets)]
         rc_from = rc.get("from") if isinstance(rc.get("from"), dict) else {}
         rc_to = rc.get("to") if isinstance(rc.get("to"), dict) else {}
+        cam_on = [a for a in (rc.get("on") or actor_keys) if a in actor_keys] or actor_keys
+        if ph["sp"] == "N" and "guy" in actor_keys and any(g in cam_on for g in GIANT_RIGS) and idx % 3 != 0:
+            cam_on = ["guy"]
+        z_start, z_end = (1.04, 1.18) if idx % 2 == 0 else (1.16, 1.03)
         cam_obj = {
-            "on": [a for a in (rc.get("on") or actor_keys) if a in actor_keys] or actor_keys,
+            "on": cam_on,
             "from": {
                 "yaw": round(_to_float(rc_from.get("yaw"), y0), 2),
                 "pitch": round(max(-0.35, min(1.2, _to_float(rc_from.get("pitch"), p0))), 2),
-                "zoom": round(max(1.0, min(2.2, _to_float(rc_from.get("zoom"), 1.18))), 2),
-                "fov": round(max(24, min(60, _to_float(rc_from.get("fov"), 36))), 1),
+                "zoom": round(max(1.0, min(2.0, _to_float(rc_from.get("zoom"), z_start))), 2),
+                "fov": round(max(24, min(55, _to_float(rc_from.get("fov"), 35))), 1),
             },
             "to": {
                 "yaw": round(_to_float(rc_to.get("yaw"), y1), 2),
-                "pitch": round(max(-0.35, min(1.2, _to_float(rc_to.get("pitch"), p0 + 0.08))), 2),
-                "zoom": round(max(1.0, min(2.2, _to_float(rc_to.get("zoom"), 1.04))), 2),
+                "pitch": round(max(-0.35, min(1.2, _to_float(rc_to.get("pitch"), p0 + 0.06))), 2),
+                "zoom": round(max(1.0, min(2.0, _to_float(rc_to.get("zoom"), z_end))), 2),
             },
             "hand": 1,
         }
         if rc.get("head") in actor_keys:
             cam_obj["head"] = rc["head"]
-        elif idx % 4 == 2 and ph["sp"] == "C" and co in actor_keys:
-            cam_obj["head"] = co
-        if rc.get("wideTown") and idx % 5 == 0:
+        elif idx % 4 == 2:
+            cam_obj["head"] = co if (ph["sp"] == "C" and co in actor_keys) else ("guy" if "guy" in actor_keys else actor_keys[0])
+        if idx == 0 or (rc.get("wideTown") and idx % 5 == 0):
             cam_obj["wideTown"] = True
         shake_val = _to_float(rc.get("shake"), 0.0)
         if 0 < shake_val <= 0.3:
@@ -609,7 +715,9 @@ def main():
         if os.path.exists(final_mp4):
             os.remove(final_mp4)
 
-        phrase_spans, audio_dur = synthesize_and_align_shane(stage1["phrases"], run_mode=run_mode)
+        phrase_spans, audio_dur = synthesize_and_align_shane(
+            stage1["phrases"], run_mode=run_mode, co_star=stage1.get("co_star", "pal")
+        )
 
         raw_shots = []
         for d_attempt in range(1, 4):
@@ -623,6 +731,7 @@ def main():
                 time.sleep(4)
 
         story_data = sanitize_shane_shots(stage1, raw_shots, phrase_spans, audio_dur)
+        mix_shane_audio(story_data, audio_dur)
         build_film_js(story_data)
 
         run_cmd([node_bin, "film-render.js", "board"], env={"CPU": "1"})
