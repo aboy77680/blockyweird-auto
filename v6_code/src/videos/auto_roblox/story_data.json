@@ -1,0 +1,31 @@
+{
+  "oldTotal": 90,
+  "endReal": 3.0,
+  "voiceEnd": 3.0,
+  "audio": { "voice": null, "bed": null },
+  "words": [["In", 0.0, 0.4], ["this", 0.4, 0.8], ["town.", 0.8, 1.4]],
+  "caps": [[0, 1], [2, 2]],
+  "shotStart": { "s0": 0 },
+  "shotReal": { "s0": 0.0 },
+  "tod": [[0, "rbxsoft"]],
+  "mouth": [0.0, 0.4, 0.8, 0.5, 0.2, 0.0],
+  "shots": [
+    {
+      "name": "s0",
+      "why": "starter check",
+      "t0": 0.0,
+      "t1": 3.0,
+      "sub": [-1.2, 0.85, 6.8, 1.4],
+      "size": "MS",
+      "az": 15,
+      "el": 8,
+      "fov": 40,
+      "push": 1.06,
+      "scene": "street",
+      "night": false,
+      "actors": [
+        { "who": "kid", "p": [-1.2, 0, 6.8], "ry": 0.25, "expr": "smile", "motion": "wave", "talk": true }
+      ]
+    }
+  ]
+}

@@ -46,17 +46,22 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure FFmpeg & Chrome are available
+      - name: Cache Version 6 Node modules
+        id: cache-v6
+        uses: actions/cache@v4
+        with:
+          path: v6_code/node_modules
+          key: v6-deps-${{ hashFiles('v6_code/package.json') }}
+
+      - name: Install Version 6 packages
+        if: steps.cache-v6.outputs.cache-hit != 'true'
+        working-directory: v6_code
         run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
-          fi
-          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
-            npx -y playwright install chromium
-          fi
-          ffmpeg -version | head -n 1
-          (google-chrome --version || chromium --version)
+          for i in 1 2 3; do
+            npm install --no-fund --no-audit --loglevel=error && break
+            echo "npm install retry $i..."
+            sleep 5
+          done
 
       - name: Cache Kokoro TTS models (am_adam)
         uses: actions/cache@v4

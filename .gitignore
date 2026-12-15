@@ -15,6 +15,9 @@ shane_kit/checks/
 shane_kit/stills/
 shane_kit/data.js
 shane_kit/film.js
+v6_code/node_modules/
+v6_code/out/
+v6_code/public/auto/
 __pycache__/
 *.mp3
 !roblox_shorts/audio/bg.mp3
