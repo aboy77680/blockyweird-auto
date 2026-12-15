@@ -242,7 +242,7 @@ def _get_groq_models(groq_key):
     return ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 
 
-def _call_llm_json(prompt, temperature=0.85):
+def _call_llm_json(prompt, temperature=0.85, max_tokens=2200):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not api_key and not groq_key:
@@ -278,12 +278,14 @@ def _call_llm_json(prompt, temperature=0.85):
     if groq_key:
         groq_models = _get_groq_models(groq_key)
         for gm in groq_models:
-            for use_json_mode in (True, False):
+            use_json_mode = True
+            rate_retries = 0
+            while True:
                 payload = {
                     "model": gm,
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": temperature,
-                    "max_tokens": 3000,
+                    "max_tokens": max_tokens,
                 }
                 if use_json_mode:
                     payload["response_format"] = {"type": "json_object"}
@@ -312,7 +314,15 @@ def _call_llm_json(prompt, temperature=0.85):
                         pass
                     print(f"Groq model {gm} HTTP {e.code} failed: {err_body or e}", flush=True)
                     last_err = RuntimeError(f"Groq model {gm} HTTP {e.code}: {err_body or e}")
+                    if e.code == 429 and rate_retries < 2:
+                        m_wait = re.search(r"try again in ([\d.]+)s", err_body)
+                        wait_s = min(62.0, (float(m_wait.group(1)) if m_wait else 20.0) + 1.5)
+                        print(f"Groq TPM cooldown: waiting {wait_s:.1f}s before retrying {gm}...", flush=True)
+                        time.sleep(wait_s)
+                        rate_retries += 1
+                        continue
                     if e.code == 400 and "json_validate_failed" in err_body and use_json_mode:
+                        use_json_mode = False
                         continue
                     break
                 except Exception as e:
@@ -673,10 +683,12 @@ def direct_v38_shots(stage1, timing_lines, world_txt):
         })
 
     compact_cast = [{"name": c["name"], "preset": c["preset"], "role": c["role"]} for c in stage1["cast"]]
-    world_summary = (world_txt or "")[:2200]
-    batch_size = 11 if len(timed_lines) > 15 else len(timed_lines)
+    world_summary = (world_txt or "")[:1200]
+    batch_size = 7 if len(timed_lines) > 7 else len(timed_lines)
     all_beats = []
     for start_i in range(0, len(timed_lines), batch_size):
+        if start_i > 0:
+            time.sleep(3)
         chunk = timed_lines[start_i:start_i + batch_size]
         director_prompt = f"""You are the Lead 3D Animation Director for `roblox-shorts` v3.8 in `"directed": true` mode.
 Every single visual comes ONLY from your structured JSON (`blocking`, `move`, `has`, `act`, `face`, `camera`, `frame`, `sfx`). The engine does NOT read free-text `"does"`.
@@ -701,18 +713,18 @@ STRICT v3.8 DIRECTING RULES:
    - `at`: `"center"`, `[x, z]` (keep x within -5..5, z within -4..4 indoors), OR an EXACT mark listed in `world.txt` above (like `dining:a`, `sofa:1`, `desk`). NEVER invent furniture not in `world.txt`!
    - `pose`: `"stand"` | `"sit"` | `"lie"`. Leave `"facing"` out or set `"facing": "<other_name>"` / `"camera"`.
 3. LIVE FACES & MOUTHS (ANTI-FREEZE RULE):
-   - EVERY shot has `"face": {{"<who>": "<emotion>"}}` ONLY from: {sorted(VALID_FACES)}.
+   - EVERY shot has `"face": {{"<who>": "<emotion>"}}` ONLY from: {', '.join(sorted(VALID_FACES))}.
    - Characters MUST change expressions across cuts AND mid-shot on long shots (`>1.6s`) via `"act": {{"<who>": [{{"on": "<word>", "face": "<new_emotion>", "pose": "<gesture>"}}]}}`.
    - `"talk"`: Set `"talk": "<name>"` ONLY when a character in the shot is actually speaking quoted dialogue (`"..."`) or shouting a reaction! Leave `"talk"` omitted or `""` during plain narration.
 4. REAL GESTURES, LOOPS, SEQUENCES & SLAPSTICK MOVEMENT:
    - `"act"`: `{{"me": [{{"on": 0, "pose": "point_accuse"}}, {{"on": "<word>", "loop": "shake", "face": "shock"}}]}}`
-     * `pose` ONLY from {sorted(VALID_GESTURES)} (e.g. `point_accuse`, `hands_on_head`, `shrug`, `hold_up`, `give`, `shove`, `throw_windup`, `throw_release`, `rant_fist`, `wave`, `facepalm`, `arms_up`, `peek`, `kneel`, `slump`, `type`, `write_lap`, `eat_at_face`, `tada`).
-     * `loop` ONLY from {sorted(VALID_LOOPS)}.
-     * `seq` ONLY from {sorted(VALID_SEQUENCES)} (use `"slap"` + `"knocked_back"` or `"jump"` on comedic slapstick hits!).
+     * `pose` ONLY from {', '.join(sorted(VALID_GESTURES))}.
+     * `loop` ONLY from {', '.join(sorted(VALID_LOOPS))}.
+     * `seq` ONLY from {', '.join(sorted(VALID_SEQUENCES))} (use `"slap"` + `"knocked_back"` or `"jump"` on comedic slapstick hits!).
      * Optional `reach`: `{{"armR": "<person_or_prop>"}}`, `rise`: 0..6, `drop`: 0..2, `tilt`: [-25..25, 0].
    - `"move"`: `{{"me": {{"to": [2.5, 0], "speed": "walk"|"sneak"|"hurry"|"run", "pose": "stand"}}}}` OR `"leave"` | `"run off"` | `"faint"` | `"trip"` | `"hide"` | `{{"approach": "<name>", "run": true}}`.
 5. PROPS & XENOST COMIC GAGS (`has`):
-   - Built-in & custom 3D props: {sorted(VALID_PROPS | {"microphone", "tumbleweed"})}
+   - Built-in & custom 3D props: {', '.join(sorted(VALID_PROPS | {'microphone', 'tumbleweed'}))}
      * Held props: `{{"thing": "<prop>", "hold": true|"hug"|"lift"|"up", "owner": "<name>"}}` (MAX 1 held prop per person! Drop previous with `"gone": true` before holding a new one). Note `"tumbleweed"` always uses `"hold": false`.
    - Screen viral overlays & comic gags (do NOT take hand slot! Pair freely with any held prop — use 1 every 3-5 shots AND ALWAYS put a `stamp card`, `pop word`, or `sticker badge` on Shot 1 of Line 1 to hook viewers!):
      * `"stamp card"` -> `{{"thing": "stamp card", "text": "BANNED!", "color": "#e0242b"}}` (rubber stamp slam!)
@@ -726,9 +738,9 @@ STRICT v3.8 DIRECTING RULES:
    - Every prop/word in `"line"` that matches a built-in prop, `"microphone"`, or `"tumbleweed"` MUST appear in that line's `"has"`!
 6. CAMERA & SFX:
    - `"subject"`: who/what the shot is about (`who[0]` or a prop in `"has"`). Never set a shot subject who isn't in `"who"` or `"has"`.
-   - `"camera"` ONLY from {sorted(VALID_CAMERAS)} (`two` requires 2+ people in `who`; `over` requires `"over": "<name_in_who>"` and 2+ people).
-   - `"frame"` ONLY from {sorted(VALID_FRAMES)} (`wide`, `medium`, `face`).
-   - `"sfx"` (sparingly on key impacts/reveals/storms/crowds!) ONLY from {sorted(VALID_SFX)}.
+   - `"camera"` ONLY from {', '.join(sorted(VALID_CAMERAS))} (`two` requires 2+ people in `who`; `over` requires `"over": "<name_in_who>"` and 2+ people).
+   - `"frame"` ONLY from {', '.join(sorted(VALID_FRAMES))}.
+   - `"sfx"` (sparingly on key impacts/reveals/storms/crowds!) ONLY from {', '.join(sorted(VALID_SFX))}.
 
 Return ONLY valid JSON:
 {{
@@ -756,7 +768,7 @@ Return ONLY valid JSON:
     }}
   ]
 }}"""
-        res = _call_llm_json(director_prompt, temperature=0.65)
+        res = _call_llm_json(director_prompt, temperature=0.65, max_tokens=1800)
         all_beats.extend(res.get("beats") or [])
     return {"beats": all_beats}
 
