@@ -12,4 +12,5 @@ __pycache__/
 *.mp4
 *.wav
 !roblox_shorts/audio/sfx-kit/*.wav
+!in-this-town-3d/assets/sfx/*.wav
 *.log

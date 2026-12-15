@@ -1,0 +1,2352 @@
+{
+ "title": "Laughing Is Illegal",
+ "fps": 30,
+ "width": 720,
+ "height": 1280,
+ "style": {
+  "caption": {
+   "preset": "bold",
+   "colors": {
+    "giggle": "#ffd21f"
+   }
+  }
+ },
+ "cast": {
+  "leo": {
+   "preset": "hero"
+  },
+  "mia": {
+   "preset": "sister"
+  },
+  "grandpa": {
+   "preset": "grandpa",
+   "top": "sweater",
+   "shirt": "#8a6a4a"
+  },
+  "mom": {
+   "preset": "mom"
+  },
+  "teacher": {
+   "preset": "teacher"
+  },
+  "cop1": {
+   "preset": "guard",
+   "shirtDesign": "guard:NO LOL",
+   "accent": "#ffd23f"
+  },
+  "cop2": {
+   "preset": "guard",
+   "shirtDesign": "guard:NO LOL",
+   "accent": "#ffd23f",
+   "skin": "#e9b98f"
+  },
+  "mayor": {
+   "preset": "mayor"
+  },
+  "clown": {
+   "skin": "#f1c9a5",
+   "top": "dots",
+   "shirt": "#ff5fa2",
+   "accent": "#ffd23f",
+   "pants": "#2b7bf0",
+   "hair": "afro",
+   "hairColor": "#ff3b30",
+   "hat": "party",
+   "hatColor": "#2b7bf0",
+   "extras": [
+    "blush"
+   ]
+  },
+  "comic": {
+   "preset": "boy",
+   "top": "jacket",
+   "shirt": "#8e44d6",
+   "accent": "#f2f2f2"
+  },
+  "bday": {
+   "preset": "kid",
+   "hat": "party",
+   "hatColor": "#ffd23f"
+  }
+ },
+ "music": [
+  {
+   "at": "c0",
+   "mood": "mystery"
+  },
+  {
+   "at": "c38",
+   "mood": "funny"
+  },
+  {
+   "at": "c48",
+   "mood": "tension"
+  },
+  {
+   "at": "c84",
+   "mood": "chase"
+  },
+  {
+   "at": "c103",
+   "mood": "wonder"
+  }
+ ],
+ "shots": [
+  {
+   "c": [
+    0,
+    1
+   ],
+   "set": "suburb",
+   "cast": {
+    "leo": {
+     "spot": "sidewalk",
+     "expr": "grin",
+     "do": [
+      {
+       "do": "laugh",
+       "at": "laughing",
+       "dur": 1.0
+      }
+     ]
+    }
+   },
+   "extras": {
+    "walkers": 6
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "wide",
+    "angle": "low",
+    "move": "crane-up"
+   },
+   "fx": [
+    {
+     "sticker": "smiley",
+     "at": "laughing",
+     "pos": [
+      0.5,
+      0.3
+     ],
+     "size": 0.36
+    }
+   ]
+  },
+  {
+   "c": [
+    2,
+    2
+   ],
+   "set": "suburb",
+   "cast": {
+    "leo": {
+     "spot": "sidewalk",
+     "expr": "grin",
+     "do": [
+      {
+       "expr": "shock",
+       "at": "illegal"
+      },
+      {
+       "do": "gasp",
+       "at": "illegal"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "close",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "sticker": "smiley",
+     "at": "start",
+     "pos": [
+      0.5,
+      0.15
+     ],
+     "size": 0.26,
+     "sfx": false
+    },
+    {
+     "sticker": "cross",
+     "at": "illegal",
+     "pos": [
+      0.5,
+      0.15
+     ],
+     "size": 0.36,
+     "slam": true
+    },
+    {
+     "shake": 0.1,
+     "at": "illegal"
+    }
+   ]
+  },
+  {
+   "c": [
+    3,
+    5
+   ],
+   "set": "downtown",
+   "cast": {
+    "cop1": {
+     "at": [
+      -9,
+      0.3,
+      2.2
+     ],
+     "expr": "angry",
+     "do": [
+      {
+       "do": "walk",
+       "to": [
+        -1.6,
+        0.3,
+        2.2
+       ],
+       "at": 0,
+       "dur": 2.3,
+       "face": "front"
+      }
+     ]
+    },
+    "cop2": {
+     "at": [
+      -7.4,
+      0.3,
+      3.6
+     ],
+     "expr": "angry",
+     "do": [
+      {
+       "do": "walk",
+       "to": [
+        1.4,
+        0.3,
+        3.6
+       ],
+       "at": 0,
+       "dur": 2.3,
+       "face": "front"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": [
+     "cop1",
+     "cop2"
+    ],
+    "shot": "full",
+    "angle": "low",
+    "move": "push",
+    "follow": true,
+    "from": "front-right"
+   },
+   "fx": [
+    {
+     "icon": "exclaim",
+     "on": "cop1",
+     "at": "giggle"
+    }
+   ]
+  },
+  {
+   "c": [
+    6,
+    8
+   ],
+   "set": "downtown",
+   "cast": {
+    "kid9": {
+     "spot": "sidewalk",
+     "expr": "terrified",
+     "do": [
+      {
+       "do": "panic",
+       "at": 0,
+       "dur": 2
+      }
+     ]
+    },
+    "cop1": {
+     "at": [
+      -2.4,
+      0.3,
+      1.6
+     ],
+     "face": "kid9",
+     "expr": "angry",
+     "do": [
+      {
+       "do": "grab",
+       "at": "take"
+      }
+     ]
+    },
+    "cop2": {
+     "at": [
+      2.4,
+      0.3,
+      1.2
+     ],
+     "face": "kid9",
+     "expr": "angry"
+    }
+   },
+   "camera": {
+    "on": "kid9",
+    "shot": "full",
+    "move": "orbit-left",
+    "from": "front-right"
+   },
+   "fx": [
+    {
+     "pop": "FROWN\nFACTORY",
+     "at": "Frown",
+     "color": "#b27cff",
+     "pos": [
+      0.5,
+      0.27
+     ],
+     "size": 0.15
+    }
+   ]
+  },
+  {
+   "c": [
+    9,
+    10
+   ],
+   "set": "plaza",
+   "extras": {
+    "crowd": {
+     "n": 21,
+     "rows": 3,
+     "center": [
+      0,
+      0,
+      8
+     ],
+     "yaw": 0,
+     "expr": "blank"
+    }
+   },
+   "camera": {
+    "on": "crowd",
+    "shot": "wide",
+    "angle": "high",
+    "move": "push",
+    "from": "front"
+   }
+  },
+  {
+   "c": [
+    11,
+    13
+   ],
+   "set": "living_room",
+   "cast": {
+    "clown": {
+     "at": [
+      1.4,
+      0,
+      1.4
+     ],
+     "expr": "blank",
+     "hold": "balloon"
+    },
+    "bday": {
+     "at": [
+      -1.4,
+      0,
+      1.8
+     ],
+     "face": 30,
+     "expr": "sad"
+    }
+   },
+   "props": [
+    {
+     "type": "cake",
+     "at": [
+      -1.2,
+      1.4,
+      -0.4
+     ]
+    }
+   ],
+   "camera": {
+    "on": [
+     "clown",
+     "bday"
+    ],
+    "shot": "full",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    14,
+    16
+   ],
+   "set": "plaza",
+   "setOpts": {
+    "stage": true
+   },
+   "cast": {
+    "comic": {
+     "spot": "podium",
+     "expr": "nervous",
+     "hold": "mic",
+     "do": [
+      {
+       "do": "talk",
+       "at": 0,
+       "dur": 1.2
+      }
+     ]
+    }
+   },
+   "extras": {
+    "crowd": {
+     "n": 18,
+     "rows": 3,
+     "expr": "blank"
+    }
+   },
+   "camera": {
+    "on": "comic",
+    "shot": "cowboy",
+    "angle": "eye",
+    "move": "push",
+    "from": "front-right"
+   },
+   "fx": [
+    {
+     "icon": "dots",
+     "on": "comic",
+     "at": "silent",
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "c": [
+    17,
+    18
+   ],
+   "set": "bedroom",
+   "cast": {
+    "leo": {
+     "spot": "center",
+     "expr": "grin",
+     "do": [
+      {
+       "do": "wave",
+       "at": 0.1,
+       "dur": 1.2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "medium",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    19,
+    20
+   ],
+   "set": "bedroom",
+   "cast": {
+    "leo": {
+     "spot": "center",
+     "expr": "nervous",
+     "do": [
+      {
+       "do": "shrug",
+       "at": "problem"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "close",
+    "move": "push",
+    "from": "front-right"
+   },
+   "fx": [
+    {
+     "punch": 0.12,
+     "at": "problem"
+    }
+   ]
+  },
+  {
+   "c": [
+    21,
+    22
+   ],
+   "set": "park",
+   "cast": {
+    "leo": {
+     "spot": "path",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "medium",
+    "move": "orbit-right"
+   },
+   "fx": [
+    {
+     "sticker": "smiley",
+     "on": "leo",
+     "at": "everything",
+     "size": 0.24,
+     "dy": -0.1
+    }
+   ]
+  },
+  {
+   "c": [
+    23,
+    24
+   ],
+   "set": "kitchen",
+   "cast": {
+    "mia": {
+     "spot": "table",
+     "face": "front",
+     "expr": "smirk",
+     "talk": true,
+     "do": [
+      {
+       "do": "armscross",
+       "at": 0,
+       "dur": 2,
+       "hold": true
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mia",
+    "shot": "medium",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    25,
+    27
+   ],
+   "set": "kitchen",
+   "cast": {
+    "leo": {
+     "spot": "center",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 2
+      }
+     ]
+    },
+    "mia": {
+     "at": [
+      -2,
+      0,
+      4.4
+     ],
+     "face": "leo",
+     "expr": "disgust",
+     "do": [
+      {
+       "do": "facepalm",
+       "at": "duck",
+       "dur": 1
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": [
+     "leo",
+     "mia"
+    ],
+    "shot": "full",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "punch": 0.15,
+     "at": "duck"
+    },
+    {
+     "pop": "QUACK!",
+     "at": "duck",
+     "color": "#ffd21f",
+     "pos": [
+      0.5,
+      0.28
+     ],
+     "size": 0.14,
+     "sfx": "boing"
+    }
+   ]
+  },
+  {
+   "c": [
+    28,
+    30
+   ],
+   "set": "bedroom",
+   "mood": "night",
+   "cast": {
+    "leo": {
+     "spot": "bed",
+     "expr": "asleep"
+    },
+    "grandpa": {
+     "at": [
+      4,
+      0,
+      3
+     ],
+     "expr": "smirk",
+     "do": [
+      {
+       "do": "sneak",
+       "to": "bedside",
+       "at": 0.1,
+       "dur": 2.2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": [
+     "grandpa",
+     "leo"
+    ],
+    "shot": "full",
+    "move": "push",
+    "from": "front-right"
+   }
+  },
+  {
+   "c": [
+    31,
+    32
+   ],
+   "set": "bedroom",
+   "mood": "night",
+   "cast": {
+    "grandpa": {
+     "spot": "bedside",
+     "face": -90,
+     "expr": "grin",
+     "talk": true
+    },
+    "leo": {
+     "spot": "bed",
+     "expr": "smile"
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "medium",
+    "move": "push",
+    "from": "front-left"
+   }
+  },
+  {
+   "c": [
+    33,
+    35
+   ],
+   "set": "bedroom",
+   "mood": "night",
+   "cast": {
+    "grandpa": {
+     "spot": "bedside",
+     "face": "front",
+     "expr": "wink",
+     "talk": [
+      "start",
+      "pillow+0.4"
+     ]
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "close",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    36,
+    37
+   ],
+   "set": "bedroom",
+   "mood": "night",
+   "cast": {
+    "grandpa": {
+     "spot": "bedside",
+     "face": "front",
+     "expr": "determined",
+     "talk": true,
+     "do": [
+      {
+       "do": "point",
+       "at": "Never",
+       "dur": 1.2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "close",
+    "move": "push",
+    "dutch": 7
+   },
+   "fx": [
+    {
+     "sticker": "warning",
+     "at": "hear",
+     "pos": [
+      0.78,
+      0.22
+     ],
+     "size": 0.22
+    }
+   ]
+  },
+  {
+   "c": [
+    38,
+    39
+   ],
+   "set": "school",
+   "cast": {
+    "leo": {
+     "spot": "yard",
+     "expr": "smile",
+     "do": [
+      {
+       "do": "walk",
+       "to": "steps",
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    },
+    "mia": {
+     "at": [
+      2.2,
+      0,
+      6.6
+     ],
+     "expr": "grin",
+     "do": [
+      {
+       "do": "walk",
+       "to": [
+        2,
+        1.4,
+        -5.6
+       ],
+       "at": 0,
+       "dur": 2.6
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "establishing",
+    "angle": "high",
+    "move": "push",
+    "from": "front-right"
+   }
+  },
+  {
+   "c": [
+    40,
+    42
+   ],
+   "set": "classroom",
+   "setOpts": {
+    "board": "NO\nLAUGHING"
+   },
+   "cast": {
+    "teacher": {
+     "at": [
+      0,
+      0,
+      6
+     ],
+     "face": "front",
+     "expr": "smile",
+     "do": [
+      {
+       "do": "walk",
+       "to": [
+        -1,
+        0,
+        4.2
+       ],
+       "at": 0,
+       "dur": 1.0
+      },
+      {
+       "do": "fall",
+       "at": "slipped",
+       "dur": 0.6,
+       "hold": true
+      },
+      {
+       "expr": "dizzy",
+       "at": "banana"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "teacher",
+    "shot": "wide",
+    "move": "push",
+    "from": "front-right"
+   },
+   "fx": [
+    {
+     "shake": 0.08,
+     "at": "banana"
+    }
+   ]
+  },
+  {
+   "c": [
+    43,
+    45
+   ],
+   "set": "classroom",
+   "cast": {
+    "s1": {
+     "spot": "desk1",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0.2,
+       "dur": 2
+      }
+     ]
+    },
+    "s3": {
+     "spot": "desk3",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0.2,
+       "dur": 2
+      }
+     ]
+    },
+    "s4": {
+     "spot": "desk4",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0.2,
+       "dur": 2
+      }
+     ]
+    },
+    "s5": {
+     "spot": "desk5",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0.2,
+       "dur": 2
+      }
+     ]
+    },
+    "s6": {
+     "spot": "desk6",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0.2,
+       "dur": 2
+      }
+     ]
+    },
+    "mia": {
+     "spot": "desk2",
+     "expr": "strain"
+    }
+   },
+   "camera": {
+    "on": "mia",
+    "shot": "wide",
+    "angle": "high",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    46,
+    46
+   ],
+   "set": "classroom",
+   "cast": {
+    "mia": {
+     "spot": "desk2",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0,
+       "dur": 1.2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mia",
+    "shot": "close",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    47,
+    47
+   ],
+   "set": "classroom",
+   "cast": {
+    "mia": {
+     "spot": "desk2",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 1
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mia",
+    "shot": "close",
+    "move": "push",
+    "crash": {
+     "at": "snorted",
+     "shot": "extreme",
+     "dur": 0.25
+    }
+   },
+   "fx": [
+    {
+     "sticker": "exclaim",
+     "at": "snorted+0.2",
+     "pos": [
+      0.75,
+      0.2
+     ],
+     "size": 0.25
+    }
+   ]
+  },
+  {
+   "c": [
+    48,
+    50
+   ],
+   "set": "classroom",
+   "cast": {
+    "cop1": {
+     "at": [
+      -2,
+      0,
+      -9
+     ],
+     "expr": "furious",
+     "do": [
+      {
+       "do": "run",
+       "to": [
+        -2,
+        0,
+        -6.8
+       ],
+       "at": 0.2,
+       "dur": 0.8,
+       "face": "front"
+      }
+     ]
+    },
+    "cop2": {
+     "at": [
+      2,
+      0,
+      -9
+     ],
+     "expr": "furious",
+     "do": [
+      {
+       "do": "run",
+       "to": [
+        2,
+        0,
+        -7.2
+       ],
+       "at": 0.3,
+       "dur": 0.8,
+       "face": "front"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": [
+     "cop1",
+     "cop2"
+    ],
+    "shot": "full",
+    "angle": "low",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "shake": 0.15,
+     "at": "open"
+    },
+    {
+     "flash": true,
+     "at": "open",
+     "color": "#ffffff"
+    }
+   ]
+  },
+  {
+   "c": [
+    51,
+    51
+   ],
+   "set": "classroom",
+   "cast": {
+    "cop1": {
+     "at": [
+      -2,
+      0,
+      -6.8
+     ],
+     "face": "front",
+     "expr": "furious",
+     "talk": true
+    }
+   },
+   "camera": {
+    "on": "cop1",
+    "shot": "close",
+    "angle": "low",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "sticker": "question",
+     "at": "#0",
+     "pos": [
+      0.78,
+      0.2
+     ],
+     "size": 0.22
+    }
+   ]
+  },
+  {
+   "c": [
+    52,
+    53
+   ],
+   "set": "classroom",
+   "cast": {
+    "leo": {
+     "spot": "desk5",
+     "expr": "determined",
+     "do": [
+      {
+       "do": "stand",
+       "at": "stepped"
+      },
+      {
+       "do": "walk",
+       "to": [
+        0,
+        0,
+        -7
+       ],
+       "at": "stepped+0.1",
+       "dur": 0.8,
+       "face": "front"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "full",
+    "move": "push",
+    "from": "front-left"
+   }
+  },
+  {
+   "c": [
+    54,
+    54
+   ],
+   "set": "classroom",
+   "cast": {
+    "leo": {
+     "at": [
+      0,
+      0,
+      -7
+     ],
+     "face": "front",
+     "expr": "determined",
+     "talk": true
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "close",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "punch": 0.12,
+     "at": "me"
+    }
+   ]
+  },
+  {
+   "c": [
+    55,
+    57
+   ],
+   "set": "downtown",
+   "cast": {
+    "leo": {
+     "at": [
+      0,
+      0.3,
+      2.4
+     ],
+     "expr": "terrified",
+     "do": [
+      {
+       "do": "panic",
+       "at": 0,
+       "dur": 2
+      },
+      {
+       "do": "slide",
+       "to": [
+        -4,
+        0.3,
+        4
+       ],
+       "at": "car-0.4",
+       "dur": 0.5
+      },
+      {
+       "do": "vanish",
+       "at": "car"
+      }
+     ]
+    },
+    "cop1": {
+     "at": [
+      1.8,
+      0.3,
+      2
+     ],
+     "face": "leo",
+     "expr": "angry",
+     "do": [
+      {
+       "do": "throw",
+       "at": "threw",
+       "dur": 0.6
+      }
+     ]
+    }
+   },
+   "props": [
+    {
+     "type": "car",
+     "at": [
+      -6,
+      0,
+      6.5
+     ],
+     "color": "#151518",
+     "yaw": 0
+    }
+   ],
+   "camera": {
+    "on": "leo",
+    "shot": "wide",
+    "move": "track-left"
+   },
+   "fx": [
+    {
+     "shake": 0.1,
+     "at": "car"
+    }
+   ]
+  },
+  {
+   "c": [
+    58,
+    59
+   ],
+   "set": "plaza",
+   "mood": "golden",
+   "camera": {
+    "on": [
+     0,
+     6,
+     0
+    ],
+    "shot": "establishing",
+    "angle": "drone",
+    "move": "crane-down"
+   },
+   "fx": [
+    {
+     "pop": "TOWN HALL",
+     "at": "#0",
+     "color": "#ffd21f",
+     "pos": [
+      0.5,
+      0.3
+     ],
+     "size": 0.13,
+     "dur": 1.4
+    }
+   ]
+  },
+  {
+   "c": [
+    60,
+    61
+   ],
+   "set": "lab",
+   "props": [
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      -12
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      -4
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      4
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      12,
+      2,
+      -12
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      12,
+      2,
+      -4
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      12,
+      2,
+      4
+     ],
+     "color": "#ffe14d"
+    }
+   ],
+   "camera": {
+    "on": [
+     0,
+     3,
+     -4
+    ],
+    "shot": "establishing",
+    "angle": "high",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "pop": "FROWN\nFACTORY",
+     "at": "secret",
+     "color": "#b27cff",
+     "pos": [
+      0.5,
+      0.24
+     ],
+     "size": 0.14
+    }
+   ]
+  },
+  {
+   "c": [
+    62,
+    63
+   ],
+   "set": "lab",
+   "props": [
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      -12
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      -4
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      4
+     ],
+     "color": "#ffe14d"
+    }
+   ],
+   "camera": {
+    "on": [
+     -12,
+     3,
+     -4
+    ],
+    "shot": "wide",
+    "move": "track-right",
+    "from": "right"
+   }
+  },
+  {
+   "c": [
+    64,
+    66
+   ],
+   "set": "lab",
+   "props": [
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2.4,
+      4
+     ],
+     "color": "#ffe14d"
+    }
+   ],
+   "camera": {
+    "on": [
+     -12,
+     2.6,
+     4
+    ],
+    "shot": "close",
+    "move": "push",
+    "from": "right"
+   },
+   "fx": [
+    {
+     "sticker": "smiley",
+     "at": "giggle",
+     "pos": [
+      0.5,
+      0.25
+     ],
+     "size": 0.26
+    }
+   ]
+  },
+  {
+   "c": [
+    67,
+    69
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "evil"
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "full",
+    "angle": "low",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    70,
+    71
+   ],
+   "set": "lab",
+   "setOpts": {
+    "screen": "LAUGH POWER 99%"
+   },
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "face": "back",
+     "expr": "evil"
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "wide",
+    "move": "crane-up",
+    "from": "behind"
+   }
+  },
+  {
+   "c": [
+    72,
+    73
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "evil",
+     "talk": true,
+     "do": [
+      {
+       "do": "handsonhips",
+       "at": 0,
+       "dur": 3,
+       "hold": true
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "medium",
+    "angle": "low",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "sticker": "bolt",
+     "at": "powers",
+     "pos": [
+      0.8,
+      0.2
+     ],
+     "size": 0.22
+    }
+   ]
+  },
+  {
+   "c": [
+    74,
+    75
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "evil",
+     "talk": [
+      "start",
+      "factory+0.3"
+     ]
+    },
+    "leo": {
+     "at": [
+      6,
+      0,
+      -4
+     ],
+     "face": "mayor",
+     "expr": "scared"
+    }
+   },
+   "props": [
+    {
+     "type": "cage",
+     "at": [
+      6,
+      0,
+      -4
+     ],
+     "scale": 1.5
+    }
+   ],
+   "camera": {
+    "on": [
+     "mayor",
+     "leo"
+    ],
+    "shot": "wide",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    76,
+    77
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "angry",
+     "talk": true,
+     "do": [
+      {
+       "do": "slam",
+       "at": "nothing-0.3",
+       "dur": 0.6
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "close",
+    "move": "push",
+    "dutch": -8
+   },
+   "fx": [
+    {
+     "shake": 0.08,
+     "at": "nothing"
+    }
+   ]
+  },
+  {
+   "c": [
+    78,
+    79
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "evil",
+     "do": [
+      {
+       "do": "point",
+       "at": "pointed",
+       "dur": 1.6,
+       "hold": true
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "full",
+    "angle": "low",
+    "move": "push",
+    "from": "front-left"
+   }
+  },
+  {
+   "c": [
+    80,
+    81
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "evil",
+     "talk": true
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "close",
+    "move": "push",
+    "from": "front-right"
+   }
+  },
+  {
+   "c": [
+    82,
+    83
+   ],
+   "set": "lab",
+   "cast": {
+    "leo": {
+     "at": [
+      6,
+      0,
+      -4
+     ],
+     "expr": "scared",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0,
+       "dur": 2
+      }
+     ]
+    }
+   },
+   "props": [
+    {
+     "type": "cage",
+     "at": [
+      6,
+      0,
+      -4
+     ],
+     "scale": 1.5
+    }
+   ],
+   "camera": {
+    "on": "leo",
+    "shot": "full",
+    "angle": "high",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    84,
+    85
+   ],
+   "set": "lab",
+   "setOpts": {
+    "screen": "LAUGH POWER 99%"
+   },
+   "cast": {
+    "leo": {
+     "at": [
+      0,
+      0,
+      -4
+     ],
+     "expr": "terrified",
+     "do": [
+      {
+       "do": "fly",
+       "to": [
+        0,
+        2.5,
+        -9
+       ],
+       "at": "pulling",
+       "dur": 1.2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "wide",
+    "move": "push",
+    "follow": true,
+    "from": "front-right"
+   },
+   "fx": [
+    {
+     "flicker": [
+      "dark",
+      "night"
+     ],
+     "at": "pulling",
+     "every": 0.15
+    }
+   ]
+  },
+  {
+   "c": [
+    86,
+    86
+   ],
+   "set": "lab",
+   "cast": {
+    "leo": {
+     "at": [
+      0,
+      2.5,
+      -9
+     ],
+     "base": "float",
+     "expr": "strain",
+     "tint": "#ff6a3a",
+     "do": [
+      {
+       "do": "tremble",
+       "at": 0,
+       "dur": 1.2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "close",
+    "move": "push",
+    "dutch": 10
+   },
+   "fx": [
+    {
+     "shake": 0.12,
+     "at": "burned"
+    },
+    {
+     "punch": 0.15,
+     "at": "burned"
+    }
+   ]
+  },
+  {
+   "c": [
+    87,
+    88
+   ],
+   "set": "bedroom",
+   "mood": "night",
+   "tint": "#ffcf8a",
+   "cast": {
+    "grandpa": {
+     "spot": "bedside",
+     "face": "front",
+     "expr": "grin",
+     "talk": true
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "medium",
+    "move": "push"
+   },
+   "in": "flash"
+  },
+  {
+   "c": [
+    89,
+    90
+   ],
+   "set": "bedroom",
+   "mood": "night",
+   "tint": "#ffcf8a",
+   "cast": {
+    "grandpa": {
+     "spot": "bedside",
+     "face": "front",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 1.6
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "close",
+    "move": "push",
+    "from": "front-right"
+   }
+  },
+  {
+   "c": [
+    91,
+    93
+   ],
+   "set": "lab",
+   "cast": {
+    "leo": {
+     "at": [
+      0,
+      2.5,
+      -9
+     ],
+     "base": "float",
+     "expr": "determined",
+     "talk": true
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "close",
+    "move": "push",
+    "from": "front-left"
+   },
+   "fx": [
+    {
+     "sticker": "question",
+     "at": "doctor",
+     "pos": [
+      0.8,
+      0.22
+     ],
+     "size": 0.2
+    }
+   ],
+   "in": "flash"
+  },
+  {
+   "c": [
+    94,
+    95
+   ],
+   "set": "lab",
+   "cast": {
+    "leo": {
+     "at": [
+      0,
+      2.5,
+      -9
+     ],
+     "base": "float",
+     "expr": "grin",
+     "talk": true
+    }
+   },
+   "camera": {
+    "on": "leo",
+    "shot": "close",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "pop": "CRUMMY!",
+     "at": "crummy",
+     "color": "#ffd21f",
+     "pos": [
+      0.5,
+      0.27
+     ],
+     "size": 0.15
+    }
+   ]
+  },
+  {
+   "c": [
+    96,
+    97
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "strain",
+     "do": [
+      {
+       "do": "tremble",
+       "at": "twitched",
+       "dur": 1
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "extreme",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    98,
+    98
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 1
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "close",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "punch": 0.18,
+     "at": "snorted"
+    },
+    {
+     "shake": 0.08,
+     "at": "snorted"
+    }
+   ]
+  },
+  {
+   "c": [
+    99,
+    100
+   ],
+   "set": "lab",
+   "cast": {
+    "mayor": {
+     "spot": "machine",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 2
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "mayor",
+    "shot": "full",
+    "move": "orbit-right",
+    "angle": "low"
+   }
+  },
+  {
+   "c": [
+    101,
+    102
+   ],
+   "set": "lab",
+   "props": [
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      -12
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      -4
+     ],
+     "color": "#ffe14d"
+    },
+    {
+     "type": "crystal",
+     "at": [
+      -12,
+      2,
+      4
+     ],
+     "color": "#ffe14d"
+    }
+   ],
+   "camera": {
+    "on": [
+     -12,
+     3,
+     -4
+    ],
+    "shot": "wide",
+    "move": "push",
+    "from": "right"
+   },
+   "fx": [
+    {
+     "flash": true,
+     "at": "cracked"
+    },
+    {
+     "shake": 0.2,
+     "at": "cracked"
+    },
+    {
+     "sticker": "bolt",
+     "at": "cracked",
+     "pos": [
+      0.5,
+      0.35
+     ],
+     "size": 0.4,
+     "slam": true,
+     "sfx": "boom_low"
+    }
+   ]
+  },
+  {
+   "c": [
+    103,
+    104
+   ],
+   "set": "suburb",
+   "mood": "golden",
+   "props": [
+    {
+     "type": "crystal",
+     "scale": 2.5,
+     "at": [
+      -8,
+      8,
+      -8
+     ],
+     "color": "#ffe14d",
+     "move": {
+      "to": [
+       -17.6,
+       14,
+       -26
+      ],
+      "at": "flew",
+      "dur": 1.2
+     }
+    },
+    {
+     "type": "crystal",
+     "scale": 2.5,
+     "at": [
+      -3,
+      8,
+      -8
+     ],
+     "color": "#ffe14d",
+     "move": {
+      "to": [
+       -6.6000000000000005,
+       14,
+       -26
+      ],
+      "at": "flew",
+      "dur": 1.2
+     }
+    },
+    {
+     "type": "crystal",
+     "scale": 2.5,
+     "at": [
+      3,
+      8,
+      -8
+     ],
+     "color": "#ffe14d",
+     "move": {
+      "to": [
+       6.6000000000000005,
+       14,
+       -26
+      ],
+      "at": "flew",
+      "dur": 1.2
+     }
+    },
+    {
+     "type": "crystal",
+     "scale": 2.5,
+     "at": [
+      8,
+      8,
+      -8
+     ],
+     "color": "#ffe14d",
+     "move": {
+      "to": [
+       17.6,
+       14,
+       -26
+      ],
+      "at": "flew",
+      "dur": 1.2
+     }
+    }
+   ],
+   "camera": {
+    "on": [
+     0,
+     6,
+     -6
+    ],
+    "shot": "wide",
+    "angle": "low",
+    "move": "crane-up"
+   },
+   "fx": [
+    {
+     "sparkle": [
+      0,
+      8,
+      -8
+     ],
+     "at": "flew"
+    }
+   ]
+  },
+  {
+   "c": [
+    105,
+    106
+   ],
+   "set": "plaza",
+   "mood": "night",
+   "extras": {
+    "crowd": {
+     "n": 21,
+     "rows": 3,
+     "center": [
+      0,
+      0,
+      9
+     ],
+     "yaw": 0,
+     "expr": "grin"
+    }
+   },
+   "camera": {
+    "on": "crowd",
+    "shot": "wide",
+    "angle": "high",
+    "move": "push"
+   },
+   "fx": [
+    {
+     "pop": "THAT NIGHT",
+     "at": "#0",
+     "color": "#7fdcff",
+     "pos": [
+      0.5,
+      0.25
+     ],
+     "size": 0.13,
+     "dur": 1.2
+    }
+   ]
+  },
+  {
+   "c": [
+    107,
+    108
+   ],
+   "set": "plaza",
+   "mood": "night",
+   "extras": {
+    "crowd": {
+     "n": 21,
+     "rows": 3,
+     "center": [
+      0,
+      0,
+      9
+     ],
+     "yaw": 0,
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0
+      },
+      {
+       "do": "cheer",
+       "at": "sunrise"
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "crowd",
+    "shot": "wide",
+    "move": "orbit-left"
+   },
+   "fx": [
+    {
+     "mood": "golden",
+     "at": "sunrise"
+    }
+   ]
+  },
+  {
+   "c": [
+    109,
+    110
+   ],
+   "set": "living_room",
+   "cast": {
+    "grandpa": {
+     "spot": "sofa",
+     "expr": "grin",
+     "talk": true
+    },
+    "leo": {
+     "at": [
+      -4.4,
+      0,
+      3.6
+     ],
+     "face": 110,
+     "expr": "laugh"
+    },
+    "mia": {
+     "at": [
+      -4.4,
+      0,
+      -4.6
+     ],
+     "face": 70,
+     "expr": "laugh"
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "close",
+    "move": "push"
+   }
+  },
+  {
+   "c": [
+    111,
+    112
+   ],
+   "set": "living_room",
+   "cast": {
+    "grandpa": {
+     "spot": "sofa",
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 3
+      }
+     ]
+    },
+    "leo": {
+     "at": [
+      -4.4,
+      0,
+      3.6
+     ],
+     "face": 110,
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0,
+       "dur": 3
+      }
+     ]
+    },
+    "mia": {
+     "at": [
+      -4.4,
+      0,
+      -4.6
+     ],
+     "face": 70,
+     "expr": "laugh",
+     "do": [
+      {
+       "do": "laugh",
+       "at": 0.1,
+       "dur": 3
+      }
+     ]
+    }
+   },
+   "camera": {
+    "on": "grandpa",
+    "shot": "wide",
+    "move": "pull"
+   },
+   "fx": [
+    {
+     "sticker": "smiley",
+     "at": "loud",
+     "pos": [
+      0.5,
+      0.25
+     ],
+     "size": 0.3
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}
