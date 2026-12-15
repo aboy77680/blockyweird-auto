@@ -46,6 +46,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+
       - name: Cache Version 6 Node modules
         id: cache-v6
         uses: actions/cache@v4
