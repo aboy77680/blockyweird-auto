@@ -238,51 +238,36 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
 
 
 def generate_blocky_story(used_topics, run_mode="short"):
-    """Generate a complete blocky-shorts story.json storyboard + YouTube metadata."""
+    """Stage 1: Write a tight, visual-first comedy script; Stage 2: Choreograph matching 3D shots & props."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    shot_target = "24-30" if is_film else "12-16"
+    shot_target = "22-28" if is_film else "11-15"
     yt_hint = (
         'Title like "In This Town, One Sneeze Broke Reality | Roblox 3D Movie" (NO #Shorts).'
         if is_film
         else 'Title with 1 emoji + "#Shorts", e.g. "In This Town, Never Yawn In Class 😳 #Shorts".'
     )
 
-    prompt = f"""You create viral "In This Town" 3D blocky comedy animations for the `blocky-shorts` engine (exactly like Clap Town).
+    stage1_prompt = f"""You write viral "In This Town" 3D blocky comedy shorts (like Clap Town).
+Every single shot MUST have a clear, literal visual gag that directly shows what the narrator says!
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-ENGINE VOCABULARY (use ONLY exact names):
-- Sets & spots:
-  * `plaza`: center, front, left, right, fountain, bench, podium, far
-  * `street`: sidewalk, center, road, left, right, door, crosswalk
-  * `living_room`: sofa, sofa2, center, tv, window, door
-  * `bedroom`: bed, bedside, center, window, door
-  * `classroom`: desk1..desk6, teacher, board, center
-  * `office`: desk1..desk6, center, cooler, window
-  * `farm`: barn, field, center, post, fence
-  * `clinic`: chair, doctor, center, door
-- Cast presets: `kid`, `girl`, `boy`, `dad`, `mom`, `teacher`, `mayor`, `boss`, `worker`, `chef`, `doctor`, `cop`, `farmer`, `gamer`, `noob`, `king`, `robot`, `villain`
-- Expressions: `smile`, `grin`, `happy`, `laugh`, `smirk`, `surprised`, `shock`, `scared`, `sad`, `cry`, `angry`, `furious`, `sleepy`, `yawn`, `strain`, `sus`, `nervous`, `blank`, `evil`, `cool`, `proud`, `dizzy`
-- Actions: `walk`, `run`, `clap`, `wave`, `point`, `cheer`, `jump`, `dance`, `bow`, `slam`, `facepalm`, `shrug`, `think`, `salute`, `flex`, `yawn`, `tremble`, `scared`, `cry`, `laugh`, `nod`, `headshake`, `talk`, `fall`, `faint`, `spin`, `panic`, `type`, `eat`
-- Camera:
-  * `shot`: `extreme`, `close`, `medium`, `cowboy`, `full`, `wide`
-  * `angle`: `eye`, `low`, `high`
-  * `from`: `front`, `front-left`, `front-right`, `left`, `right`
-  * `move`: `push`, `pull`, `crane-up`, `track-left`, `track-right`, `orbit-left`, `orbit-right`
-  * Ending shot can include `"crash": {{"at": 0.2, "dur": 0.35, "shot": "close"}}`
-- FX (put 1-2 per big beat):
-  * `{{"punch": 0.18}}`, `{{"shake": 0.1, "dur": 0.25}}`, `{{"bulb": "hero"}}`, `{{"glint": "hero"}}`, `{{"sparkle": "hero"}}`, `{{"stamp": "BANNED!"}}`, `{{"sign": {{"text": "NO\\nYAWNING", "slash": true}}, "until": "end"}}`, `{{"icon": "!", "on": "hero"}}`
+VALID SETS: plaza, street, living_room, bedroom, classroom, office, farm, clinic, studio
+VALID CAST PRESETS: kid, girl, boy, dad, mom, teacher, mayor, boss, worker, chef, doctor, cop, farmer, gamer, noob, king, robot, villain
 
-STORY RULES:
-1. Hook (Shot 1-2): "In this town, when you <everyday action>, <absurd physical rule happens>." Show it immediately!
-2. Rule of Three (Middle shots): Hero exploits the rule across DIFFERENT sets (`classroom`, `office`, `living_room`, `street`, `farm`, `clinic`)!
-3. Escalation: Authority (`mayor`/`teacher`/`boss`/`cop`) bans it with a `sign` or `stamp`, chaos erupts!
-4. Ironic Twist (Final 2 shots): Deadpan callback + `crash` zoom into a funny face + `glint`!
-5. Generate {shot_target} shots. Each shot has 2-3 short lines (1-3 words per line, wrap the key word in `*word*`).
-6. Use straight ASCII quotes/apostrophes only. Write numbers as words.
-7. {yt_hint}
+STRUCTURE ({shot_target} shots):
+1. HOOK (Shot 1-2): "In this town, when you <action>, <absurd physical rule happens>." Show the rule happening immediately!
+2. RULE OF THREE (Middle shots): Hero exploits the rule in 3 DIFFERENT sets (e.g. `bedroom`, `classroom`, `office`, `farm`, `clinic`, `street`).
+3. ESCALATION: Authority (`mayor`/`teacher`/`boss`/`cop`) bans it, chaos erupts!
+4. TWIST ENDING (Final 2 shots): Deadpan callback + ironic twist!
+
+RULES:
+- Each shot has 2-3 short caption lines (1-3 words per line, wrap the punch word in `*word*`).
+- Include a concrete `visual_note` describing WHICH characters are in the shot, WHAT props/animals appear, and WHAT physical action happens to match the words.
+- Straight ASCII quotes/apostrophes only. Numbers as words ("five", "twenty").
+- {yt_hint}
 
 Return ONLY valid JSON:
 {{
@@ -298,12 +283,7 @@ Return ONLY valid JSON:
       "set": "plaza",
       "mood": "day",
       "lines": ["In this town,", "when you", "*sneeze...*"],
-      "cast": {{
-        "hero": {{"spot": "front", "expr": "strain", "do": [{{"do": "tremble", "at": 0, "dur": 1.0}}]}}
-      }},
-      "extras": {{"walkers": 6}},
-      "camera": {{"on": "hero", "shot": "full", "from": "front-right", "move": "push"}},
-      "fx": [{{"punch": 0.18, "at": "sneeze..."}}]
+      "visual_note": "Hero trembles and sneezes in the plaza while passersby jump back in shock."
     }}
   ],
   "youtube": {{
@@ -313,10 +293,75 @@ Return ONLY valid JSON:
   }}
 }}"""
 
-    res = _call_llm_json(prompt, temperature=0.85, max_tokens=4096)
-    if not isinstance(res.get("shots"), list) or len(res["shots"]) < 8:
-        raise ValueError(f"Story has too few shots ({len(res.get('shots') or [])})")
-    return res
+    s1 = _call_llm_json(stage1_prompt, temperature=0.85, max_tokens=2600)
+    raw_shots = s1.get("shots") or []
+    if not isinstance(raw_shots, list) or len(raw_shots) < 8:
+        raise ValueError(f"Story Stage 1 has too few shots ({len(raw_shots)})")
+
+    cast_keys = list((s1.get("cast") or {"hero": {"preset": "kid"}}).keys())
+    choreographed = []
+    batch_size = 8
+    for start_i in range(0, len(raw_shots), batch_size):
+        if start_i > 0:
+            time.sleep(2.5)
+        batch = raw_shots[start_i:start_i + batch_size]
+        numbered = [{"i": start_i + idx, **sh} for idx, sh in enumerate(batch)]
+        is_last_batch = (start_i + batch_size >= len(raw_shots))
+
+        stage2_prompt = f"""You are the 3D Director for `blocky-shorts`. Choreograph EVERY shot so the 3D characters, props, actions, expressions, and FX LITERALLY match the `lines` and `visual_note`!
+
+CAST AVAILABLE: {json.dumps(cast_keys)}
+SHOTS TO CHOREOGRAPH:
+{json.dumps(numbered, separators=(",", ":"), ensure_ascii=False)}
+
+EXACT ENGINE VOCABULARY:
+- Spots per set:
+  * `plaza`: center, front, left, right, fountain, bench, podium, far (`setOpts: {{"stage": true}}` for speeches)
+  * `street`: sidewalk, center, road, left, right, door, crosswalk
+  * `living_room`: sofa, sofa2, center, tv, window, door
+  * `bedroom`: bed, bedside, center, window, door
+  * `classroom`: desk1..desk6, teacher, board, center (`setOpts: {{"board": "NO\\nYAWNING"}}`)
+  * `office`: desk1..desk6, center, cooler, window
+  * `farm`: barn, field, center, post, fence
+  * `clinic`: chair, doctor, center, door
+- Expressions: `smile`, `grin`, `happy`, `laugh`, `smirk`, `surprised`, `shock`, `scared`, `sad`, `cry`, `angry`, `furious`, `sleepy`, `yawn`, `strain`, `sus`, `nervous`, `blank`, `evil`, `cool`, `proud`, `dizzy`
+- Actions (`do`): `walk`, `run`, `sneak`, `clap`, `wave`, `point`, `cheer`, `jump`, `dance`, `bow`, `slam`, `facepalm`, `shrug`, `think`, `salute`, `flex`, `yawn`, `tremble`, `scared`, `cry`, `laugh`, `nod`, `headshake`, `talk`, `fall`, `faint`, `spin`, `panic`, `type`, `eat`
+  * Use `"at": "<exact word from that shot's lines>"` or `"at": 0` so the action fires ON the punch word!
+  * Add `"talk"` when a character is speaking/reacting verbally, `"hold": "phone"` (or `pizza`, `trophy`, `money`, `gavel`, `mic`, `book`, `cup`, `alarm`, `laptop`, `sword`) when holding an item!
+- Props (`props` array): `bulb`, `phone`, `book`, `paper`, `cup`, `pizza`, `trophy`, `money`, `gavel`, `mic`, `balloon`, `cake`, `alarm`, `laptop`, `sign`, `box`, `ball`, `car`, `chicken`, `rooster`, `dog`, `cat`, `tv`, `table`, `chair`, `podium`, `bed`, `tree`, `rock`, `sword`
+- Camera: `on` (actor name or `["hero","friend"]`), `shot` (`extreme`, `close`, `medium`, `cowboy`, `full`, `wide`), `angle` (`eye`, `low`, `high`), `from` (`front`, `front-left`, `front-right`, `left`, `right`), `move` (`push`, `pull`, `crane-up`, `track-left`, `track-right`, `orbit-left`, `orbit-right`).
+  {"* On the VERY LAST shot, add `\"crash\": {\"at\": 0.2, \"dur\": 0.35, \"shot\": \"close\"}`!" if is_last_batch else ""}
+- FX: `{{"punch": 0.18, "at": "<word>"}}`, `{{"shake": 0.1, "dur": 0.25, "at": "<word>"}}`, `{{"mood": "night", "at": "<word>"}}`, `{{"bulb": "hero"}}`, `{{"glint": "hero"}}`, `{{"sparkle": "hero"}}`, `{{"stamp": "BANNED!"}}`, `{{"sign": {{"text": "NO\\nYAWNING", "slash": true}}, "until": "end"}}`, `{{"icon": "!", "on": "hero"}}`.
+
+Return ONLY valid JSON:
+{{
+  "shots": [
+    {{
+      "i": {numbered[0]['i']},
+      "set": "{numbered[0].get('set', 'plaza')}",
+      "mood": "{numbered[0].get('mood', 'day')}",
+      "lines": {json.dumps(numbered[0].get('lines', ['Watch.']))},
+      "cast": {{
+        "hero": {{"spot": "front", "expr": "strain", "do": [{{"do": "tremble", "at": 0, "dur": 1.0}}]}}
+      }},
+      "props": [{{"type": "alarm", "at": [1.5, 0, 6.2]}}],
+      "camera": {{"on": "hero", "shot": "medium", "from": "front-right", "move": "push"}},
+      "fx": [{{"punch": 0.18, "at": 0}}]
+    }}
+  ]
+}}"""
+
+        s2 = _call_llm_json(stage2_prompt, temperature=0.65, max_tokens=3200)
+        by_i = {sh.get("i"): sh for sh in (s2.get("shots") or []) if isinstance(sh, dict)}
+        for item in numbered:
+            merged = dict(item)
+            if item["i"] in by_i:
+                merged.update(by_i[item["i"]])
+            merged["lines"] = item["lines"]
+            choreographed.append(merged)
+
+    s1["shots"] = choreographed
+    return s1
 
 
 def _to_float(val, default):
@@ -326,6 +371,19 @@ def _to_float(val, default):
         return float(val)
     except (TypeError, ValueError):
         return default
+
+
+def _valid_at(at_val, lines_joined):
+    """Ensure `at` is either a float/int offset or a word/phrase that actually appears in this shot's lines."""
+    if isinstance(at_val, (int, float)) and not isinstance(at_val, bool):
+        return round(max(0.0, float(at_val)), 2)
+    if isinstance(at_val, str):
+        base = re.split(r"[+-]\s*[\d.]+$", at_val.strip())[0].strip().lower().replace("*", "")
+        if base and base in lines_joined:
+            return at_val.strip()
+        if at_val.strip().lower() in {"end", "start"}:
+            return at_val.strip().lower()
+    return 0
 
 
 def sanitize_blocky_story(raw, run_mode="short"):
@@ -374,6 +432,7 @@ def sanitize_blocky_story(raw, run_mode="short"):
                 lines.append(txt)
         if not lines:
             lines = ["Watch closely."]
+        lines_joined = " ".join(lines).lower().replace("*", "")
 
         sh_cast_in = sh.get("cast") if isinstance(sh.get("cast"), dict) else {}
         sh_cast = {}
@@ -398,11 +457,11 @@ def sanitize_blocky_story(raw, run_mode="short"):
                 if not isinstance(d, dict):
                     continue
                 if d.get("expr") in VALID_EXPRS and "do" not in d:
-                    dos.append({"expr": d["expr"], "at": d.get("at", 0) if isinstance(d.get("at"), (int, float, str)) else 0})
+                    dos.append({"expr": d["expr"], "at": _valid_at(d.get("at", 0), lines_joined)})
                 elif d.get("do") in VALID_ACTIONS:
                     d_out = {
                         "do": d["do"],
-                        "at": d.get("at", 0) if isinstance(d.get("at"), (int, float, str)) else 0,
+                        "at": _valid_at(d.get("at", 0), lines_joined),
                         "dur": round(max(0.25, min(4.0, _to_float(d.get("dur"), 0.8))), 2),
                     }
                     if d["do"] in {"walk", "run", "sneak", "slide"}:
@@ -459,10 +518,33 @@ def sanitize_blocky_story(raw, run_mode="short"):
                 cleaned["stamp"] = fx["stamp"].strip()[:20].upper()
             elif isinstance(fx.get("sign"), dict) and fx["sign"].get("text"):
                 cleaned["sign"] = {"text": str(fx["sign"]["text"])[:32], "slash": bool(fx["sign"].get("slash", True))}
+            elif isinstance(fx.get("icon"), str) and fx["icon"].strip():
+                cleaned["icon"] = fx["icon"].strip()[:12]
+                if fx.get("on") in sh_cast:
+                    cleaned["on"] = fx["on"]
+            elif isinstance(fx.get("title"), str) and fx["title"].strip():
+                cleaned["title"] = fx["title"].strip()[:28]
             if cleaned:
-                if "at" in fx and isinstance(fx["at"], (int, float, str)):
-                    cleaned["at"] = fx["at"]
+                if "at" in fx:
+                    cleaned["at"] = _valid_at(fx["at"], lines_joined)
                 fx_out.append(cleaned)
+
+        props_out = []
+        for pr in (sh.get("props") if isinstance(sh.get("props"), list) else [])[:4]:
+            if not isinstance(pr, dict) or pr.get("type") not in VALID_PROPS:
+                continue
+            p_at = pr.get("at")
+            if not (isinstance(p_at, list) and len(p_at) == 3):
+                p_at = [0.0, 0.0, 6.5]
+            p_obj = {
+                "type": pr["type"],
+                "at": [round(_to_float(p_at[0], 0.0), 2), round(_to_float(p_at[1], 0.0), 2), round(_to_float(p_at[2], 6.5), 2)],
+            }
+            if "scale" in pr:
+                p_obj["scale"] = round(max(0.4, min(2.5, _to_float(pr["scale"], 1.0))), 2)
+            if "yaw" in pr:
+                p_obj["yaw"] = round(_to_float(pr["yaw"], 0.0), 1)
+            props_out.append(p_obj)
 
         sh_out = {
             "set": set_name,
@@ -471,6 +553,16 @@ def sanitize_blocky_story(raw, run_mode="short"):
             "cast": sh_cast,
             "camera": cam_out,
         }
+        if isinstance(sh.get("setOpts"), dict):
+            so = {}
+            if set_name == "plaza" and sh["setOpts"].get("stage"):
+                so["stage"] = True
+            if set_name == "classroom" and isinstance(sh["setOpts"].get("board"), str):
+                so["board"] = sh["setOpts"]["board"][:40]
+            if so:
+                sh_out["setOpts"] = so
+        if props_out:
+            sh_out["props"] = props_out
         if sh.get("in") in VALID_INS:
             sh_out["in"] = sh["in"]
         if set_name in {"plaza", "street"}:
@@ -515,54 +607,72 @@ def synthesize_and_time_blocky(story):
     whisper = WhisperModel("small", device="cpu", compute_type="int8")
 
     sr_out = 24000
-    pause_samples = np.zeros(int(sr_out * 0.14), dtype=np.float32)
+    pause_samples = np.zeros(int(sr_out * 0.12), dtype=np.float32)
     all_audio = []
     lines_out = []
     words_out = []
     t = 0.0
     line_idx = 0
 
-    for sh in story["shots"]:
-        for raw_txt in sh["lines"]:
-            clean_txt = raw_txt.replace("*", "").strip()
-            samples, sr = tts.create(clean_txt or "uh", voice="am_adam", speed=1.08, lang="en-us")
-            samples = np.asarray(samples, dtype=np.float32)
-            if sr != sr_out:
-                ratio = sr_out / sr
-                samples = np.interp(
-                    np.linspace(0, len(samples) - 1, int(len(samples) * ratio)),
-                    np.arange(len(samples)),
-                    samples,
-                ).astype(np.float32)
-            nz = np.where(np.abs(samples) > 0.008)[0]
-            if len(nz):
-                samples = samples[max(0, int(nz[0]) - int(0.025 * sr_out)):min(len(samples), int(nz[-1]) + int(0.04 * sr_out))]
-            dur = len(samples) / sr_out
-
-            a16 = np.interp(
-                np.linspace(0, len(samples) - 1, max(1, int(len(samples) * 16000 / sr_out))),
+    for sh_idx, sh in enumerate(story["shots"]):
+        clean_lines = [raw_txt.replace("*", "").strip() or "uh" for raw_txt in sh["lines"]]
+        shot_sentence = " ".join(clean_lines)
+        samples, sr = tts.create(shot_sentence, voice="am_adam", speed=1.06, lang="en-us")
+        samples = np.asarray(samples, dtype=np.float32)
+        if sr != sr_out:
+            ratio = sr_out / sr
+            samples = np.interp(
+                np.linspace(0, len(samples) - 1, int(len(samples) * ratio)),
                 np.arange(len(samples)),
                 samples,
             ).astype(np.float32)
-            segs, _ = whisper.transcribe(a16, word_timestamps=True, vad_filter=False, language="en")
-            w_found = [
-                (round(t + float(w.start), 3), round(t + float(w.end), 3), w.word.strip())
-                for seg in segs for w in seg.words if w.word.strip()
-            ]
-            if not w_found:
-                toks = clean_txt.split()
-                step = dur / max(1, len(toks))
-                w_found = [(round(t + k * step, 3), round(t + (k + 1) * step, 3), tk) for k, tk in enumerate(toks)]
+        nz = np.where(np.abs(samples) > 0.008)[0]
+        if len(nz):
+            samples = samples[max(0, int(nz[0]) - int(0.025 * sr_out)):min(len(samples), int(nz[-1]) + int(0.04 * sr_out))]
+        dur = len(samples) / sr_out
 
-            for w0, w1, wd in w_found:
-                words_out.append({"w": wd, "start": w0, "end": max(w0 + 0.05, w1), "line": line_idx})
+        a16 = np.interp(
+            np.linspace(0, len(samples) - 1, max(1, int(len(samples) * 16000 / sr_out))),
+            np.arange(len(samples)),
+            samples,
+        ).astype(np.float32)
+        segs, _ = whisper.transcribe(a16, word_timestamps=True, vad_filter=False, language="en")
+        w_found = [
+            (round(t + float(w.start), 3), round(t + float(w.end), 3), w.word.strip())
+            for seg in segs for w in seg.words if w.word.strip()
+        ]
+        if not w_found:
+            toks = shot_sentence.split()
+            step = dur / max(1, len(toks))
+            w_found = [(round(t + k * step, 3), round(t + (k + 1) * step, 3), tk) for k, tk in enumerate(toks)]
 
-            lines_out.append({"text": raw_txt, "start": round(t, 3), "end": round(t + dur, 3)})
-            all_audio.append(samples)
-            t += dur
-            all_audio.append(pause_samples)
-            t += 0.14
+        # Distribute aligned words sequentially across the shot's caption lines
+        total_line_words = sum(max(1, len(cl.split())) for cl in clean_lines)
+        w_cursor = 0
+        for raw_txt, cl in zip(sh["lines"], clean_lines):
+            n_tok = max(1, len(cl.split()))
+            if line_idx == sum(len(s["lines"]) for s in story["shots"][:sh_idx + 1]) - 1:
+                take = len(w_found) - w_cursor
+            else:
+                take = max(1, round(len(w_found) * n_tok / max(1, total_line_words)))
+            chunk_w = w_found[w_cursor:min(len(w_found), w_cursor + take)]
+            w_cursor += len(chunk_w)
+            if not chunk_w:
+                l_start = lines_out[-1]["end"] if lines_out else round(t, 3)
+                l_end = round(l_start + 0.25, 3)
+            else:
+                l_start = chunk_w[0][0]
+                l_end = max(l_start + 0.08, chunk_w[-1][1])
+                for w0, w1, wd in chunk_w:
+                    words_out.append({"w": wd, "start": w0, "end": max(w0 + 0.05, w1), "line": line_idx})
+            lines_out.append({"text": raw_txt, "start": round(l_start, 3), "end": round(l_end, 3)})
             line_idx += 1
+
+        all_audio.append(samples)
+        t += dur
+        if sh_idx < len(story["shots"]) - 1:
+            all_audio.append(pause_samples)
+            t += 0.12
 
     total_dur = round(t + 0.35, 3)
     full = np.concatenate(all_audio)
