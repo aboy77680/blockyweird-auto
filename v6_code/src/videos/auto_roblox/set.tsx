@@ -128,7 +128,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     return (
       <>
         <House h={{p: ROOM_P, night}} />
-        <FaceKey n={sh.name} cam={cam} i={night ? 2.4 : 1.6} />
+        <FaceKey n={sh.name} cam={cam} i={night ? 1.5 : 0.9} />
         {people.map((c, idx) => (
           <Roblox key={`${sh.name}_${c.who}_${idx}`} c={c} />
         ))}
@@ -143,7 +143,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       <RCar p={[-14.5, 0, 9.45]} ry={Math.PI} col="#2f6fc0" />
       <RCar p={[-2, 0, 15.55]} ry={0} col="#f1f1ee" />
       {sh.scene === 'truck' && <IceCreamTruck t={{p: TP, ry: 0, doors: 1, lights: night ? 1 : 0}} />}
-      <FaceKey n={sh.name} cam={cam} i={night ? 2.8 : 1.7} />
+      <FaceKey n={sh.name} cam={cam} i={night ? 1.8 : 1.0} />
       {people.map((c, idx) => (
         <Roblox key={`${sh.name}_${c.who}_${idx}`} c={c} />
       ))}

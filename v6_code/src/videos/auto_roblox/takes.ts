@@ -34,6 +34,4 @@ export const TAKES: Take[] = (data.shots as ShotSpec[]).map((sh) => ({
 
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];
-export const FLASHES: Flash[] = (data.shots as ShotSpec[])
-  .filter((sh) => sh.flash)
-  .map((sh) => ({at: sh.t0, dur: 0.25}));
+export const FLASHES: Flash[] = [];
