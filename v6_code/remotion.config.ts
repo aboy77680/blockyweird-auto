@@ -8,6 +8,15 @@ if (process.platform === 'darwin') Config.setChromiumOpenGlRenderer('angle');
 Config.overrideWebpackConfig((c) => {
   const v = process.env.VIDEO || '01_example';
   const full = process.env.REMOTION_LOOK === 'full';
-  const plugins = full ? [...(c.plugins ?? []), new webpack.NormalModuleReplacementPlugin(/(^|\/)chars\/(rig|charparts|faceLight)$/, (r: any) => { r.request = r.request.replace(/chars\/(rig|charparts|faceLight)$/, 'chars_full/$1'); })] : c.plugins;
+  const def = new webpack.DefinePlugin({
+    'process.env.REMOTION_FAST': JSON.stringify(process.env.REMOTION_FAST || '0'),
+    'process.env.REMOTION_W': JSON.stringify(process.env.REMOTION_W || '1080'),
+    'process.env.REMOTION_H': JSON.stringify(process.env.REMOTION_H || '1920'),
+  });
+  const plugins = [
+    ...(c.plugins ?? []),
+    def,
+    ...(full ? [new webpack.NormalModuleReplacementPlugin(/(^|\/)chars\/(rig|charparts|faceLight)$/, (r: any) => { r.request = r.request.replace(/chars\/(rig|charparts|faceLight)$/, 'chars_full/$1'); })] : []),
+  ];
   return {...c, plugins, resolve: {...c.resolve, alias: {...(c.resolve?.alias ?? {}), '@story': path.resolve(process.cwd(), 'src/videos', v)}}};
 });

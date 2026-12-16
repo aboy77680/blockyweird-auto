@@ -245,7 +245,7 @@ def generate_v6_story(used_topics, run_mode="short"):
     """Stage 1 + Stage 2: Write a Version-6 Roblox 'In this town...' story & choreograph shots."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    shot_target = "24-32" if is_film else "16-22"
+    shot_target = "20-26" if is_film else "12-15"
     yt_hint = (
         'Title like "In This Town, Never Open The Fridge At Midnight | Roblox 3D Movie" (NO #Shorts).'
         if is_film
@@ -543,8 +543,9 @@ def main():
 
         env_v6 = {
             "VIDEO": VIDEO_ID,
-            "REMOTION_W": "1280" if is_film else "1080",
-            "REMOTION_H": "720" if is_film else "1920",
+            "REMOTION_FAST": "1",
+            "REMOTION_W": "1280" if is_film else "720",
+            "REMOTION_H": "720" if is_film else "1280",
         }
         run_cmd([npx_bin, "tsx", "--tsconfig", f"src/videos/{VIDEO_ID}/tsconfig.json", "src/engine/check/gates.ts"], env=env_v6, check=False)
 
@@ -554,7 +555,7 @@ def main():
         if os.path.exists(final_mp4):
             os.remove(final_mp4)
 
-        render_cmd = [npx_bin, "remotion", "render", "src/index.ts", "Video", final_mp4, "--concurrency=1", "--timeout=120000"]
+        render_cmd = [npx_bin, "remotion", "render", "src/index.ts", "Video", final_mp4, "--concurrency=2", "--timeout=180000"]
         if sys.platform.startswith("linux"):
             render_cmd.append("--gl=swangle")
         run_cmd(render_cmd, env=env_v6, retries=2, delay=8)
