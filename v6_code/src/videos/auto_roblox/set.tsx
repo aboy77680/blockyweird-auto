@@ -124,28 +124,21 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     return props;
   });
 
-  if (isHouse) {
-    return (
-      <>
-        <House h={{p: ROOM_P, night}} />
-        <FaceKey n={sh.name} cam={cam} i={night ? 1.5 : 0.9} />
-        {people.map((c, idx) => (
-          <Roblox key={`${sh.name}_${c.who}_${idx}`} c={c} />
-        ))}
-      </>
-    );
-  }
-
   return (
     <>
-      <Suburb lampsOff={!night} shops />
-      <RCar p={[13.5, 0, 9.45]} ry={Math.PI} col="#d23b32" />
-      <RCar p={[-14.5, 0, 9.45]} ry={Math.PI} col="#2f6fc0" />
-      <RCar p={[-2, 0, 15.55]} ry={0} col="#f1f1ee" />
-      {sh.scene === 'truck' && <IceCreamTruck t={{p: TP, ry: 0, doors: 1, lights: night ? 1 : 0}} />}
-      <FaceKey n={sh.name} cam={cam} i={night ? 1.8 : 1.0} />
-      {people.map((c, idx) => (
-        <Roblox key={`${sh.name}_${c.who}_${idx}`} c={c} />
+      <group visible={isHouse}>
+        <House h={{p: ROOM_P, night}} />
+      </group>
+      <group visible={!isHouse}>
+        <Suburb lampsOff={!night} shops />
+        <RCar p={[13.5, 0, 9.45]} ry={Math.PI} col="#d23b32" />
+        <RCar p={[-14.5, 0, 9.45]} ry={Math.PI} col="#2f6fc0" />
+        <RCar p={[-2, 0, 15.55]} ry={0} col="#f1f1ee" />
+        {sh.scene === 'truck' && <IceCreamTruck t={{p: TP, ry: 0, doors: 1, lights: night ? 1 : 0}} />}
+      </group>
+      <FaceKey n={sh.name} cam={cam} i={isHouse ? (night ? 1.5 : 0.9) : (night ? 1.8 : 1.0)} />
+      {people.map((c) => (
+        <Roblox key={c.who} c={c} />
       ))}
     </>
   );
