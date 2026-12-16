@@ -144,7 +144,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   fx.ink.set(P.ink);
   if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
   if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
-  useEffect(() => () => { fx.ink.dispose(); fx.lens.dispose(); fx.ao.dispose(); }, [fx]);
+  useEffect(() => () => { (fx.ink as any)?.dispose?.(); (fx.lens as any)?.dispose?.(); (fx.ao as any)?.dispose?.(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={FAST ? 0 : 4}>
       <primitive object={fx.ao} dispose={null} /><primitive object={fx.bloom} dispose={null} />{!X('noink') && (PO?.ink ?? true) && <primitive object={fx.ink} dispose={null} />}

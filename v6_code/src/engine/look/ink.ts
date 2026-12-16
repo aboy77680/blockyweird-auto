@@ -473,7 +473,7 @@ export class LensBlur {
   set focus(v: number) { this.pre.focus = v; this.main.focus = v; }
   set cInf(v: number) { this.pre.cInf = v; this.main.cInf = v; }
   set farDim(v: number) { this.main.uniforms.get("farDim")!.value = v; }
-  dispose() { this.pre.dispose(); this.main.dispose(); }
+  dispose() { (this.pre as any)?.dispose?.(); (this.main as any)?.dispose?.(); }
 }
 
 
