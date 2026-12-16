@@ -70,6 +70,14 @@ const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; side?: numbe
   return <pointLight position={[s.x + d.x * 1.1, s.y + 0.55, s.z + d.z * 1.1]} intensity={i} distance={3.4} decay={1.8} color={c} />;
 };
 
+const BG_WALKERS: {who: RWho; x0: number; z: number; dir: 1 | -1; spd: number; expr: RExpr}[] = [
+  {who: 'maya', x0: -10, z: 5.5, dir: 1, spd: 0.9, expr: 'smile'},
+  {who: 'ollie', x0: 11, z: 18.0, dir: -1, spd: 1.0, expr: 'neutral'},
+  {who: 'nina', x0: -6, z: 18.6, dir: 1, spd: 0.85, expr: 'smile'},
+  {who: 'dad', x0: 9, z: 5.4, dir: -1, spd: 0.95, expr: 'neutral'},
+  {who: 'mrsgreen', x0: -14, z: 17.6, dir: 1, spd: 0.75, expr: 'grin'},
+];
+
 const sm = (x: number) => {
   const c = Math.min(1, Math.max(0, x));
   return c * c * (3 - 2 * c);
@@ -124,6 +132,24 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     return props;
   });
 
+  const usedWho = new Set(people.map((c) => c.who));
+  const bgPeople: RobloxP[] = isHouse
+    ? []
+    : BG_WALKERS.filter((w) => !usedWho.has(w.who)).map((w, idx) => {
+        const d = ((t * w.spd + idx * 3.5) % 24);
+        const px = w.dir > 0 ? w.x0 + d : w.x0 - d;
+        return {
+          who: w.who,
+          p: [px, 0, w.z],
+          ry: w.dir > 0 ? Math.PI / 2 : -Math.PI / 2,
+          walk: d / 0.55,
+          stepLen: 0.55,
+          expr: w.expr,
+          t,
+          blink: true,
+        };
+      });
+
   return (
     <>
       <group visible={isHouse}>
@@ -139,6 +165,9 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       <FaceKey n={sh.name} cam={cam} i={isHouse ? (night ? 1.5 : 0.9) : (night ? 1.8 : 1.0)} />
       {people.map((c) => (
         <Roblox key={c.who} c={c} />
+      ))}
+      {bgPeople.map((c) => (
+        <Roblox key={`bg_${c.who}`} c={c} />
       ))}
     </>
   );
