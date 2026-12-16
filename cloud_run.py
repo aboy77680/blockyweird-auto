@@ -30,9 +30,9 @@ SCENE_SPOTS = {
     "street": [[-1.6, 0.0, 6.8], [1.2, 0.0, 6.6], [-3.6, 0.0, 7.1], [3.2, 0.0, 6.4]],
     "shops": [[-4.0, 0.0, 6.4], [-1.8, 0.0, 6.8], [0.8, 0.0, 6.5], [2.8, 0.0, 6.9]],
     "truck": [[0.4, 0.0, 9.2], [-1.4, 0.0, 9.4], [1.8, 0.0, 9.0], [-2.8, 0.0, 8.8]],
-    "kitchen": [[0.2, 0.0, 8.6], [2.0, 0.0, 8.6], [1.0, 0.0, 7.8], [-0.4, 0.0, 9.2]],
-    "living": [[2.2, 0.0, 11.4], [3.6, 0.0, 11.2], [1.6, 0.0, 10.6], [3.0, 0.0, 10.4]],
-    "bedroom": [[-4.8, 0.0, 7.0], [-3.6, 0.0, 7.2], [-5.4, 0.0, 8.2], [-3.4, 0.0, 8.6]],
+    "kitchen": [[1.2, 0.0, 7.5], [2.6, 0.0, 7.6], [0.2, 0.0, 7.8], [3.2, 0.0, 8.0]],
+    "living": [[2.0, 0.0, 10.4], [3.5, 0.0, 10.2], [1.2, 0.0, 10.8], [2.8, 0.0, 9.8]],
+    "bedroom": [[-4.5, 0.0, 7.6], [-3.4, 0.0, 7.8], [-5.2, 0.0, 8.2], [-3.6, 0.0, 8.6]],
 }
 
 
@@ -437,9 +437,13 @@ def synthesize_and_build_v6_data(raw_story):
             actors_out = [{"who": "kid", "p": list(spots[0]), "ry": 0.25, "expr": "worried", "motion": "idle", "talk": True}]
 
         lead_p = actors_out[0]["p"]
+        is_indoor = scene in {"kitchen", "living", "bedroom"}
         size = sh.get("size") if sh.get("size") in VALID_SIZES else ("CU" if si == len(raw_story["shots"]) - 1 else "MS")
-        sub_h = 0.45 if size in {"CU", "ECU"} else 1.3
-        sub_y = 1.15 if size in {"CU", "ECU"} else 0.82
+        if is_indoor and size in {"WS", "FS"}:
+            size = "MS"
+        sub_h = 0.45 if size in {"CU", "ECU"} else 1.25
+        sub_y = 1.15 if size in {"CU", "ECU"} else 0.85
+        indoor_az = [12, -14, 8, -10, 16, -12][si % 6]
         shots_out.append({
             "name": sname,
             "why": txt[:60],
@@ -447,10 +451,10 @@ def synthesize_and_build_v6_data(raw_story):
             "t1": t1,
             "sub": [lead_p[0], sub_y, lead_p[2], sub_h],
             "size": size,
-            "az": az_cycle[si % len(az_cycle)],
-            "el": el_cycle[si % len(el_cycle)],
-            "fov": 42 if size in {"CU", "ECU"} else 40,
-            "push": 1.08 if size in {"CU", "ECU"} else 1.05,
+            "az": indoor_az if is_indoor else az_cycle[si % len(az_cycle)],
+            "el": 6 if is_indoor else el_cycle[si % len(el_cycle)],
+            "fov": 50 if is_indoor else (42 if size in {"CU", "ECU"} else 40),
+            "push": 1.06 if size in {"CU", "ECU"} else 1.04,
             "flash": bool(sh.get("flash", False)),
             "scene": scene,
             "night": night,

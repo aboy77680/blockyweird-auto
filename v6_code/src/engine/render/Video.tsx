@@ -143,7 +143,7 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
   fx.bloom.luminanceMaterial.threshold = XV('bt', PO?.bloomT ?? LOOK_BLOOM.threshold); fx.noise.blendMode.opacity.value = PO ? PO.noise : LOOK_NOISE; fx.bloom.intensity *= XV('bi', 1);
   fx.ink.set(P.ink);
   if (fx.cv && LOOK_COLOUR) fx.cv.set(LOOK_COLOUR[tod]);
-  if (X('nograde')) fx.grade.amount = 0; if (X('nolens')) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
+  if (X('nograde')) fx.grade.amount = 0; if (X('nolens') || FAST) fx.lens.cInf = 0; if (X('nonoise')) fx.noise.blendMode.opacity.value = 0; if (X('nobloom')) fx.bloom.intensity = 0;
   useEffect(() => () => { (fx.ink as any)?.dispose?.(); (fx.lens as any)?.dispose?.(); (fx.ao as any)?.dispose?.(); }, [fx]);
   return useMemo(() => (
     <EffectComposer multisampling={FAST ? 0 : 4}>
