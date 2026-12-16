@@ -1,4 +1,5 @@
 import argparse
+import base64
 import json
 import math
 import os
@@ -510,6 +511,145 @@ def synthesize_and_build_v6_data(raw_story):
     print(f"Built Version 6 story_data.json: {len(shots_out)} shots, {len(words_out)} words, dur={total_dur:.2f}s", flush=True)
 
 
+def _call_gemini_vision_json(prompt, image_path):
+    """Send a contact sheet image + prompt to Gemini Vision and return parsed JSON."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key or not os.path.exists(image_path):
+        return None
+    with open(image_path, "rb") as f:
+        img_b64 = base64.b64encode(f.read()).decode("ascii")
+    for m in _get_gemini_models(api_key)[:3]:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"text": prompt},
+                    {"inlineData": {"mimeType": "image/jpeg", "data": img_b64}},
+                ]
+            }],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            raw = data["candidates"][0]["content"]["parts"][0]["text"]
+            parsed = _extract_json_text(raw)
+            print(f"Visual QA via Gemini Vision ({m}) OK", flush=True)
+            return parsed
+        except Exception as e:
+            print(f"Gemini Vision {m} warning: {e}", flush=True)
+    return None
+
+
+def qa_and_autofix_v6(npx_bin, env_v6):
+    """Run gates.ts auto-fix loop + fast Preview contact-sheet Vision QA before full render."""
+    story_data = load_json(STORY_JSON_PATH)
+    shots = story_data.get("shots") or []
+    by_name = {s["name"]: s for s in shots}
+
+    # 1. Gates check + deterministic camera/spacing auto-fix
+    merged_env = os.environ.copy()
+    merged_env.update(env_v6)
+    for g_round in range(2):
+        res = subprocess.run(
+            [npx_bin, "tsx", "--tsconfig", f"src/videos/{VIDEO_ID}/tsconfig.json", "src/engine/check/gates.ts"],
+            cwd=V6_DIR, env=merged_env, capture_output=True, text=True,
+        )
+        out_txt = (res.stdout or "") + "\n" + (res.stderr or "")
+        print(out_txt.strip(), flush=True)
+        bad_names = set(re.findall(r"(?:CAMIN|OCCL|CROP|CAMFACE|LOGIC)\s+(s\d+)", out_txt))
+        if not bad_names or g_round == 1:
+            break
+        print(f"Auto-fixing gate issues on shots: {sorted(bad_names)}", flush=True)
+        for sname in bad_names:
+            sh = by_name.get(sname)
+            if not sh:
+                continue
+            sh["size"] = "CU"
+            sh["az"] = 0
+            sh["el"] = 6
+            sh["fov"] = 52
+            sh["sub"][3] = 0.5
+            if len(sh.get("actors") or []) > 1:
+                sh["actors"][1]["p"][0] = round(sh["actors"][0]["p"][0] + 1.5, 2)
+        save_json(STORY_JSON_PATH, story_data)
+
+    # 2. Fast Preview contact-sheet Vision QA (max 12 shots)
+    qa_dir = os.path.join(PUBLIC_AUTO_DIR, "qa")
+    os.makedirs(qa_dir, exist_ok=True)
+    step = max(1, len(shots) // 12)
+    sample_shots = shots[::step][:12]
+    stills = []
+    for idx, sh in enumerate(sample_shots):
+        mid_f = max(0, int(round(((sh["t0"] + sh["t1"]) * 0.5) * 30)))
+        out_img = os.path.join(qa_dir, f"q_{idx:02d}.jpg")
+        cmd = [
+            npx_bin, "remotion", "still", "src/index.ts", "Preview", out_img,
+            f"--frame={mid_f}", "--image-format=jpeg", "--jpeg-quality=75", "--timeout=120000",
+        ]
+        if sys.platform.startswith("linux"):
+            cmd.append("--gl=swangle")
+        r_still = subprocess.run(cmd, cwd=V6_DIR, env=merged_env, capture_output=True, text=True)
+        if r_still.returncode == 0 and os.path.exists(out_img):
+            stills.append((sh["name"], out_img))
+
+    if not stills:
+        shutil.rmtree(qa_dir, ignore_errors=True)
+        return
+
+    sheet_path = os.path.join(qa_dir, "qa_sheet.jpg")
+    cols = min(4, len(stills))
+    rows = math.ceil(len(stills) / cols)
+    run_cmd([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(qa_dir, "q_%02d.jpg"),
+        "-vf", f"scale=270:-1,tile={cols}x{rows}:padding=4:color=white", "-frames:v", "1", sheet_path,
+    ], cwd=V6_DIR, check=False)
+
+    if os.path.exists(sheet_path):
+        shot_summary = [{"name": nm, "scene": by_name[nm]["scene"], "night": by_name[nm]["night"], "line": by_name[nm]["why"]} for nm, _ in stills]
+        qa_prompt = f"""You are the Visual QA Director inspecting this contact sheet (left-to-right, top-to-bottom) for these shots:
+{json.dumps(shot_summary)}
+
+Identify ONLY shots where:
+- A wall, door, furniture, or object blocks the character
+- The character is off-screen, cut off, or pitch-black unreadable
+
+Return ONLY valid JSON:
+{{"fixes": [{{"name": "s3", "size": "CU", "az": 0, "fov": 52, "night": false}}]}}
+If all shots look clear and well-framed, return {{"fixes": []}}."""
+        qa_res = _call_gemini_vision_json(qa_prompt, sheet_path)
+        fixes = (qa_res or {}).get("fixes") or []
+        if isinstance(fixes, list) and fixes:
+            applied = []
+            for fx in fixes:
+                if not isinstance(fx, dict):
+                    continue
+                sh = by_name.get(fx.get("name"))
+                if not sh:
+                    continue
+                if fx.get("size") in VALID_SIZES:
+                    sh["size"] = fx["size"]
+                    sh["sub"][3] = 0.5 if fx["size"] in {"CU", "ECU"} else 1.25
+                if isinstance(fx.get("az"), (int, float)):
+                    sh["az"] = max(-25, min(25, int(fx["az"])))
+                if isinstance(fx.get("fov"), (int, float)):
+                    sh["fov"] = max(36, min(55, int(fx["fov"])))
+                if isinstance(fx.get("night"), bool):
+                    sh["night"] = fx["night"]
+                applied.append(sh["name"])
+            if applied:
+                save_json(STORY_JSON_PATH, story_data)
+                print(f"Applied Gemini Vision QA fixes to shots: {applied}", flush=True)
+
+    shutil.rmtree(qa_dir, ignore_errors=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description="BlockyWeird Version 6 Roblox Pipeline")
     parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
@@ -551,7 +691,7 @@ def main():
             "REMOTION_W": "1280" if is_film else "720",
             "REMOTION_H": "720" if is_film else "1280",
         }
-        run_cmd([npx_bin, "tsx", "--tsconfig", f"src/videos/{VIDEO_ID}/tsconfig.json", "src/engine/check/gates.ts"], env=env_v6, check=False)
+        qa_and_autofix_v6(npx_bin, env_v6)
 
         out_dir = os.path.join(V6_DIR, "out")
         os.makedirs(out_dir, exist_ok=True)
