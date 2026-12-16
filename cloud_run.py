@@ -394,8 +394,8 @@ def synthesize_and_build_v6_data(raw_story):
     voice_mp3 = os.path.join(PUBLIC_AUTO_DIR, "voice.mp3")
     voice_wav = os.path.join(PUBLIC_AUTO_DIR, "voice_proc.wav")
 
-    # Save individual shot raw clips, process each clip with Roblox voice trick so shot timestamps stay exact!
-    pitch, speed = 1.18, 1.12
+    # Save individual shot raw clips, process each clip with Version 6 Roblox voice trick (pitch x1.36, speed x1.25)
+    pitch, speed = 1.36, 1.25
     tempo = round(speed / pitch, 4)
     all_proc = []
     words_out = []
@@ -445,7 +445,11 @@ def synthesize_and_build_v6_data(raw_story):
 
         scene = sh.get("scene") if sh.get("scene") in VALID_SCENES else "street"
         night = bool(sh.get("night", False))
-        tod_val = "rbxkitchen" if (scene in {"kitchen", "living", "bedroom"} and not night) else ("rbxnight" if night else "rbxsoft")
+        tod_val = (
+            "rbxkitchen"
+            if (scene in {"kitchen", "living", "bedroom"} and night)
+            else ("rbxhouse" if scene in {"kitchen", "living", "bedroom"} else ("rbxnight" if night else "rbxsoft"))
+        )
         if not tod_list or tod_list[-1][1] != tod_val:
             tod_list.append([t0, tod_val])
 
