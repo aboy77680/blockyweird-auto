@@ -3,9 +3,9 @@ name: BlockyWeird Daily USA Short & Film
 on:
   schedule:
     - cron: '13 15 * * *'  # 15:13 UTC =  8:13 PM PKT -> Daily 16:9 Film (schedules 10:00 PM PKT)
-    - cron: '13 16 * * *'  # 16:13 UTC =  9:13 PM PKT -> Short #1
-    - cron: '13 18 * * *'  # 18:13 UTC = 11:13 PM PKT -> Short #2
-    - cron: '13 20 * * *'  # 20:13 UTC =  1:13 AM PKT -> Short #3
+    - cron: '13 17 * * *'  # 17:13 UTC = 10:13 PM PKT -> Short #1 (schedules 12:00 AM PKT)
+    - cron: '13 19 * * *'  # 19:13 UTC = 12:13 AM PKT -> Short #2 (schedules  2:00 AM PKT)
+    - cron: '13 21 * * *'  # 21:13 UTC =  2:13 AM PKT -> Short #3 (schedules  4:00 AM PKT)
   workflow_dispatch:
     inputs:
       mode:
