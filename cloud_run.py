@@ -244,41 +244,46 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
 
 
 def generate_v6_story(used_topics, run_mode="short"):
-    """Stage 1 + Stage 2: Write a Version-6 Roblox 'In this town...' story & choreograph shots."""
+    """Stage 1 + Stage 2: Write a Version-6 Roblox 'In this town...' story following R1_STORY.md hit rules."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    shot_target = "20-26" if is_film else "12-15"
+    shot_target = "24-30" if is_film else "16-20"
     yt_hint = (
         'Title like "In This Town, Never Open The Fridge At Midnight | Roblox 3D Movie" (NO #Shorts).'
         if is_film
         else 'Title with 1 emoji + "#Shorts", e.g. "In This Town, Never Answer The Door At Night 😳 #Shorts".'
     )
 
-    prompt = f"""You write viral Roblox "In this town..." 3D story shorts for the Version 6 animated-shorts-kit (like "Midnight Ice Cream").
+    prompt = f"""You write viral 2M-30M view Roblox "In this town..." 3D story shorts for the Version 6 animated-shorts-kit (like "Midnight Ice Cream").
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-STORY SKELETON (kid-sized fears/wishes, gripping & visual!):
-1. HOOK (Shot 1-2, 0-5s): "In this town, <strange rule>." Show it happening immediately!
-2. PRICE (Shot 3-4, 5-12s): What happens if you break the rule (consequence).
-3. RULE & WARNING (Shot 5-7): Mom/Dad/MrsGreen warns `kid` with one specific rule.
-4. CRISIS (Shot 8-15): `leo` or `maya` or `sam` breaks the rule; `kid` rushes across `bedroom` -> `kitchen` -> `street` / `shops` / `truck` to save them!
-5. TWIST ENDING (Final 2-3 shots): Everyone thinks they're safe... then a chilling/ironic deadpan callback!
+EXACT 10-STEP HIT SKELETON (from R1_STORY.md):
+1. HOOK (Shot 1, 0-4s): "In this town, [strange rule in <= 12 words]." Show the rule or spectacle immediately!
+2. PRICE (Shot 2-3, by 10s): What happens if you break it ("...and never comes back" / concrete price).
+3. EXAMPLES (Shot 4-6): 2-3 vivid, funny examples of townspeople (`maya`, `sam`, `nina`, `ollie`) under this rule.
+4. ONLY ONE RULE (Shot 7): "There is only one rule: NEVER ..."
+5. WEAK HERO (Shot 8-9): "Me? ..." — 11yo `kid` got the WORST / lamest result of the rule.
+6. PLANTED LINE (Shot 10): Mom / Dad / MrsGreen gives a specific warning or trick ("Mom says there is only one way to stop it...").
+7. CRISIS (Shot 11-15): "Then one day..." — `leo` or `maya` breaks the rule; `kid` rushes across `bedroom` -> `kitchen` -> `street`/`shops`/`truck`! Narrate sound beats ("Knock. Knock. Knock.").
+8. TWIST (Shot 16-18): Everyone else fails, and `kid` wins BECAUSE of the weak/lame result or planted line — SHOW it visually!
+9. CALLBACK (Final shot): Short, punchy deadpan last line calling back the rule ("And now I cannot stop humming.").
 
-EXACT ENGINE VOCABULARY:
+HIT RULES:
+- Kid-sized fears or wishes ONLY (monsters, weird powers, weakest kid in school, creepy truck) — NO grown-up sadness (no grief, aging, death).
 - `scene`: `street` | `shops` | `truck` | `kitchen` | `living` | `bedroom`
 - `night`: `true` or `false`
-- `who` (characters): `kid` (11yo hero), `leo` (little brother), `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
+- `who`: `kid`, `leo`, `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
 - `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
-- `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears` (hands on ears), `look_hands` (staring at own hands), `sleep_bed` (in `bedroom` only, sleeping under duvet)
-- `expr2` (optional mid-shot reaction flip, e.g. `worried` -> `scared`, `sleep` -> `wow`, `smile` -> `shock`)
-- `prop` (optional): `cone` (holding ice cream cone) or `notes` (floating dizzy/music notes above head)
-- `size`: `WS` (wide), `FS` (full), `MS` (medium), `CU` (close-up), `ECU` (extreme close-up)
+- `expr2` (optional mid-shot flip, e.g. `worried` -> `scared`, `sleep` -> `wow`)
+- `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears`, `look_hands`, `sleep_bed` (in `bedroom` only)
+- `prop` (optional): `cone`, `notes`
+- `size`: `WS`, `FS`, `MS`, `CU`, `ECU`
 
 RULES:
-- Generate {shot_target} fast, punchy shots! Each shot has 1-2 short spoken sentences (`spoken`) that directly match the `scene`, `actors`, `expr`, `expr2`, `prop`, and `motion`!
-- Use straight ASCII quotes/apostrophes only, write numbers as words ("sixty", "three").
+- Generate {shot_target} fast, punchy shots! Each shot has 1-2 short spoken sentences (`spoken`) that directly match `scene`, `actors`, `expr`, `expr2`, `prop`, and `motion`!
+- Straight ASCII quotes/apostrophes only, numbers as words ("sixty", "three").
 - {yt_hint}
 
 Return ONLY valid JSON:
