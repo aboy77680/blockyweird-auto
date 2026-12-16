@@ -637,16 +637,24 @@ def qa_and_autofix_v6(npx_bin, env_v6):
                 sh["actors"][1]["p"][0] = round(sh["actors"][0]["p"][0] + 1.5, 2)
         save_json(STORY_JSON_PATH, story_data)
 
-    # 2. Fast Preview contact-sheet Vision QA (all shots, up to 24)
+    # 2. Bundle once & run fast Preview contact-sheet Vision QA on 4 key shots (Hook, World, Crisis, Twist)
+    bundle_dir = os.path.join(V6_DIR, "out", "bundle")
+    shutil.rmtree(bundle_dir, ignore_errors=True)
+    run_cmd([npx_bin, "remotion", "bundle", "src/index.ts", bundle_dir], env=env_v6, check=False)
+    entry_src = bundle_dir if os.path.exists(bundle_dir) else "src/index.ts"
+
     qa_dir = os.path.join(PUBLIC_AUTO_DIR, "qa")
     os.makedirs(qa_dir, exist_ok=True)
-    sample_shots = shots[:24]
+    n_sh = len(shots)
+    key_idxs = sorted({0, max(0, n_sh // 3), max(0, (2 * n_sh) // 3), max(0, n_sh - 1)})
+    sample_shots = [shots[i] for i in key_idxs]
     stills = []
     for idx, sh in enumerate(sample_shots):
         mid_f = max(0, int(round(((sh["t0"] + sh["t1"]) * 0.5) * 30)))
         out_img = os.path.join(qa_dir, f"q_{idx:02d}.jpg")
+        print(f"QA still {idx + 1}/{len(sample_shots)} ({sh['name']} @ f={mid_f})...", flush=True)
         cmd = [
-            npx_bin, "remotion", "still", "src/index.ts", "Preview", out_img,
+            npx_bin, "remotion", "still", entry_src, "Preview", out_img,
             f"--frame={mid_f}", "--image-format=jpeg", "--jpeg-quality=75", "--timeout=120000",
         ]
         if sys.platform.startswith("linux"):
