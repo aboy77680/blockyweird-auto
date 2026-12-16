@@ -30,7 +30,7 @@ VALID_SIZES = {"ECU", "CU", "MS", "FS", "WS"}
 SCENE_SPOTS = {
     "street": [[-1.6, 0.0, 6.8], [1.2, 0.0, 6.6], [-3.6, 0.0, 7.1], [3.2, 0.0, 6.4]],
     "shops": [[-4.0, 0.0, 6.4], [-1.8, 0.0, 6.8], [0.8, 0.0, 6.5], [2.8, 0.0, 6.9]],
-    "truck": [[0.4, 0.0, 9.2], [-1.4, 0.0, 9.4], [1.8, 0.0, 9.0], [-2.8, 0.0, 8.8]],
+    "truck": [[1.0, 0.0, 8.2], [-0.8, 0.0, 8.4], [2.4, 0.0, 8.1], [-2.2, 0.0, 8.3]],
     "kitchen": [[1.2, 0.0, 7.4], [2.5, 0.0, 7.5], [0.3, 0.0, 7.7], [3.1, 0.0, 7.8]],
     "living": [[1.8, 0.0, 9.1], [3.1, 0.0, 9.2], [1.1, 0.0, 9.5], [2.5, 0.0, 9.6]],
     "bedroom": [[-4.5, 0.0, 7.3], [-3.5, 0.0, 7.5], [-5.1, 0.0, 7.8], [-3.7, 0.0, 8.0]],
@@ -439,12 +439,18 @@ def synthesize_and_build_v6_data(raw_story):
 
         lead_p = actors_out[0]["p"]
         is_indoor = scene in {"kitchen", "living", "bedroom"}
+        is_tight_room = scene in {"living", "bedroom"}
         size = sh.get("size") if sh.get("size") in VALID_SIZES else ("CU" if si == len(raw_story["shots"]) - 1 else "MS")
-        if is_indoor and size in {"WS", "FS"}:
+        if is_tight_room:
+            size = "CU"
+        elif is_indoor and size in {"WS", "FS"}:
             size = "MS"
-        sub_h = 0.45 if size in {"CU", "ECU"} else 1.25
+        if scene == "truck" and size == "WS":
+            size = "FS"
+        sub_h = 0.48 if size in {"CU", "ECU"} else 1.25
         sub_y = 1.15 if size in {"CU", "ECU"} else 0.85
         indoor_az = [8, -8, 6, -6, 10, -10][si % 6]
+        truck_az = [-15, 12, -8, 18][si % 4]
         shots_out.append({
             "name": sname,
             "why": txt[:60],
@@ -452,9 +458,9 @@ def synthesize_and_build_v6_data(raw_story):
             "t1": t1,
             "sub": [lead_p[0], sub_y, lead_p[2], sub_h],
             "size": size,
-            "az": indoor_az if is_indoor else az_cycle[si % len(az_cycle)],
-            "el": 6 if is_indoor else el_cycle[si % len(el_cycle)],
-            "fov": 52 if is_indoor else (42 if size in {"CU", "ECU"} else 40),
+            "az": indoor_az if is_indoor else (truck_az if scene == "truck" else az_cycle[si % len(az_cycle)]),
+            "el": 6 if (is_indoor or scene == "truck") else el_cycle[si % len(el_cycle)],
+            "fov": 52 if is_indoor else (44 if scene == "truck" else (42 if size in {"CU", "ECU"} else 40)),
             "push": 1.06 if size in {"CU", "ECU"} else 1.04,
             "flash": bool(sh.get("flash", False)),
             "scene": scene,
@@ -580,11 +586,10 @@ def qa_and_autofix_v6(npx_bin, env_v6):
                 sh["actors"][1]["p"][0] = round(sh["actors"][0]["p"][0] + 1.5, 2)
         save_json(STORY_JSON_PATH, story_data)
 
-    # 2. Fast Preview contact-sheet Vision QA (max 12 shots)
+    # 2. Fast Preview contact-sheet Vision QA (all shots, up to 24)
     qa_dir = os.path.join(PUBLIC_AUTO_DIR, "qa")
     os.makedirs(qa_dir, exist_ok=True)
-    step = max(1, len(shots) // 12)
-    sample_shots = shots[::step][:12]
+    sample_shots = shots[:24]
     stills = []
     for idx, sh in enumerate(sample_shots):
         mid_f = max(0, int(round(((sh["t0"] + sh["t1"]) * 0.5) * 30)))
