@@ -4,8 +4,9 @@ import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
 import {Suburb, RCar} from '../../engine/kits/suburb/suburb';
 import {IceCreamTruck} from '../../engine/kits/suburb/icecream';
-import {House} from '../../engine/kits/suburb/house';
-import {Roblox, type RWho, type RExpr, type RobloxP} from '../../engine/chars/roblox';
+import {House, HOUSE} from '../../engine/kits/suburb/house';
+import {Lying, Duvet, Notes} from '../../engine/kits/suburb/bedroom';
+import {Roblox, robloxPoint, type RWho, type RExpr, type RobloxP} from '../../engine/chars/roblox';
 import {shotAt} from '../../engine/core/clock';
 import type {Stage} from './stage';
 import {ROOM_P, TP} from './solids';
@@ -19,10 +20,12 @@ type ActorSpec = {
   to?: [number, number, number];
   ry: number;
   expr: RExpr;
-  motion?: 'idle' | 'walk' | 'run' | 'sleepwalk' | 'wave' | 'sit';
+  expr2?: RExpr;
+  motion?: 'idle' | 'walk' | 'run' | 'sleepwalk' | 'wave' | 'sit' | 'cover_ears' | 'look_hands' | 'sleep_bed';
   talk?: boolean;
   look?: number;
   lean?: number;
+  prop?: 'cone' | 'notes';
 };
 
 type ShotSpec = {
@@ -41,6 +44,25 @@ const talkAt = (t: number, active: boolean) => {
   return v * (0.75 + 0.25 * Math.sin(t * 31));
 };
 
+const OWN_EARS = {l: 'ear' as const, r: 'ear' as const};
+const LOOKHANDS = {
+  l: {at: [0.21, 1.02, 0.22] as [number, number, number], palm: [-0.25, -0.2, -1] as [number, number, number], fingers: [-0.1, 1, 0.25] as [number, number, number], elbow: [0.4, -1, -0.1] as [number, number, number]},
+  r: {at: [-0.21, 1.02, 0.22] as [number, number, number], palm: [0.25, -0.2, -1] as [number, number, number], fingers: [0.1, 1, 0.25] as [number, number, number], elbow: [-0.4, -1, -0.1] as [number, number, number]},
+};
+
+const Cone: React.FC<{p: [number, number, number]}> = ({p}) => (
+  <group position={p}>
+    <mesh position={[0, -0.07, 0]} rotation={[Math.PI, 0, 0]} castShadow>
+      <coneGeometry args={[0.05, 0.16, 14]} />
+      <meshStandardMaterial color="#d9a45b" roughness={0.6} />
+    </mesh>
+    <mesh position={[0, 0.03, 0]} castShadow>
+      <sphereGeometry args={[0.06, 16, 12]} />
+      <meshStandardMaterial color="#f4a6c0" roughness={0.5} />
+    </mesh>
+  </group>
+);
+
 export const AUDIO: {voice: string | null; bed: string | null} = {
   voice: data.audio?.voice ?? null,
   bed: data.audio?.bed ?? null,
@@ -58,7 +80,7 @@ const SUBJ: Record<string, THREE.Vector3> = Object.fromEntries(
 const FaceKey: React.FC<{n: string; cam: THREE.Vector3; i?: number; side?: number; c?: string}> = ({
   n,
   cam,
-  i = 2.6,
+  i = 1.6,
   side = 1,
   c = '#ffe2c4',
 }) => {
@@ -89,9 +111,26 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const sh = SHOTS.find((s) => s.name === shInfo.name) || SHOTS[0];
   const night = !!sh.night;
   const isHouse = sh.scene === 'kitchen' || sh.scene === 'living' || sh.scene === 'bedroom';
+  const [rx, , rz] = ROOM_P;
+  const b = HOUSE.leoBed;
+  const bz = rz + (b.z0 + b.z1) / 2;
 
-  const people: RobloxP[] = sh.actors.map((a) => {
-    const u = sm((t - sh.t0) / Math.max(0.25, sh.t1 - sh.t0));
+  const people: RobloxP[] = [];
+  const bedSleepers: {who: RWho; expr: RExpr}[] = [];
+  const notesAt: [number, number, number][] = [];
+  const conesAt: [number, number, number][] = [];
+
+  for (const a of sh.actors) {
+    const rawU = (t - sh.t0) / Math.max(0.25, sh.t1 - sh.t0);
+    const u = sm(rawU);
+    const activeExpr = a.expr2 && rawU > 0.52 ? a.expr2 : a.expr;
+
+    if (a.motion === 'sleep_bed' && sh.scene === 'bedroom') {
+      bedSleepers.push({who: a.who, expr: activeExpr});
+      if (a.prop === 'notes') notesAt.push([rx + b.x0 + 0.55, b.top + 0.75, bz + 0.25]);
+      continue;
+    }
+
     const hasMove = Array.isArray(a.to) && (a.to[0] !== a.p[0] || a.to[2] !== a.p[2]);
     const px = hasMove ? a.p[0] + (a.to![0] - a.p[0]) * u : a.p[0];
     const py = hasMove ? a.p[1] + (a.to![1] - a.p[1]) * u : a.p[1];
@@ -99,15 +138,17 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
     const dist = hasMove ? Math.hypot(px - a.p[0], pz - a.p[2]) : 0;
     const ry = hasMove ? Math.atan2(a.to![0] - a.p[0], a.to![2] - a.p[2]) : a.ry;
     const stepLen = a.motion === 'run' ? 1.0 : a.motion === 'sleepwalk' ? 0.3 : 0.52;
+    const talkVal = talkAt(t, !!a.talk);
 
     const props: RobloxP = {
       who: a.who,
       p: [px, py, pz],
       ry,
-      expr: a.expr,
+      expr: activeExpr,
       t,
       blink: true,
-      talk: talkAt(t, !!a.talk),
+      talk: talkVal,
+      nod: talkVal > 0.05 ? 0.05 * talkVal : 0,
       look: a.look ?? 0,
       lean: a.lean ?? 0,
     };
@@ -129,14 +170,26 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       props.sit = 1;
       props.sitFix = true;
     }
-    return props;
-  });
+    if (a.motion === 'cover_ears') {
+      props.hands = OWN_EARS;
+    } else if (a.motion === 'look_hands') {
+      props.hands = LOOKHANDS;
+    } else if (a.prop === 'cone') {
+      props.hands = {r: {at: [-0.22, 0.95, 0.36], fingers: [0, 0.2, 1]}, k: 1};
+      const hp = robloxPoint(props, 'handR');
+      conesAt.push([hp[0], hp[1] + 0.14, hp[2]]);
+    }
+    if (a.prop === 'notes') {
+      notesAt.push([px, py + 1.65, pz]);
+    }
+    people.push(props);
+  }
 
-  const usedWho = new Set(people.map((c) => c.who));
+  const usedWho = new Set([...people.map((c) => c.who), ...bedSleepers.map((s) => s.who)]);
   const bgPeople: RobloxP[] = isHouse
     ? []
     : BG_WALKERS.filter((w) => !usedWho.has(w.who)).map((w, idx) => {
-        const d = ((t * w.spd + idx * 3.5) % 24);
+        const d = (t * w.spd + idx * 3.5) % 24;
         const px = w.dir > 0 ? w.x0 + d : w.x0 - d;
         return {
           who: w.who,
@@ -150,10 +203,17 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         };
       });
 
+  const hasBedSleeper = bedSleepers.length > 0;
   return (
     <>
       <group visible={isHouse}>
-        <House h={{p: ROOM_P, night}} />
+        <House h={{p: ROOM_P, night, noLeoQuilt: hasBedSleeper}} />
+        {bedSleepers.map((s) => (
+          <React.Fragment key={`bed_${s.who}`}>
+            <Lying who={s.who} feet={[rx + b.x0 + 1.32, b.top + 0.16, bz]} expr={s.expr} />
+            <Duvet x0={rx + b.x0} x1={rx + b.x1} xa={rx + b.x0 + 0.6} z={bz} w={b.z1 - b.z0} top={b.top} body={1} feetX={rx + b.x0 + 1.32} a="#f4a6c0" b="#9fe0d0" />
+          </React.Fragment>
+        ))}
       </group>
       <group visible={!isHouse}>
         <Suburb lampsOff={!night} shops />
@@ -168,6 +228,12 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       ))}
       {bgPeople.map((c) => (
         <Roblox key={`bg_${c.who}`} c={c} />
+      ))}
+      {conesAt.map((p, i) => (
+        <Cone key={`cone_${i}`} p={p} />
+      ))}
+      {notesAt.map((p, i) => (
+        <Notes key={`notes_${i}`} p={p} t={t} on={1} />
       ))}
     </>
   );

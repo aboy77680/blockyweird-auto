@@ -7,7 +7,9 @@ type ShotSpec = {
   name: string;
   why: string;
   t0: number;
+  t1: number;
   sub: [number, number, number, number];
+  trackTo?: [number, number, number, number];
   size: 'ECU' | 'CU' | 'MS' | 'FS' | 'WS';
   az: number;
   el: number;
@@ -16,21 +18,31 @@ type ShotSpec = {
   flash?: boolean;
 };
 
-export const TAKES: Take[] = (data.shots as ShotSpec[]).map((sh) => ({
-  name: sh.name,
-  why: sh.why,
-  keys: [
-    K(
-      sh.t0,
-      [`pos:${sh.sub[0]},${sh.sub[1]},${sh.sub[2]},${sh.sub[3]}`],
+export const TAKES: Take[] = (data.shots as ShotSpec[]).map((sh) => {
+  const k0 = K(
+    sh.t0,
+    [`pos:${sh.sub[0]},${sh.sub[1]},${sh.sub[2]},${sh.sub[3]}`],
+    sh.size,
+    sh.az,
+    sh.el,
+    sh.fov,
+    sh.trackTo ? {} : {push: sh.push ?? 1.06},
+  );
+  if (sh.trackTo) {
+    const dur = Math.max(0.4, (sh.t1 - sh.t0) * 0.85);
+    const k1 = K(
+      sh.t0 + 0.05,
+      [`pos:${sh.trackTo[0]},${sh.trackTo[1]},${sh.trackTo[2]},${sh.trackTo[3]}`],
       sh.size,
       sh.az,
       sh.el,
       sh.fov,
-      {push: sh.push ?? 1.06},
-    ),
-  ],
-}));
+      {move: 'dolly', lead: 0.0, dur},
+    );
+    return {name: sh.name, why: sh.why, keys: [k0, k1]};
+  }
+  return {name: sh.name, why: sh.why, keys: [k0]};
+});
 
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];

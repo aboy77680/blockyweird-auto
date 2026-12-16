@@ -22,7 +22,8 @@ NTFY_TOPIC = "blockyweird-ammar-alerts"
 
 VALID_CHARS = {"kid", "mom", "dad", "leo", "maya", "sam", "nina", "ollie", "mrsgreen", "icecream"}
 VALID_EXPRS = {"laugh", "smile", "grin", "wow", "neutral", "scared", "angry", "sad", "sleep", "worried", "trance"}
-VALID_MOTIONS = {"idle", "walk", "run", "sleepwalk", "wave", "sit"}
+VALID_MOTIONS = {"idle", "walk", "run", "sleepwalk", "wave", "sit", "cover_ears", "look_hands", "sleep_bed"}
+VALID_PROPS = {"cone", "notes"}
 VALID_SCENES = {"street", "shops", "truck", "kitchen", "living", "bedroom"}
 VALID_SIZES = {"ECU", "CU", "MS", "FS", "WS"}
 
@@ -270,11 +271,13 @@ EXACT ENGINE VOCABULARY:
 - `night`: `true` or `false`
 - `who` (characters): `kid` (11yo hero), `leo` (little brother), `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
 - `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
-- `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`
+- `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears` (hands on ears), `look_hands` (staring at own hands), `sleep_bed` (in `bedroom` only, sleeping under duvet)
+- `expr2` (optional mid-shot reaction flip, e.g. `worried` -> `scared`, `sleep` -> `wow`, `smile` -> `shock`)
+- `prop` (optional): `cone` (holding ice cream cone) or `notes` (floating dizzy/music notes above head)
 - `size`: `WS` (wide), `FS` (full), `MS` (medium), `CU` (close-up), `ECU` (extreme close-up)
 
 RULES:
-- Generate {shot_target} fast, punchy shots! Each shot has 1-2 short spoken sentences (`spoken`) that directly match the `scene`, `actors`, `expr`, and `motion`!
+- Generate {shot_target} fast, punchy shots! Each shot has 1-2 short spoken sentences (`spoken`) that directly match the `scene`, `actors`, `expr`, `expr2`, `prop`, and `motion`!
 - Use straight ASCII quotes/apostrophes only, write numbers as words ("sixty", "three").
 - {yt_hint}
 
@@ -290,7 +293,7 @@ Return ONLY valid JSON:
       "size": "WS",
       "flash": false,
       "actors": [
-        {{"who": "kid", "expr": "worried", "motion": "walk", "talk": true}},
+        {{"who": "kid", "expr": "worried", "expr2": "scared", "motion": "walk", "talk": true}},
         {{"who": "sam", "expr": "scared", "motion": "run", "talk": false}}
       ]
     }}
@@ -335,6 +338,8 @@ def synthesize_and_build_v6_data(raw_story):
     sr_out = 24000
     pause_samples = np.zeros(int(sr_out * 0.14), dtype=np.float32)
 
+    el_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    el_voice = os.environ.get("ELEVENLABS_VOICE_ID", "pNInz6obpgDQGcFmaJgB").strip()
     shot_audio_parts = []
     shot_texts = []
     for sh in raw_story["shots"]:
@@ -342,11 +347,38 @@ def synthesize_and_build_v6_data(raw_story):
         txt = re.sub(r"[\u2010-\u2015\u2212-]+", " ", txt)
         txt = re.sub(r"\s+", " ", txt).strip().strip('"') or "Watch closely."
         shot_texts.append(txt)
-        samples, sr = tts.create(txt, voice="am_adam", speed=1.02, lang="en-us")
-        samples = np.asarray(samples, dtype=np.float32)
-        if sr != sr_out:
-            ratio = sr_out / sr
-            samples = np.interp(np.linspace(0, len(samples) - 1, int(len(samples) * ratio)), np.arange(len(samples)), samples).astype(np.float32)
+
+        used_el = False
+        if el_key:
+            try:
+                el_req = urllib.request.Request(
+                    f"https://api.elevenlabs.io/v1/text-to-speech/{el_voice}?output_format=mp3_44100_128",
+                    data=json.dumps({"text": txt, "model_id": "eleven_turbo_v2_5"}).encode("utf-8"),
+                    headers={"xi-api-key": el_key, "Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(el_req, timeout=30) as resp:
+                    mp3_bytes = resp.read()
+                tmp_mp3 = os.path.join(PUBLIC_AUTO_DIR, "el_tmp.mp3")
+                tmp_wav = os.path.join(PUBLIC_AUTO_DIR, "el_tmp.wav")
+                with open(tmp_mp3, "wb") as f:
+                    f.write(mp3_bytes)
+                run_cmd(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp_mp3, "-ar", str(sr_out), "-ac", "1", tmp_wav])
+                samples, _ = sf.read(tmp_wav, dtype="float32")
+                samples = np.asarray(samples, dtype=np.float32)
+                for tf in (tmp_mp3, tmp_wav):
+                    if os.path.exists(tf):
+                        os.remove(tf)
+                used_el = True
+            except Exception as e:
+                print(f"ElevenLabs fallback to Kokoro: {e}", flush=True)
+
+        if not used_el:
+            samples, sr = tts.create(txt, voice="am_adam", speed=1.02, lang="en-us")
+            samples = np.asarray(samples, dtype=np.float32)
+            if sr != sr_out:
+                ratio = sr_out / sr
+                samples = np.interp(np.linspace(0, len(samples) - 1, int(len(samples) * ratio)), np.arange(len(samples)), samples).astype(np.float32)
         nz = np.where(np.abs(samples) > 0.008)[0]
         if len(nz):
             samples = samples[max(0, int(nz[0]) - int(0.02 * sr_out)):min(len(samples), int(nz[-1]) + int(0.03 * sr_out))]
@@ -421,6 +453,8 @@ def synthesize_and_build_v6_data(raw_story):
             who = a.get("who") if a.get("who") in VALID_CHARS else ("kid" if ai == 0 else "leo")
             expr = a.get("expr") if a.get("expr") in VALID_EXPRS else "smile"
             motion = a.get("motion") if a.get("motion") in VALID_MOTIONS else "idle"
+            if motion == "sleep_bed" and scene != "bedroom":
+                motion = "idle"
             p0 = list(spots[ai % len(spots)])
             a_obj = {
                 "who": who,
@@ -430,6 +464,10 @@ def synthesize_and_build_v6_data(raw_story):
                 "motion": motion,
                 "talk": bool(a.get("talk", ai == 0)),
             }
+            if a.get("expr2") in VALID_EXPRS and a.get("expr2") != expr:
+                a_obj["expr2"] = a["expr2"]
+            if a.get("prop") in VALID_PROPS:
+                a_obj["prop"] = a["prop"]
             if motion in {"walk", "run", "sleepwalk"}:
                 dx = 1.4 if ai % 2 == 0 else -1.4
                 a_obj["to"] = [round(p0[0] + dx, 2), p0[1], p0[2]]
@@ -437,7 +475,8 @@ def synthesize_and_build_v6_data(raw_story):
         if not actors_out:
             actors_out = [{"who": "kid", "p": list(spots[0]), "ry": 0.25, "expr": "worried", "motion": "idle", "talk": True}]
 
-        lead_p = actors_out[0]["p"]
+        lead_a = actors_out[0]
+        lead_p = [-4.8, 0.78, 5.55] if lead_a.get("motion") == "sleep_bed" else lead_a["p"]
         is_indoor = scene in {"kitchen", "living", "bedroom"}
         is_tight_room = scene in {"living", "bedroom"}
         size = sh.get("size") if sh.get("size") in VALID_SIZES else ("CU" if si == len(raw_story["shots"]) - 1 else "MS")
@@ -448,10 +487,10 @@ def synthesize_and_build_v6_data(raw_story):
         if scene == "truck" and size == "WS":
             size = "FS"
         sub_h = 0.48 if size in {"CU", "ECU"} else 1.25
-        sub_y = 1.15 if size in {"CU", "ECU"} else 0.85
+        sub_y = 0.78 if lead_a.get("motion") == "sleep_bed" else (1.15 if size in {"CU", "ECU"} else 0.85)
         indoor_az = [8, -8, 6, -6, 10, -10][si % 6]
         truck_az = [-15, 12, -8, 18][si % 4]
-        shots_out.append({
+        shot_obj = {
             "name": sname,
             "why": txt[:60],
             "t0": t0,
@@ -459,14 +498,17 @@ def synthesize_and_build_v6_data(raw_story):
             "sub": [lead_p[0], sub_y, lead_p[2], sub_h],
             "size": size,
             "az": indoor_az if is_indoor else (truck_az if scene == "truck" else az_cycle[si % len(az_cycle)]),
-            "el": 6 if (is_indoor or scene == "truck") else el_cycle[si % len(el_cycle)],
+            "el": 28 if lead_a.get("motion") == "sleep_bed" else (6 if (is_indoor or scene == "truck") else el_cycle[si % len(el_cycle)]),
             "fov": 52 if is_indoor else (44 if scene == "truck" else (42 if size in {"CU", "ECU"} else 40)),
             "push": 1.06 if size in {"CU", "ECU"} else 1.04,
             "flash": bool(sh.get("flash", False)),
             "scene": scene,
             "night": night,
             "actors": actors_out,
-        })
+        }
+        if "to" in lead_a and not is_indoor:
+            shot_obj["trackTo"] = [lead_a["to"][0], sub_y, lead_a["to"][2], sub_h]
+        shots_out.append(shot_obj)
 
         all_proc.append(proc_s)
         all_proc.append(pause_samples)
