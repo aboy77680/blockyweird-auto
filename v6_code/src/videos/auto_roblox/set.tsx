@@ -33,6 +33,16 @@ type ActorSpec = {
   fx?: FxKind;
 };
 
+type CustomMeshSpec = {
+  shape: 'box' | 'sphere' | 'cylinder' | 'cone' | 'torus';
+  p: [number, number, number];
+  s: [number, number, number];
+  r?: [number, number, number];
+  col: string;
+  emissive?: string;
+  anim?: 'none' | 'float' | 'spin' | 'pulse' | 'rise';
+};
+
 type ShotSpec = {
   name: string;
   t0: number;
@@ -40,6 +50,7 @@ type ShotSpec = {
   scene: 'street' | 'downtown' | 'shops' | 'truck' | 'kitchen' | 'living' | 'bedroom';
   night?: boolean;
   actors: ActorSpec[];
+  customMeshes?: CustomMeshSpec[];
 };
 
 const SHOTS = data.shots as ShotSpec[];
@@ -230,6 +241,37 @@ const sm = (x: number) => {
   return c * c * (3 - 2 * c);
 };
 
+const CustomMesh: React.FC<{m: CustomMeshSpec; t: number; u: number}> = ({m, t, u}) => {
+  let py = m.p[1];
+  let ry = m.r?.[1] ?? 0;
+  let sc = 1;
+  if (m.anim === 'float') py += Math.sin(t * 3.5) * 0.18;
+  else if (m.anim === 'rise') py += u * 1.4;
+  else if (m.anim === 'spin') ry += t * 3.2;
+  else if (m.anim === 'pulse') sc = 1 + Math.sin(t * 6) * 0.15;
+
+  const mat = (
+    <meshStandardMaterial
+      color={m.col}
+      roughness={0.45}
+      emissive={m.emissive || '#000000'}
+      emissiveIntensity={m.emissive ? 0.8 : 0}
+    />
+  );
+  return (
+    <group position={[m.p[0], py, m.p[2]]} rotation={[m.r?.[0] ?? 0, ry, m.r?.[2] ?? 0]} scale={[m.s[0] * sc, m.s[1] * sc, m.s[2] * sc]}>
+      <mesh castShadow receiveShadow>
+        {m.shape === 'sphere' && <sphereGeometry args={[0.5, 16, 12]} />}
+        {m.shape === 'cylinder' && <cylinderGeometry args={[0.5, 0.5, 1, 14]} />}
+        {m.shape === 'cone' && <coneGeometry args={[0.5, 1, 14]} />}
+        {m.shape === 'torus' && <torusGeometry args={[0.5, 0.18, 10, 20]} />}
+        {m.shape === 'box' && <boxGeometry args={[1, 1, 1]} />}
+        {mat}
+      </mesh>
+    </group>
+  );
+};
+
 export const SetBefore: React.FC<P> = ({f, cam}) => {
   const shInfo = shotAt(f);
   const t = f / 30;
@@ -383,6 +425,9 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
       ))}
       {notesAt.map((p, i) => (
         <Notes key={`notes_${i}`} p={p} t={t} on={1} />
+      ))}
+      {(sh.customMeshes || []).map((m, i) => (
+        <CustomMesh key={`cm_${i}`} m={m} t={t} u={sm((t - sh.t0) / Math.max(0.25, sh.t1 - sh.t0))} />
       ))}
     </>
   );

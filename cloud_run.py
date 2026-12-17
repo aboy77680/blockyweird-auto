@@ -339,6 +339,8 @@ EXACT ENGINE VOCABULARY:
 - `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears`, `look_hands`, `sleep_bed` (in `bedroom` only)
 - `prop` (MUST match spoken/visual_plan!): `umbrella`, `paper`, `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`
 - `fx` (physical visual gag): `none`, `float`, `giant`, `shrink`, `spin`, `jump`
+- `customMeshes` (optional array of 1-3 custom 3D objects built from primitives to visualize unique story things like portals, glowing orbs, giant books, monster eyes, warning signs!):
+  `{{"shape": "box"|"sphere"|"cylinder"|"cone"|"torus", "dx": 0.0, "y": 1.2, "dz": 0.8, "s": [0.6, 0.6, 0.6], "col": "#ff3b30", "emissive": "#ff0000", "anim": "float"|"spin"|"pulse"|"rise"}}`
 - `size`: `WS`, `FS`, `MS`, `CU`, `ECU` (use `CU`/`ECU` on hook, price, and twist!)
 
 Return ONLY valid JSON:
@@ -351,6 +353,9 @@ Return ONLY valid JSON:
       "size": "CU",
       "actors": [
         {{"who": "kid", "expr": "worried", "expr2": "scared", "motion": "idle", "prop": "alarm", "fx": "float", "talk": true}}
+      ],
+      "customMeshes": [
+        {{"shape": "torus", "dx": 0.0, "y": 1.6, "dz": -0.6, "s": [1.4, 1.4, 1.4], "col": "#7b2cbf", "emissive": "#9d4edd", "anim": "spin"}}
       ]
     }}
   ]
@@ -573,6 +578,34 @@ def synthesize_and_build_v6_data(raw_story):
         }
         if "to" in lead_a and not is_indoor:
             shot_obj["trackTo"] = [lead_a["to"][0], sub_y, lead_a["to"][2], sub_h]
+
+        cm_out = []
+        for cm in (sh.get("customMeshes") if isinstance(sh.get("customMeshes"), list) else [])[:3]:
+            if not isinstance(cm, dict):
+                continue
+            shape = cm.get("shape") if cm.get("shape") in {"box", "sphere", "cylinder", "cone", "torus"} else "box"
+            dx = max(-2.5, min(2.5, float(cm.get("dx", 0.0)) if isinstance(cm.get("dx"), (int, float)) else 0.0))
+            cy = max(0.2, min(3.5, float(cm.get("y", 1.2)) if isinstance(cm.get("y"), (int, float)) else 1.2))
+            dz = max(-1.5, min(1.5, float(cm.get("dz", 0.6)) if isinstance(cm.get("dz"), (int, float)) else 0.6))
+            raw_s = cm.get("s") if isinstance(cm.get("s"), list) and len(cm.get("s")) == 3 else [0.6, 0.6, 0.6]
+            s_clean = [round(max(0.1, min(3.0, float(v) if isinstance(v, (int, float)) else 0.6)), 2) for v in raw_s]
+            col = str(cm.get("col") or "#ffd166")
+            if not re.match(r"^#[0-9a-fA-F]{6}$", col):
+                col = "#ffd166"
+            cm_obj = {
+                "shape": shape,
+                "p": [round(lead_p[0] + dx, 2), round(cy, 2), round(lead_p[2] + dz, 2)],
+                "s": s_clean,
+                "col": col,
+                "anim": cm.get("anim") if cm.get("anim") in {"none", "float", "spin", "pulse", "rise"} else "float",
+            }
+            em = cm.get("emissive")
+            if isinstance(em, str) and re.match(r"^#[0-9a-fA-F]{6}$", em):
+                cm_obj["emissive"] = em
+            cm_out.append(cm_obj)
+        if cm_out:
+            shot_obj["customMeshes"] = cm_out
+
         shots_out.append(shot_obj)
 
         all_proc.append(proc_s)
@@ -962,7 +995,6 @@ def main():
             "REMOTION_W": "1280" if is_film else "720",
             "REMOTION_H": "720" if is_film else "1280",
         }
-        code_custom_v6_video(raw_story, story_data, npx_bin, env_v6)
         qa_and_autofix_v6(npx_bin, env_v6)
 
         out_dir = os.path.join(V6_DIR, "out")
