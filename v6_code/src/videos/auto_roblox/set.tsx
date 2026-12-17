@@ -1,7 +1,7 @@
 import React from 'react';
 import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
-import {useMats, type Mats} from '../../engine/kits/grocery/store';
+import {useMats, Set as GrocerySet, Cart, type Mats} from '../../engine/kits/grocery/store';
 import {Suburb, RCar} from '../../engine/kits/suburb/suburb';
 import {Town, StreetClock} from '../../engine/kits/downtown/town';
 import {IceCreamTruck} from '../../engine/kits/suburb/icecream';
@@ -47,7 +47,7 @@ type ShotSpec = {
   name: string;
   t0: number;
   t1: number;
-  scene: 'street' | 'downtown' | 'shops' | 'truck' | 'kitchen' | 'living' | 'bedroom';
+  scene: 'street' | 'downtown' | 'grocery' | 'shops' | 'truck' | 'kitchen' | 'living' | 'bedroom';
   night?: boolean;
   actors: ActorSpec[];
   customMeshes?: CustomMeshSpec[];
@@ -272,13 +272,14 @@ const CustomMesh: React.FC<{m: CustomMeshSpec; t: number; u: number}> = ({m, t, 
   );
 };
 
-export const SetBefore: React.FC<P> = ({f, cam}) => {
+export const SetBefore: React.FC<P> = ({d, f, cam}) => {
   const shInfo = shotAt(f);
   const t = f / 30;
   const sh = SHOTS.find((s) => s.name === shInfo.name) || SHOTS[0];
   const night = !!sh.night;
   const isHouse = sh.scene === 'kitchen' || sh.scene === 'living' || sh.scene === 'bedroom';
   const isDowntown = sh.scene === 'downtown';
+  const isGrocery = sh.scene === 'grocery';
   const carCols: string[] = (data as any).carColors || ['#d23b32', '#2f6fc0', '#f1f1ee'];
   const [rx, , rz] = ROOM_P;
   const b = HOUSE.leoBed;
@@ -369,7 +370,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   }
 
   const usedWho = new Set([...people.map((x) => x.c.who), ...bedSleepers.map((s) => s.who)]);
-  const bgPeople: RobloxP[] = isHouse
+  const bgPeople: RobloxP[] = (isHouse || isGrocery)
     ? []
     : BG_WALKERS.filter((w) => !usedWho.has(w.who)).map((w, idx) => {
         const d = (t * w.spd + idx * 3.5) % 24;
@@ -398,7 +399,7 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
           </React.Fragment>
         ))}
       </group>
-      <group visible={!isHouse && !isDowntown}>
+      <group visible={!isHouse && !isDowntown && !isGrocery}>
         <Suburb lampsOff={!night} shops />
         <RCar p={[13.5, 0, 9.45]} ry={Math.PI} col={carCols[0]} />
         <RCar p={[-14.5, 0, 9.45]} ry={Math.PI} col={carCols[1]} />
@@ -410,6 +411,10 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
         <StreetClock hours={night ? 12 : 9} />
         <RCar p={[8.5, 0, 9.45]} ry={Math.PI} col={carCols[1]} />
         <RCar p={[-9.5, 0, 15.55]} ry={0} col={carCols[0]} />
+      </group>
+      <group visible={isGrocery}>
+        <GrocerySet m={d} f={f} />
+        <Cart m={d} c={{p: [-1.1, 0, -1.6], ry: 0.35, fill: 1}} f={f} />
       </group>
       <FaceKey n={sh.name} cam={cam} i={isHouse ? (night ? 1.5 : 0.9) : (night ? 1.8 : 1.0)} />
       {people.map((x) => (

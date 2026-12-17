@@ -26,13 +26,14 @@ VALID_EXPRS = {"laugh", "smile", "grin", "wow", "neutral", "scared", "angry", "s
 VALID_MOTIONS = {"idle", "walk", "run", "sleepwalk", "wave", "sit", "cover_ears", "look_hands", "sleep_bed"}
 VALID_PROPS = {"cone", "notes", "umbrella", "paper", "book", "phone", "pizza", "box", "ball", "trophy", "alarm"}
 VALID_FX = {"none", "float", "giant", "shrink", "spin", "jump"}
-VALID_SCENES = {"street", "downtown", "shops", "truck", "kitchen", "living", "bedroom"}
+VALID_SCENES = {"street", "downtown", "grocery", "shops", "truck", "kitchen", "living", "bedroom"}
 VALID_SIZES = {"ECU", "CU", "MS", "FS", "WS"}
 
-# Pre-validated safe world coordinates per scene (keep characters in open room centers, away from x=-2 divider & z=13 front wall)
+# Pre-validated safe world coordinates per scene (keep characters in open centers, away from walls/shelves)
 SCENE_SPOTS = {
     "street": [[-1.6, 0.0, 6.8], [1.2, 0.0, 6.6], [-3.6, 0.0, 7.1], [3.2, 0.0, 6.4]],
     "downtown": [[-2.4, 0.0, 6.6], [0.8, 0.0, 6.8], [3.6, 0.0, 6.5], [-4.8, 0.0, 7.0]],
+    "grocery": [[0.2, 0.0, -0.4], [-0.4, 0.0, -2.4], [0.8, 0.0, 1.0], [-0.2, 0.0, -4.2]],
     "shops": [[-4.0, 0.0, 6.4], [-1.8, 0.0, 6.8], [0.8, 0.0, 6.5], [2.8, 0.0, 6.9]],
     "truck": [[1.0, 0.0, 8.2], [-0.8, 0.0, 8.4], [2.4, 0.0, 8.1], [-2.2, 0.0, 8.3]],
     "kitchen": [[1.2, 0.0, 7.6], [2.5, 0.0, 7.6], [0.4, 0.0, 7.8]],
@@ -261,9 +262,10 @@ def generate_v6_story(used_topics, run_mode="short"):
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     shot_target = "24-30" if is_film else "16-20"
     hook_styles = [
+        "Start inside the 1930s Grocery Store (`grocery`) with a bizarre rule about groceries/shopping carts, then spill out to `downtown`!",
         "Start with a mysterious city rule ('In downtown, ...' or 'On Maple Street, ...') — set mainly in `downtown` & `shops`.",
         "Start with a family mystery inside the house ('Never touch the...' / 'My little brother opened...') — set in `bedroom`, `kitchen`, `living`.",
-        "Start with a weird neighborhood rule ('In this town, ...') — set in `street` & `truck`.",
+        "Start with a weird neighborhood rule ('In this town, ...') — set in `street`, `grocery`, & `truck`.",
         "Start with a midnight curfew/alarm warning ('At exactly midnight, ...') — set in `bedroom` -> `street` -> `downtown`.",
     ]
     chosen_style = random.choice(hook_styles)
@@ -295,7 +297,8 @@ EXACT 10-STEP HIT SKELETON:
 
 CONSTRAINTS:
 - Kid-sized fears/wishes ONLY (no grief, aging, death).
-- Central objects/actions MUST be visualizable using our 3D world (`downtown`, `street`, `shops`, `truck`, `kitchen`, `living`, `bedroom`) and props/FX (`umbrella`, `paper`, `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`, `float`, `giant`, `shrink`, `spin`, `jump`, `cover_ears`, `look_hands`, `sleep_bed`).
+- Central objects/actions MUST be visualizable using our 3D worlds (`grocery`, `downtown`, `street`, `shops`, `truck`, `kitchen`, `living`, `bedroom`) and props/FX (`umbrella`, `paper`, `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`, `float`, `giant`, `shrink`, `spin`, `jump`, `cover_ears`, `look_hands`, `sleep_bed`).
+- Make Shot 1 (HOOK) genuinely shocking and specific (under 12 words), and make the TWIST visual (never over-explain in 3 sentences!).
 - Generate {shot_target} fast, punchy shots (`spoken` + `visual_plan` describing what MUST be seen in that shot).
 - Straight ASCII quotes/apostrophes only, numbers as words.
 - {yt_hint}
@@ -331,17 +334,18 @@ SCRIPT SHOTS:
 {json.dumps(numbered, separators=(",", ":"), ensure_ascii=False)}
 
 EXACT ENGINE VOCABULARY:
-- `scene`: `downtown` (city buildings & clock) | `street` (suburban houses) | `shops` | `truck` (ice cream truck) | `kitchen` | `living` | `bedroom`
+- `scene`: `grocery` (1930s corner grocery store & cart) | `downtown` (city buildings & clock) | `street` (suburban houses) | `shops` | `truck` (ice cream truck) | `kitchen` | `living` | `bedroom`
 - `night`: `true` or `false` (keep continuity within the same sequence!)
-- `who`: `kid`, `leo`, `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
+- `who`: `kid` (main hero), `leo`, `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream` (include 1-2 side actors reacting in key shots!)
 - `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
 - `expr2` (optional mid-shot flip on punch word): e.g. `worried` -> `scared`, `sleep` -> `wow`
 - `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears`, `look_hands`, `sleep_bed` (in `bedroom` only)
 - `prop` (MUST match spoken/visual_plan!): `umbrella`, `paper`, `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`
 - `fx` (physical visual gag): `none`, `float`, `giant`, `shrink`, `spin`, `jump`
-- `customMeshes` (optional array of 1-3 custom 3D objects built from primitives to visualize unique story things like portals, glowing orbs, giant books, monster eyes, warning signs!):
+- `customMeshes` (1-3 custom 3D primitives to visualize unique story objects like portals, glowing orbs, monster eyes, warning signs, pedestals):
   `{{"shape": "box"|"sphere"|"cylinder"|"cone"|"torus", "dx": 0.0, "y": 1.2, "dz": 0.8, "s": [0.6, 0.6, 0.6], "col": "#ff3b30", "emissive": "#ff0000", "anim": "float"|"spin"|"pulse"|"rise"}}`
 - `size`: `WS`, `FS`, `MS`, `CU`, `ECU` (use `CU`/`ECU` on hook, price, and twist!)
+- `kick`: `true` on shocking/impact beats (adds camera punch!). `arc`: `18` or `-18` on dramatic/reveal beats (orbits camera!).
 
 Return ONLY valid JSON:
 {{
@@ -513,7 +517,7 @@ def synthesize_and_build_v6_data(raw_story):
             tod_list.append([t0, tod_val])
 
         spots = SCENE_SPOTS[scene]
-        is_indoor_sc = scene in {"kitchen", "living", "bedroom"}
+        is_indoor_sc = scene in {"kitchen", "living", "bedroom", "grocery"}
         x_jitter = 0.0 if is_indoor_sc else round(random.uniform(-1.2, 1.2), 2)
         raw_actors = sh.get("actors") if isinstance(sh.get("actors"), list) else []
         actors_out = []
@@ -550,7 +554,7 @@ def synthesize_and_build_v6_data(raw_story):
 
         lead_a = actors_out[0]
         lead_p = [-4.8, 0.78, 5.55] if lead_a.get("motion") == "sleep_bed" else lead_a["p"]
-        is_indoor = scene in {"kitchen", "living", "bedroom"}
+        is_indoor = scene in {"kitchen", "living", "bedroom", "grocery"}
         size = sh.get("size") if sh.get("size") in VALID_SIZES else ("CU" if si == len(raw_story["shots"]) - 1 else "MS")
         if is_indoor:
             size = "CU"
@@ -558,7 +562,7 @@ def synthesize_and_build_v6_data(raw_story):
             size = "FS"
         sub_h = 0.48 if size in {"CU", "ECU"} else 1.25
         sub_y = 0.78 if lead_a.get("motion") == "sleep_bed" else (1.15 if size in {"CU", "ECU"} else 0.85)
-        indoor_az = -14 if scene == "living" else 0
+        indoor_az = -14 if scene == "living" else (10 if scene == "grocery" else 0)
         truck_az = [-15, 12, -8, 18][si % 4]
         shot_obj = {
             "name": sname,
@@ -571,11 +575,14 @@ def synthesize_and_build_v6_data(raw_story):
             "el": 28 if lead_a.get("motion") == "sleep_bed" else (6 if (is_indoor or scene == "truck") else el_cycle[si % len(el_cycle)]),
             "fov": 54 if is_indoor else (44 if scene == "truck" else (42 if size in {"CU", "ECU"} else 40)),
             "push": 1.06 if size in {"CU", "ECU"} else 1.04,
+            "kick": bool(sh.get("kick", False)),
             "flash": bool(sh.get("flash", False)),
             "scene": scene,
             "night": night,
             "actors": actors_out,
         }
+        if isinstance(sh.get("arc"), (int, float)) and not is_indoor and not ("to" in lead_a):
+            shot_obj["arc"] = max(-25, min(25, int(sh["arc"])))
         if "to" in lead_a and not is_indoor:
             shot_obj["trackTo"] = [lead_a["to"][0], sub_y, lead_a["to"][2], sub_h]
 
