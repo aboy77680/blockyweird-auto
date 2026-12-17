@@ -247,24 +247,25 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
 
 
 def generate_v6_story(used_topics, run_mode="short"):
-    """Stage 1 + Stage 2: Write a unique, non-repetitive Roblox 3D story with custom visual world & props."""
+    """Stage 1: Pure Story Writer; Stage 2: Dedicated Visual Director planning every shot to match the script."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     shot_target = "24-30" if is_film else "16-20"
     hook_styles = [
-        "Start with a mysterious city rule ('In downtown, ...' or 'On Maple Street, ...') — use `downtown` + `shops`!",
-        "Start with a family mystery inside the house ('Never touch the...' / 'My little brother opened...') — use `bedroom`, `kitchen`, `living`!",
-        "Start with a weird neighborhood rule ('In this town, ...') — use `street` + `truck`!",
-        "Start with a midnight curfew/alarm warning ('At exactly midnight, ...') — use `bedroom` -> `street` -> `downtown`!",
+        "Start with a mysterious city rule ('In downtown, ...' or 'On Maple Street, ...') — set mainly in `downtown` & `shops`.",
+        "Start with a family mystery inside the house ('Never touch the...' / 'My little brother opened...') — set in `bedroom`, `kitchen`, `living`.",
+        "Start with a weird neighborhood rule ('In this town, ...') — set in `street` & `truck`.",
+        "Start with a midnight curfew/alarm warning ('At exactly midnight, ...') — set in `bedroom` -> `street` -> `downtown`.",
     ]
     chosen_style = random.choice(hook_styles)
     yt_hint = (
         'Title like "The Midnight Rule Nobody Should Break | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Unique catchy title with 1 emoji + "#Shorts" (DO NOT always start with "In This Town" — vary your titles for YouTube monetization!).'
+        else 'Unique catchy title with 1 emoji + "#Shorts" (DO NOT always start with "In This Town" — vary titles for monetization!).'
     )
 
-    prompt = f"""You write original, high-retention Roblox 3D animated story shorts (avoiding repetitive templates so every video feels fresh for YouTube monetization).
+    writer_prompt = f"""You are a viral Roblox 3D Story Writer (61-short R1_STORY.md hit formula).
+Focus 100% on writing an unforgettable, original story — DO NOT worry about 3D coordinates yet.
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
@@ -272,33 +273,22 @@ DO NOT REPEAT THESE USED TOPICS:
 TODAY'S CREATIVE DIRECTION:
 {chosen_style}
 
-EXACT 10-STEP HIT SKELETON (from R1_STORY.md):
-1. HOOK (Shot 1, 0-4s): Punchy 1-sentence premise (<= 12 words). Show the rule/object immediately!
+EXACT 10-STEP HIT SKELETON:
+1. HOOK (Shot 1, 0-4s): Punchy 1-sentence premise (<= 12 words).
 2. PRICE (Shot 2-3, by 10s): Concrete consequence of breaking it.
-3. EXAMPLES (Shot 4-6): 2-3 vivid examples with townspeople (`maya`, `sam`, `nina`, `ollie`).
+3. EXAMPLES (Shot 4-6): 2-3 vivid examples with townspeople.
 4. ONLY ONE RULE (Shot 7): Clear warning/rule.
 5. WEAK HERO (Shot 8-9): 11yo `kid` got the weirdest/lamest disadvantage.
-6. PLANTED LINE (Shot 10): Mom / Dad / MrsGreen gives a specific clue or warning.
+6. PLANTED LINE (Shot 10): Mom / Dad / MrsGreen gives a specific clue.
 7. CRISIS (Shot 11-15): "Then one day..." — `leo` or `maya` breaks the rule; `kid` rushes to save them! Narrate sound beats ("Knock. Knock. Knock.").
-8. TWIST (Shot 16-18): Everyone else fails, and `kid` wins BECAUSE of that weakness — SHOW it visually!
+8. TWIST (Shot 16-18): `kid` wins BECAUSE of that weakness — SHOW it visually!
 9. CALLBACK (Final shot): Short, punchy deadpan last line.
 
-HIT RULES:
-- Kid-sized fears or wishes ONLY (monsters, weird powers, weakest kid in school, creepy truck, cursed object) — NO grown-up sadness (no grief, aging, death).
-- `scene`: `downtown` (city buildings & clock) | `street` (suburban houses) | `shops` | `truck` | `kitchen` | `living` | `bedroom`
-- `night`: `true` or `false`
-- `who`: `kid`, `leo`, `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
-- `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
-- `expr2` (optional mid-shot flip, e.g. `worried` -> `scared`, `sleep` -> `wow`)
-- `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears`, `look_hands`, `sleep_bed` (in `bedroom` only)
-- `prop` (optional — MUST match what is spoken in that shot!): `umbrella`, `paper` (homework/note), `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`
-- `fx` (optional — physical visual gag!): `none`, `float` (floats upward in the air!), `giant` (grows huge!), `shrink` (shrinks tiny!), `spin` (spins around!), `jump`
-- `size`: `WS`, `FS`, `MS`, `CU`, `ECU`
-
-CRITICAL RULE FOR VISUAL MATCHING:
-- Pick a story rule whose central object/action ACTUALLY EXISTS in our 3D prop/fx list above (e.g., floating/shrinking/growing, umbrellas, homework papers, phones, alarm clocks, pizza, trophies, boxes, ice cream cones, books)! Never write a story about objects we cannot render.
-- Generate {shot_target} fast, punchy shots! Each shot's `spoken` sentence MUST literally match the `scene`, `actors`, `expr`, `expr2`, `prop`, `fx`, and `motion`!
-- Straight ASCII quotes/apostrophes only, numbers as words ("sixty", "three").
+CONSTRAINTS:
+- Kid-sized fears/wishes ONLY (no grief, aging, death).
+- Central objects/actions MUST be visualizable using our 3D world (`downtown`, `street`, `shops`, `truck`, `kitchen`, `living`, `bedroom`) and props/FX (`umbrella`, `paper`, `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`, `float`, `giant`, `shrink`, `spin`, `jump`, `cover_ears`, `look_hands`, `sleep_bed`).
+- Generate {shot_target} fast, punchy shots (`spoken` + `visual_plan` describing what MUST be seen in that shot).
+- Straight ASCII quotes/apostrophes only, numbers as words.
 - {yt_hint}
 
 Return ONLY valid JSON:
@@ -307,29 +297,69 @@ Return ONLY valid JSON:
   "logline": "One sentence summary",
   "shots": [
     {{
-      "scene": "street",
-      "night": true,
-      "spoken": "In this town, the streetlights blink out at midnight.",
-      "size": "WS",
-      "flash": false,
-      "actors": [
-        {{"who": "kid", "expr": "worried", "expr2": "scared", "motion": "walk", "talk": true}},
-        {{"who": "sam", "expr": "scared", "motion": "run", "talk": false}}
-      ]
+      "beat": "hook",
+      "spoken": "At midnight, every alarm clock in downtown starts floating.",
+      "visual_plan": "Nighttime downtown street; kid holds a ringing red alarm clock and floats upward looking scared."
     }}
   ],
   "youtube": {{
     "title": "...",
     "description": "...",
-    "tags": ["roblox story", "in this town", "3d animation", "shorts"]
+    "tags": ["roblox story", "3d animation", "shorts"]
   }}
 }}"""
 
-    res = _call_llm_json(prompt, temperature=0.85, max_tokens=4096)
-    shots = res.get("shots") or []
-    if not isinstance(shots, list) or len(shots) < 10:
-        raise ValueError(f"Story has too few shots ({len(shots)})")
-    return res
+    s1 = _call_llm_json(writer_prompt, temperature=0.88, max_tokens=3000)
+    raw_shots = s1.get("shots") or []
+    if not isinstance(raw_shots, list) or len(raw_shots) < 10:
+        raise ValueError(f"Story Stage 1 has too few shots ({len(raw_shots)})")
+
+    numbered = [{"i": idx, **sh} for idx, sh in enumerate(raw_shots)]
+    director_prompt = f"""You are the dedicated 3D Visual Director for Roblox `v6_code`.
+Read EVERY shot's `spoken` line and `visual_plan`, and direct the exact 3D scene, lighting, characters, props, physical FX, and camera framing so the visuals LITERALLY match the script!
+
+SCRIPT SHOTS:
+{json.dumps(numbered, separators=(",", ":"), ensure_ascii=False)}
+
+EXACT ENGINE VOCABULARY:
+- `scene`: `downtown` (city buildings & clock) | `street` (suburban houses) | `shops` | `truck` (ice cream truck) | `kitchen` | `living` | `bedroom`
+- `night`: `true` or `false` (keep continuity within the same sequence!)
+- `who`: `kid`, `leo`, `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
+- `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
+- `expr2` (optional mid-shot flip on punch word): e.g. `worried` -> `scared`, `sleep` -> `wow`
+- `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears`, `look_hands`, `sleep_bed` (in `bedroom` only)
+- `prop` (MUST match spoken/visual_plan!): `umbrella`, `paper`, `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`
+- `fx` (physical visual gag): `none`, `float`, `giant`, `shrink`, `spin`, `jump`
+- `size`: `WS`, `FS`, `MS`, `CU`, `ECU` (use `CU`/`ECU` on hook, price, and twist!)
+
+Return ONLY valid JSON:
+{{
+  "shots": [
+    {{
+      "i": 0,
+      "scene": "downtown",
+      "night": true,
+      "size": "CU",
+      "actors": [
+        {{"who": "kid", "expr": "worried", "expr2": "scared", "motion": "idle", "prop": "alarm", "fx": "float", "talk": true}}
+      ]
+    }}
+  ]
+}}"""
+
+    s2 = _call_llm_json(director_prompt, temperature=0.55, max_tokens=4096)
+    by_i = {sh.get("i"): sh for sh in (s2.get("shots") or []) if isinstance(sh, dict)}
+    merged_shots = []
+    for item in numbered:
+        sh = dict(item)
+        if item["i"] in by_i:
+            sh.update(by_i[item["i"]])
+        sh["spoken"] = item.get("spoken") or "Watch closely."
+        merged_shots.append(sh)
+
+    s1["shots"] = merged_shots
+    print(f"Stage 2 Visual Director planned {len(merged_shots)} shots", flush=True)
+    return s1
 
 
 def synthesize_and_build_v6_data(raw_story):
