@@ -717,7 +717,7 @@ Return ONLY valid JSON:
         return "\n".join(lines).lstrip()
 
     prompt = coder_prompt
-    for attempt in range(1, 3):
+    for attempt in range(1, 10):
         try:
             res = _call_llm_json(prompt, temperature=0.4, max_tokens=8192)
             look_ts = res.get("look_ts")
@@ -751,8 +751,10 @@ Return ONLY valid JSON:
                 err_msg = ((tsc_res.stdout or "") + "\n" + (tsc_res.stderr or ""))[-1500:]
                 print(f"Custom V6 tsc attempt {attempt} failed:\n{err_msg}", flush=True)
             prompt = f"{coder_prompt}\n\nFIX THESE ERRORS FROM YOUR PREVIOUS ATTEMPT (do NOT write import lines, they are prepended automatically):\n{err_msg}"
+            time.sleep(2)
         except Exception as exc:
             print(f"Custom V6 coder attempt {attempt} warning: {exc}", flush=True)
+            time.sleep(2)
 
     print("Restoring safe auto_roblox fallback files...", flush=True)
     for fn, content in backups.items():
