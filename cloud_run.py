@@ -615,6 +615,94 @@ def synthesize_and_build_v6_data(raw_story):
     }
     save_json(STORY_JSON_PATH, story_data)
     print(f"Built Version 6 story_data.json: {len(shots_out)} shots, {len(words_out)} words, dur={total_dur:.2f}s", flush=True)
+    return story_data
+
+
+def code_custom_v6_video(raw_story, story_data, npx_bin, env_v6):
+    """True Version 6 style: Gemini writes custom set.tsx, takes.ts, and look.ts per story, verified with tsc + gates.ts."""
+    vid_dir = os.path.join(V6_DIR, "src", "videos", VIDEO_ID)
+    files_to_guard = ["set.tsx", "takes.ts", "look.ts"]
+    backups = {}
+    for fn in files_to_guard:
+        with open(os.path.join(vid_dir, fn), "r", encoding="utf-8") as f:
+            backups[fn] = f.read()
+
+    shot_brief = [
+        {"name": s["name"], "t0": s["t0"], "t1": s["t1"], "spoken": s["why"], "scene": s["scene"], "night": s["night"]}
+        for s in story_data["shots"]
+    ]
+
+    coder_prompt = f"""You are a Version 6 Three.js + Remotion Roblox 3D animator (like `04_roblox_day_house`).
+Write BESPOKE `set.tsx`, `takes.ts`, and `look.ts` for THIS specific story so every single shot has custom Three.js props/visuals, character acting, and camera choreography — NOT a generic template!
+
+STORY:
+Title: {raw_story.get('title')}
+Logline: {raw_story.get('logline')}
+End time: {story_data['endReal']}
+Shots (exact `name`, `t0`, `t1`, `spoken`):
+{json.dumps(shot_brief, separators=(",", ":"), ensure_ascii=False)}
+
+EXACT ENGINE IMPORTS & RULES:
+1. `look.ts` must export:
+   - `TOD: [number, Tod][]` (`'rbxsoft' | 'rbxnight' | 'rbxhouse' | 'rbxkitchen'`)
+   - `INTERIOR` (`{{shots: [] as string[], centre: [0,0] as [number,number], pool: [0,0,0] as [number,number,number], lamp: [0,2.3,0] as [number,number,number], lampPt: [0,2.25,0] as [number,number,number], cool: [0,2.2,0] as [number,number,number], warm: [0,2.7,0] as [number,number,number]}}`)
+   - `MOOD = (_f: number) => 0`
+2. `takes.ts` must export `PROPS: Props = {{}}`, `TAKES: Take[]`, `KICKS: Kick[] = []`, `WHIPS: Whip[] = []`, `FLASHES: Flash[] = []`.
+   - `K(time, ['pos:x,y,z,r'], size, az, el, fov, opts)` where `size` is `'ECU'|'CU'|'MS'|'FS'|'WS'`, `opts` has `{{push: 1.06}}` or `{{move: 'dolly'|'arc', lead: 0.0, dur: 1.2}}`.
+   - Every shot name in `shot_brief` MUST have a matching entry in `TAKES` with `name`!
+   - Keep indoor `house` cameras (`kitchen`: `x=0..3, z=7.5..8.5`; `living`: `x=2..3.5, z=8.8..9.5`; `bedroom`: `x=-4.5..-3.5, z=7.2..8.0`) at `CU` with `fov: 54`, `az: 0` (or `-14` in living) so they stay inside the room!
+3. `set.tsx` must export:
+   - `AUDIO: {{voice: string | null; bed: string | null}} = {{voice: 'auto/voice.mp3', bed: {json.dumps(story_data['audio'].get('bed'))}}}`
+   - `useSetData = () => useMats()`
+   - `SetBefore: React.FC<{{d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod}}>`
+   - `SetAfter: React.FC<{{d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod}}> = () => null`
+   - Available world components: `<Suburb lampsOff={{!night}} shops />`, `<Town tod={{night ? 'rbxnight' : 'rbxsoft'}} />`, `<RCar p={{...}} ry={{...}} col="..." />`, `<IceCreamTruck t={{{{p: TP, ry: 0, doors: 1, lights: night ? 1 : 0}}}} />`, `<House h={{{{p: ROOM_P, night}}}} />`, `<Lying ... />`, `<Duvet ... />`, `<Notes ... />`, `<Roblox key={{...}} c={{{{who, p, ry, expr, walk, stepLen, run, sleepwalk, wave, waveT, sit, sitFix, hands, talk, t, blink: true}}}} />`.
+   - Valid `who`: `'kid'|'leo'|'mom'|'dad'|'maya'|'sam'|'nina'|'ollie'|'mrsgreen'|'icecream'`.
+   - Valid `expr`: `'laugh'|'smile'|'grin'|'wow'|'neutral'|'scared'|'angry'|'sad'|'sleep'|'worried'|'trance'`.
+   - Use `SHOT_REAL` / `shotAt(f)` and `MOUTH` from `./mouth` for lip-sync, plus a `FaceKey` `<pointLight>` following the active subject!
+   - Add **custom Three.js meshes/groups** (`<mesh>`, `<boxGeometry>`, `<sphereGeometry>`, `<cylinderGeometry>`, `<coneGeometry>`, etc.) directly in `SetBefore` for THIS story's unique objects/monsters/events!
+
+Return ONLY valid JSON:
+{{"look_ts": "...", "takes_ts": "...", "set_tsx": "..."}}"""
+
+    merged_env = os.environ.copy()
+    merged_env.update(env_v6)
+
+    prompt = coder_prompt
+    for attempt in range(1, 3):
+        try:
+            res = _call_llm_json(prompt, temperature=0.45, max_tokens=8192)
+            look_ts = res.get("look_ts")
+            takes_ts = res.get("takes_ts")
+            set_tsx = res.get("set_tsx")
+            if not (isinstance(look_ts, str) and isinstance(takes_ts, str) and isinstance(set_tsx, str)):
+                raise ValueError("Missing look_ts / takes_ts / set_tsx strings")
+
+            with open(os.path.join(vid_dir, "look.ts"), "w", encoding="utf-8") as f:
+                f.write(look_ts)
+            with open(os.path.join(vid_dir, "takes.ts"), "w", encoding="utf-8") as f:
+                f.write(takes_ts)
+            with open(os.path.join(vid_dir, "set.tsx"), "w", encoding="utf-8") as f:
+                f.write(set_tsx)
+
+            tsc_res = subprocess.run(
+                [npx_bin, "tsc", "-p", f"src/videos/{VIDEO_ID}/tsconfig.json"],
+                cwd=V6_DIR, env=merged_env, capture_output=True, text=True,
+            )
+            if tsc_res.returncode == 0:
+                print(f"Custom Version 6 TypeScript build PASSED (attempt {attempt})", flush=True)
+                return True
+            err_msg = ((tsc_res.stdout or "") + "\n" + (tsc_res.stderr or ""))[-1500:]
+            print(f"Custom V6 tsc attempt {attempt} failed:\n{err_msg}", flush=True)
+            prompt = f"{coder_prompt}\n\nFIX THESE TYPESCRIPT ERRORS FROM YOUR PREVIOUS ATTEMPT:\n{err_msg}"
+        except Exception as exc:
+            print(f"Custom V6 coder attempt {attempt} warning: {exc}", flush=True)
+
+    print("Restoring safe auto_roblox fallback files...", flush=True)
+    for fn, content in backups.items():
+        with open(os.path.join(vid_dir, fn), "w", encoding="utf-8") as f:
+            f.write(content)
+    return False
 
 
 def _call_gemini_vision_json(prompt, image_path):
@@ -794,7 +882,7 @@ def main():
                 time.sleep(4)
 
         shutil.rmtree(PUBLIC_AUTO_DIR, ignore_errors=True)
-        synthesize_and_build_v6_data(raw_story)
+        story_data = synthesize_and_build_v6_data(raw_story)
 
         env_v6 = {
             "VIDEO": VIDEO_ID,
@@ -802,6 +890,7 @@ def main():
             "REMOTION_W": "1280" if is_film else "720",
             "REMOTION_H": "720" if is_film else "1280",
         }
+        code_custom_v6_video(raw_story, story_data, npx_bin, env_v6)
         qa_and_autofix_v6(npx_bin, env_v6)
 
         out_dir = os.path.join(V6_DIR, "out")
