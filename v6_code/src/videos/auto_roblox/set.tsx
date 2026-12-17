@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type {Tod} from '../../engine/look/look';
 import {useMats, type Mats} from '../../engine/kits/grocery/store';
 import {Suburb, RCar} from '../../engine/kits/suburb/suburb';
+import {Town, StreetClock} from '../../engine/kits/downtown/town';
 import {IceCreamTruck} from '../../engine/kits/suburb/icecream';
 import {House, HOUSE} from '../../engine/kits/suburb/house';
 import {Lying, Duvet, Notes} from '../../engine/kits/suburb/bedroom';
@@ -36,7 +37,7 @@ type ShotSpec = {
   name: string;
   t0: number;
   t1: number;
-  scene: 'street' | 'shops' | 'truck' | 'kitchen' | 'living' | 'bedroom';
+  scene: 'street' | 'downtown' | 'shops' | 'truck' | 'kitchen' | 'living' | 'bedroom';
   night?: boolean;
   actors: ActorSpec[];
 };
@@ -235,6 +236,8 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
   const sh = SHOTS.find((s) => s.name === shInfo.name) || SHOTS[0];
   const night = !!sh.night;
   const isHouse = sh.scene === 'kitchen' || sh.scene === 'living' || sh.scene === 'bedroom';
+  const isDowntown = sh.scene === 'downtown';
+  const carCols: string[] = (data as any).carColors || ['#d23b32', '#2f6fc0', '#f1f1ee'];
   const [rx, , rz] = ROOM_P;
   const b = HOUSE.leoBed;
   const bz = rz + (b.z0 + b.z1) / 2;
@@ -353,12 +356,18 @@ export const SetBefore: React.FC<P> = ({f, cam}) => {
           </React.Fragment>
         ))}
       </group>
-      <group visible={!isHouse}>
+      <group visible={!isHouse && !isDowntown}>
         <Suburb lampsOff={!night} shops />
-        <RCar p={[13.5, 0, 9.45]} ry={Math.PI} col="#d23b32" />
-        <RCar p={[-14.5, 0, 9.45]} ry={Math.PI} col="#2f6fc0" />
-        <RCar p={[-2, 0, 15.55]} ry={0} col="#f1f1ee" />
+        <RCar p={[13.5, 0, 9.45]} ry={Math.PI} col={carCols[0]} />
+        <RCar p={[-14.5, 0, 9.45]} ry={Math.PI} col={carCols[1]} />
+        <RCar p={[-2, 0, 15.55]} ry={0} col={carCols[2]} />
         {sh.scene === 'truck' && <IceCreamTruck t={{p: TP, ry: 0, doors: 1, lights: night ? 1 : 0}} />}
+      </group>
+      <group visible={isDowntown}>
+        <Town tod={night ? 'rbxnight' : 'rbxsoft'} />
+        <StreetClock hours={night ? 12 : 9} />
+        <RCar p={[8.5, 0, 9.45]} ry={Math.PI} col={carCols[1]} />
+        <RCar p={[-9.5, 0, 15.55]} ry={0} col={carCols[0]} />
       </group>
       <FaceKey n={sh.name} cam={cam} i={isHouse ? (night ? 1.5 : 0.9) : (night ? 1.8 : 1.0)} />
       {people.map((x) => (

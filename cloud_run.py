@@ -3,6 +3,7 @@ import base64
 import json
 import math
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -25,12 +26,13 @@ VALID_EXPRS = {"laugh", "smile", "grin", "wow", "neutral", "scared", "angry", "s
 VALID_MOTIONS = {"idle", "walk", "run", "sleepwalk", "wave", "sit", "cover_ears", "look_hands", "sleep_bed"}
 VALID_PROPS = {"cone", "notes", "umbrella", "paper", "book", "phone", "pizza", "box", "ball", "trophy", "alarm"}
 VALID_FX = {"none", "float", "giant", "shrink", "spin", "jump"}
-VALID_SCENES = {"street", "shops", "truck", "kitchen", "living", "bedroom"}
+VALID_SCENES = {"street", "downtown", "shops", "truck", "kitchen", "living", "bedroom"}
 VALID_SIZES = {"ECU", "CU", "MS", "FS", "WS"}
 
 # Pre-validated safe world coordinates per scene (keep characters in open room centers, away from x=-2 divider & z=13 front wall)
 SCENE_SPOTS = {
     "street": [[-1.6, 0.0, 6.8], [1.2, 0.0, 6.6], [-3.6, 0.0, 7.1], [3.2, 0.0, 6.4]],
+    "downtown": [[-2.4, 0.0, 6.6], [0.8, 0.0, 6.8], [3.6, 0.0, 6.5], [-4.8, 0.0, 7.0]],
     "shops": [[-4.0, 0.0, 6.4], [-1.8, 0.0, 6.8], [0.8, 0.0, 6.5], [2.8, 0.0, 6.9]],
     "truck": [[1.0, 0.0, 8.2], [-0.8, 0.0, 8.4], [2.4, 0.0, 8.1], [-2.2, 0.0, 8.3]],
     "kitchen": [[1.2, 0.0, 7.6], [2.5, 0.0, 7.6], [0.4, 0.0, 7.8]],
@@ -245,35 +247,45 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
 
 
 def generate_v6_story(used_topics, run_mode="short"):
-    """Stage 1 + Stage 2: Write a Version-6 Roblox 'In this town...' story following R1_STORY.md hit rules."""
+    """Stage 1 + Stage 2: Write a unique, non-repetitive Roblox 3D story with custom visual world & props."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     shot_target = "24-30" if is_film else "16-20"
+    hook_styles = [
+        "Start with a mysterious city rule ('In downtown, ...' or 'On Maple Street, ...') — use `downtown` + `shops`!",
+        "Start with a family mystery inside the house ('Never touch the...' / 'My little brother opened...') — use `bedroom`, `kitchen`, `living`!",
+        "Start with a weird neighborhood rule ('In this town, ...') — use `street` + `truck`!",
+        "Start with a midnight curfew/alarm warning ('At exactly midnight, ...') — use `bedroom` -> `street` -> `downtown`!",
+    ]
+    chosen_style = random.choice(hook_styles)
     yt_hint = (
-        'Title like "In This Town, Never Open The Fridge At Midnight | Roblox 3D Movie" (NO #Shorts).'
+        'Title like "The Midnight Rule Nobody Should Break | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Title with 1 emoji + "#Shorts", e.g. "In This Town, Never Answer The Door At Night 😳 #Shorts".'
+        else 'Unique catchy title with 1 emoji + "#Shorts" (DO NOT always start with "In This Town" — vary your titles for YouTube monetization!).'
     )
 
-    prompt = f"""You write viral 2M-30M view Roblox "In this town..." 3D story shorts for the Version 6 animated-shorts-kit (like "Midnight Ice Cream").
+    prompt = f"""You write original, high-retention Roblox 3D animated story shorts (avoiding repetitive templates so every video feels fresh for YouTube monetization).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
+TODAY'S CREATIVE DIRECTION:
+{chosen_style}
+
 EXACT 10-STEP HIT SKELETON (from R1_STORY.md):
-1. HOOK (Shot 1, 0-4s): "In this town, [strange rule in <= 12 words]." Show the rule or spectacle immediately!
-2. PRICE (Shot 2-3, by 10s): What happens if you break it ("...and never comes back" / concrete price).
-3. EXAMPLES (Shot 4-6): 2-3 vivid, funny examples of townspeople (`maya`, `sam`, `nina`, `ollie`) under this rule.
-4. ONLY ONE RULE (Shot 7): "There is only one rule: NEVER ..."
-5. WEAK HERO (Shot 8-9): "Me? ..." — 11yo `kid` got the WORST / lamest result of the rule.
-6. PLANTED LINE (Shot 10): Mom / Dad / MrsGreen gives a specific warning or trick ("Mom says there is only one way to stop it...").
-7. CRISIS (Shot 11-15): "Then one day..." — `leo` or `maya` breaks the rule; `kid` rushes across `bedroom` -> `kitchen` -> `street`/`shops`/`truck`! Narrate sound beats ("Knock. Knock. Knock.").
-8. TWIST (Shot 16-18): Everyone else fails, and `kid` wins BECAUSE of the weak/lame result or planted line — SHOW it visually!
-9. CALLBACK (Final shot): Short, punchy deadpan last line calling back the rule ("And now I cannot stop humming.").
+1. HOOK (Shot 1, 0-4s): Punchy 1-sentence premise (<= 12 words). Show the rule/object immediately!
+2. PRICE (Shot 2-3, by 10s): Concrete consequence of breaking it.
+3. EXAMPLES (Shot 4-6): 2-3 vivid examples with townspeople (`maya`, `sam`, `nina`, `ollie`).
+4. ONLY ONE RULE (Shot 7): Clear warning/rule.
+5. WEAK HERO (Shot 8-9): 11yo `kid` got the weirdest/lamest disadvantage.
+6. PLANTED LINE (Shot 10): Mom / Dad / MrsGreen gives a specific clue or warning.
+7. CRISIS (Shot 11-15): "Then one day..." — `leo` or `maya` breaks the rule; `kid` rushes to save them! Narrate sound beats ("Knock. Knock. Knock.").
+8. TWIST (Shot 16-18): Everyone else fails, and `kid` wins BECAUSE of that weakness — SHOW it visually!
+9. CALLBACK (Final shot): Short, punchy deadpan last line.
 
 HIT RULES:
-- Kid-sized fears or wishes ONLY (monsters, weird powers, weakest kid in school, creepy truck) — NO grown-up sadness (no grief, aging, death).
-- `scene`: `street` | `shops` | `truck` | `kitchen` | `living` | `bedroom`
+- Kid-sized fears or wishes ONLY (monsters, weird powers, weakest kid in school, creepy truck, cursed object) — NO grown-up sadness (no grief, aging, death).
+- `scene`: `downtown` (city buildings & clock) | `street` (suburban houses) | `shops` | `truck` | `kitchen` | `living` | `bedroom`
 - `night`: `true` or `false`
 - `who`: `kid`, `leo`, `mom`, `dad`, `maya`, `sam`, `nina`, `ollie`, `mrsgreen`, `icecream`
 - `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
@@ -457,6 +469,8 @@ def synthesize_and_build_v6_data(raw_story):
             tod_list.append([t0, tod_val])
 
         spots = SCENE_SPOTS[scene]
+        is_indoor_sc = scene in {"kitchen", "living", "bedroom"}
+        x_jitter = 0.0 if is_indoor_sc else round(random.uniform(-1.2, 1.2), 2)
         raw_actors = sh.get("actors") if isinstance(sh.get("actors"), list) else []
         actors_out = []
         for ai, a in enumerate(raw_actors[:3]):
@@ -467,7 +481,8 @@ def synthesize_and_build_v6_data(raw_story):
             motion = a.get("motion") if a.get("motion") in VALID_MOTIONS else "idle"
             if motion == "sleep_bed" and scene != "bedroom":
                 motion = "idle"
-            p0 = list(spots[ai % len(spots)])
+            base_spot = spots[(ai + si) % len(spots)] if not is_indoor_sc else spots[ai % len(spots)]
+            p0 = [round(base_spot[0] + x_jitter, 2), base_spot[1], base_spot[2]]
             a_obj = {
                 "who": who,
                 "p": p0,
@@ -553,10 +568,12 @@ def synthesize_and_build_v6_data(raw_story):
     scale = float(np.percentile(pos, 95)) if len(pos) else 1.0
     mouth_arr = [round(float(x), 2) for x in np.clip(arr / max(1e-6, scale), 0, 1)]
 
+    car_palette = random.sample(["#d23b32", "#2f6fc0", "#f1f1ee", "#e09f3e", "#3a86ff", "#4d908e", "#9b5de5"], 3)
     story_data = {
         "oldTotal": math.ceil(total_dur * 30),
         "endReal": total_dur,
         "voiceEnd": total_dur,
+        "carColors": car_palette,
         "audio": {"voice": "auto/voice.mp3", "bed": bed_rel},
         "words": words_out,
         "caps": caps_out,
