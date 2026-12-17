@@ -691,10 +691,35 @@ Return ONLY valid JSON:
     merged_env = os.environ.copy()
     merged_env.update(env_v6)
 
+    look_hdr = "import type {Tod} from '../../engine/look/look';\n"
+    takes_hdr = "import {K, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';\n"
+    set_hdr = (
+        "import React from 'react';\n"
+        "import '@react-three/fiber';\n"
+        "import * as THREE from 'three';\n"
+        "import type {Tod} from '../../engine/look/look';\n"
+        "import {useMats, type Mats} from '../../engine/kits/grocery/store';\n"
+        "import {Suburb, RCar} from '../../engine/kits/suburb/suburb';\n"
+        "import {Town, StreetClock} from '../../engine/kits/downtown/town';\n"
+        "import {IceCreamTruck} from '../../engine/kits/suburb/icecream';\n"
+        "import {House, HOUSE} from '../../engine/kits/suburb/house';\n"
+        "import {Lying, Duvet, Notes} from '../../engine/kits/suburb/bedroom';\n"
+        "import {Roblox, robloxPoint, type RWho, type RExpr, type RobloxP} from '../../engine/chars/roblox';\n"
+        "import {shotAt, SHOT_REAL} from '../../engine/core/clock';\n"
+        "import type {Stage} from './stage';\n"
+        "import {ROOM_P, TP} from './solids';\n"
+        "import {TAKES} from './takes';\n"
+        "import {MOUTH} from './mouth';\n"
+    )
+
+    def _strip_imports(src):
+        lines = [ln for ln in src.splitlines() if not re.match(r"^\s*import\s+", ln)]
+        return "\n".join(lines).lstrip()
+
     prompt = coder_prompt
     for attempt in range(1, 3):
         try:
-            res = _call_llm_json(prompt, temperature=0.45, max_tokens=8192)
+            res = _call_llm_json(prompt, temperature=0.4, max_tokens=8192)
             look_ts = res.get("look_ts")
             takes_ts = res.get("takes_ts")
             set_tsx = res.get("set_tsx")
@@ -702,22 +727,30 @@ Return ONLY valid JSON:
                 raise ValueError("Missing look_ts / takes_ts / set_tsx strings")
 
             with open(os.path.join(vid_dir, "look.ts"), "w", encoding="utf-8") as f:
-                f.write(look_ts)
+                f.write(look_hdr + _strip_imports(look_ts))
             with open(os.path.join(vid_dir, "takes.ts"), "w", encoding="utf-8") as f:
-                f.write(takes_ts)
+                f.write(takes_hdr + _strip_imports(takes_ts))
             with open(os.path.join(vid_dir, "set.tsx"), "w", encoding="utf-8") as f:
-                f.write(set_tsx)
+                f.write(set_hdr + _strip_imports(set_tsx))
 
             tsc_res = subprocess.run(
                 [npx_bin, "tsc", "-p", f"src/videos/{VIDEO_ID}/tsconfig.json"],
                 cwd=V6_DIR, env=merged_env, capture_output=True, text=True,
             )
             if tsc_res.returncode == 0:
-                print(f"Custom Version 6 TypeScript build PASSED (attempt {attempt})", flush=True)
-                return True
-            err_msg = ((tsc_res.stdout or "") + "\n" + (tsc_res.stderr or ""))[-1500:]
-            print(f"Custom V6 tsc attempt {attempt} failed:\n{err_msg}", flush=True)
-            prompt = f"{coder_prompt}\n\nFIX THESE TYPESCRIPT ERRORS FROM YOUR PREVIOUS ATTEMPT:\n{err_msg}"
+                gate_probe = subprocess.run(
+                    [npx_bin, "tsx", "--tsconfig", f"src/videos/{VIDEO_ID}/tsconfig.json", "src/engine/check/gates.ts"],
+                    cwd=V6_DIR, env=merged_env, capture_output=True, text=True,
+                )
+                if "GATES:" in (gate_probe.stdout or "") or gate_probe.returncode == 0:
+                    print(f"Custom Version 6 TypeScript + Gates probe PASSED (attempt {attempt})", flush=True)
+                    return True
+                err_msg = ((gate_probe.stdout or "") + "\n" + (gate_probe.stderr or ""))[-1500:]
+                print(f"Custom V6 gates probe attempt {attempt} failed:\n{err_msg}", flush=True)
+            else:
+                err_msg = ((tsc_res.stdout or "") + "\n" + (tsc_res.stderr or ""))[-1500:]
+                print(f"Custom V6 tsc attempt {attempt} failed:\n{err_msg}", flush=True)
+            prompt = f"{coder_prompt}\n\nFIX THESE ERRORS FROM YOUR PREVIOUS ATTEMPT (do NOT write import lines, they are prepended automatically):\n{err_msg}"
         except Exception as exc:
             print(f"Custom V6 coder attempt {attempt} warning: {exc}", flush=True)
 
