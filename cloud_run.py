@@ -172,22 +172,31 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {"responseMimeType": "application/json", "temperature": temperature},
             }
-            req = urllib.request.Request(
-                url,
-                data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=75) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                raw = data["candidates"][0]["content"]["parts"][0]["text"]
-                parsed = _extract_json_text(raw)
-                print(f"LLM JSON via Gemini model: {m}", flush=True)
-                return parsed
-            except Exception as e:
-                print(f"Gemini model {m} failed: {e}", flush=True)
-                last_err = RuntimeError(f"Gemini model {m} failed: {e}")
+            for g_try in range(2):
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=75) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    raw = data["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = _extract_json_text(raw)
+                    print(f"LLM JSON via Gemini model: {m}", flush=True)
+                    return parsed
+                except urllib.error.HTTPError as e:
+                    print(f"Gemini model {m} failed: HTTP {e.code}", flush=True)
+                    last_err = RuntimeError(f"Gemini model {m} failed: HTTP {e.code}")
+                    if e.code in (429, 503) and g_try == 0:
+                        time.sleep(3)
+                        continue
+                    break
+                except Exception as e:
+                    print(f"Gemini model {m} failed: {e}", flush=True)
+                    last_err = RuntimeError(f"Gemini model {m} failed: {e}")
+                    break
 
     if groq_key:
         for gm in _get_groq_models(groq_key):
@@ -648,12 +657,17 @@ EXACT ENGINE IMPORTS & RULES (COPY THESE IMPORTS VERBATIM):
    import type {{Tod}} from '../../engine/look/look';
    ```
    and export `TOD: [number, Tod][]`, `INTERIOR`, and `MOOD = (_f: number) => 0`.
-2. `takes.ts` MUST start with:
+2. `takes.ts` MUST wrap every `K(...)` inside `{{name, why, keys: [K(...)]}}` — NEVER put `K(...)` directly in `TAKES`! Exact pattern:
    ```ts
-   import {{K, type Take, type Kick, type Whip, type Flash, type Props}} from '../../engine/camera/takes_api';
+   export const PROPS: Props = {{}};
+   export const TAKES: Take[] = [
+     {{name: 's0', why: 'hook', keys: [K(0.0, ['pos:-1.5,0.85,6.8,1.2'], 'CU', 12, 6, 42, {{push: 1.06}})]}},
+   ];
+   export const KICKS: Kick[] = [];
+   export const WHIPS: Whip[] = [];
+   export const FLASHES: Flash[] = [];
    ```
-   and export `PROPS: Props = {{}}`, `TAKES: Take[]`, `KICKS: Kick[] = []`, `WHIPS: Whip[] = []`, `FLASHES: Flash[] = []`.
-   - `K(time, ['pos:x,y,z,r'], size, az, el, fov, opts)` where `size` is `'ECU'|'CU'|'MS'|'FS'|'WS'`, `opts` has `{{push: 1.06}}` or `{{move: 'dolly'|'arc', lead: 0.0, dur: 1.2}}`.
+   - `K(...)` takes EXACTLY 6 or 7 arguments: `(time, ['pos:x,y,z,r'], size, az, el, fov, opts)`! Never pass 8 or 9 arguments.
    - Every shot name in `shot_brief` MUST have a matching entry in `TAKES` with `name`!
    - Keep indoor `house` cameras (`kitchen`: `x=0..3, z=7.5..8.5`; `living`: `x=2..3.5, z=8.8..9.5`; `bedroom`: `x=-4.5..-3.5, z=7.2..8.0`) at `CU` with `fov: 54`, `az: 0` (or `-14` in living) so they stay inside the room!
 3. `set.tsx` MUST start with:
