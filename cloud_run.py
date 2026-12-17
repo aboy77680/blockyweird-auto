@@ -642,21 +642,44 @@ End time: {story_data['endReal']}
 Shots (exact `name`, `t0`, `t1`, `spoken`):
 {json.dumps(shot_brief, separators=(",", ":"), ensure_ascii=False)}
 
-EXACT ENGINE IMPORTS & RULES:
-1. `look.ts` must export:
-   - `TOD: [number, Tod][]` (`'rbxsoft' | 'rbxnight' | 'rbxhouse' | 'rbxkitchen'`)
-   - `INTERIOR` (`{{shots: [] as string[], centre: [0,0] as [number,number], pool: [0,0,0] as [number,number,number], lamp: [0,2.3,0] as [number,number,number], lampPt: [0,2.25,0] as [number,number,number], cool: [0,2.2,0] as [number,number,number], warm: [0,2.7,0] as [number,number,number]}}`)
-   - `MOOD = (_f: number) => 0`
-2. `takes.ts` must export `PROPS: Props = {{}}`, `TAKES: Take[]`, `KICKS: Kick[] = []`, `WHIPS: Whip[] = []`, `FLASHES: Flash[] = []`.
+EXACT ENGINE IMPORTS & RULES (COPY THESE IMPORTS VERBATIM):
+1. `look.ts` MUST start with:
+   ```ts
+   import type {{Tod}} from '../../engine/look/look';
+   ```
+   and export `TOD: [number, Tod][]`, `INTERIOR`, and `MOOD = (_f: number) => 0`.
+2. `takes.ts` MUST start with:
+   ```ts
+   import {{K, type Take, type Kick, type Whip, type Flash, type Props}} from '../../engine/camera/takes_api';
+   ```
+   and export `PROPS: Props = {{}}`, `TAKES: Take[]`, `KICKS: Kick[] = []`, `WHIPS: Whip[] = []`, `FLASHES: Flash[] = []`.
    - `K(time, ['pos:x,y,z,r'], size, az, el, fov, opts)` where `size` is `'ECU'|'CU'|'MS'|'FS'|'WS'`, `opts` has `{{push: 1.06}}` or `{{move: 'dolly'|'arc', lead: 0.0, dur: 1.2}}`.
    - Every shot name in `shot_brief` MUST have a matching entry in `TAKES` with `name`!
    - Keep indoor `house` cameras (`kitchen`: `x=0..3, z=7.5..8.5`; `living`: `x=2..3.5, z=8.8..9.5`; `bedroom`: `x=-4.5..-3.5, z=7.2..8.0`) at `CU` with `fov: 54`, `az: 0` (or `-14` in living) so they stay inside the room!
-3. `set.tsx` must export:
+3. `set.tsx` MUST start with:
+   ```tsx
+   import React from 'react';
+   import '@react-three/fiber';
+   import * as THREE from 'three';
+   import type {{Tod}} from '../../engine/look/look';
+   import {{useMats, type Mats}} from '../../engine/kits/grocery/store';
+   import {{Suburb, RCar}} from '../../engine/kits/suburb/suburb';
+   import {{Town, StreetClock}} from '../../engine/kits/downtown/town';
+   import {{IceCreamTruck}} from '../../engine/kits/suburb/icecream';
+   import {{House, HOUSE}} from '../../engine/kits/suburb/house';
+   import {{Lying, Duvet, Notes}} from '../../engine/kits/suburb/bedroom';
+   import {{Roblox, robloxPoint, type RWho, type RExpr, type RobloxP}} from '../../engine/chars/roblox';
+   import {{shotAt, SHOT_REAL}} from '../../engine/core/clock';
+   import type {{Stage}} from './stage';
+   import {{ROOM_P, TP}} from './solids';
+   import {{TAKES}} from './takes';
+   import {{MOUTH}} from './mouth';
+   ```
+   and export:
    - `AUDIO: {{voice: string | null; bed: string | null}} = {{voice: 'auto/voice.mp3', bed: {json.dumps(story_data['audio'].get('bed'))}}}`
    - `useSetData = () => useMats()`
    - `SetBefore: React.FC<{{d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod}}>`
    - `SetAfter: React.FC<{{d: Mats; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod}}> = () => null`
-   - Available world components: `<Suburb lampsOff={{!night}} shops />`, `<Town tod={{night ? 'rbxnight' : 'rbxsoft'}} />`, `<RCar p={{...}} ry={{...}} col="..." />`, `<IceCreamTruck t={{{{p: TP, ry: 0, doors: 1, lights: night ? 1 : 0}}}} />`, `<House h={{{{p: ROOM_P, night}}}} />`, `<Lying ... />`, `<Duvet ... />`, `<Notes ... />`, `<Roblox key={{...}} c={{{{who, p, ry, expr, walk, stepLen, run, sleepwalk, wave, waveT, sit, sitFix, hands, talk, t, blink: true}}}} />`.
    - Valid `who`: `'kid'|'leo'|'mom'|'dad'|'maya'|'sam'|'nina'|'ollie'|'mrsgreen'|'icecream'`.
    - Valid `expr`: `'laugh'|'smile'|'grin'|'wow'|'neutral'|'scared'|'angry'|'sad'|'sleep'|'worried'|'trance'`.
    - Use `SHOT_REAL` / `shotAt(f)` and `MOUTH` from `./mouth` for lip-sync, plus a `FaceKey` `<pointLight>` following the active subject!
