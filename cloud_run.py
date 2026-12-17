@@ -23,18 +23,19 @@ NTFY_TOPIC = "blockyweird-ammar-alerts"
 VALID_CHARS = {"kid", "mom", "dad", "leo", "maya", "sam", "nina", "ollie", "mrsgreen", "icecream"}
 VALID_EXPRS = {"laugh", "smile", "grin", "wow", "neutral", "scared", "angry", "sad", "sleep", "worried", "trance"}
 VALID_MOTIONS = {"idle", "walk", "run", "sleepwalk", "wave", "sit", "cover_ears", "look_hands", "sleep_bed"}
-VALID_PROPS = {"cone", "notes"}
+VALID_PROPS = {"cone", "notes", "umbrella", "paper", "book", "phone", "pizza", "box", "ball", "trophy", "alarm"}
+VALID_FX = {"none", "float", "giant", "shrink", "spin", "jump"}
 VALID_SCENES = {"street", "shops", "truck", "kitchen", "living", "bedroom"}
 VALID_SIZES = {"ECU", "CU", "MS", "FS", "WS"}
 
-# Pre-validated safe world coordinates per scene (keep characters on floor, away from walls/cars)
+# Pre-validated safe world coordinates per scene (keep characters in open room centers, away from x=-2 divider & z=13 front wall)
 SCENE_SPOTS = {
     "street": [[-1.6, 0.0, 6.8], [1.2, 0.0, 6.6], [-3.6, 0.0, 7.1], [3.2, 0.0, 6.4]],
     "shops": [[-4.0, 0.0, 6.4], [-1.8, 0.0, 6.8], [0.8, 0.0, 6.5], [2.8, 0.0, 6.9]],
     "truck": [[1.0, 0.0, 8.2], [-0.8, 0.0, 8.4], [2.4, 0.0, 8.1], [-2.2, 0.0, 8.3]],
-    "kitchen": [[1.2, 0.0, 7.4], [2.5, 0.0, 7.5], [0.3, 0.0, 7.7], [3.1, 0.0, 7.8]],
-    "living": [[1.8, 0.0, 9.1], [3.1, 0.0, 9.2], [1.1, 0.0, 9.5], [2.5, 0.0, 9.6]],
-    "bedroom": [[-4.5, 0.0, 7.3], [-3.5, 0.0, 7.5], [-5.1, 0.0, 7.8], [-3.7, 0.0, 8.0]],
+    "kitchen": [[1.2, 0.0, 7.6], [2.5, 0.0, 7.6], [0.4, 0.0, 7.8]],
+    "living": [[2.5, 0.0, 8.8], [3.6, 0.0, 8.8], [1.8, 0.0, 9.0]],
+    "bedroom": [[-4.4, 0.0, 7.2], [-3.6, 0.0, 7.4]],
 }
 
 
@@ -278,11 +279,13 @@ HIT RULES:
 - `expr`: `laugh`, `smile`, `grin`, `wow`, `neutral`, `scared`, `angry`, `sad`, `sleep`, `worried`, `trance`
 - `expr2` (optional mid-shot flip, e.g. `worried` -> `scared`, `sleep` -> `wow`)
 - `motion`: `idle`, `walk`, `run`, `sleepwalk`, `wave`, `sit`, `cover_ears`, `look_hands`, `sleep_bed` (in `bedroom` only)
-- `prop` (optional): `cone`, `notes`
+- `prop` (optional — MUST match what is spoken in that shot!): `umbrella`, `paper` (homework/note), `book`, `phone`, `pizza`, `box`, `ball`, `trophy`, `alarm`, `cone`, `notes`
+- `fx` (optional — physical visual gag!): `none`, `float` (floats upward in the air!), `giant` (grows huge!), `shrink` (shrinks tiny!), `spin` (spins around!), `jump`
 - `size`: `WS`, `FS`, `MS`, `CU`, `ECU`
 
-RULES:
-- Generate {shot_target} fast, punchy shots! Each shot has 1-2 short spoken sentences (`spoken`) that directly match `scene`, `actors`, `expr`, `expr2`, `prop`, and `motion`!
+CRITICAL RULE FOR VISUAL MATCHING:
+- Pick a story rule whose central object/action ACTUALLY EXISTS in our 3D prop/fx list above (e.g., floating/shrinking/growing, umbrellas, homework papers, phones, alarm clocks, pizza, trophies, boxes, ice cream cones, books)! Never write a story about objects we cannot render.
+- Generate {shot_target} fast, punchy shots! Each shot's `spoken` sentence MUST literally match the `scene`, `actors`, `expr`, `expr2`, `prop`, `fx`, and `motion`!
 - Straight ASCII quotes/apostrophes only, numbers as words ("sixty", "three").
 - {yt_hint}
 
@@ -477,6 +480,8 @@ def synthesize_and_build_v6_data(raw_story):
                 a_obj["expr2"] = a["expr2"]
             if a.get("prop") in VALID_PROPS:
                 a_obj["prop"] = a["prop"]
+            if a.get("fx") in VALID_FX and a["fx"] != "none":
+                a_obj["fx"] = a["fx"]
             if motion in {"walk", "run", "sleepwalk"}:
                 dx = 1.4 if ai % 2 == 0 else -1.4
                 a_obj["to"] = [round(p0[0] + dx, 2), p0[1], p0[2]]
@@ -487,17 +492,14 @@ def synthesize_and_build_v6_data(raw_story):
         lead_a = actors_out[0]
         lead_p = [-4.8, 0.78, 5.55] if lead_a.get("motion") == "sleep_bed" else lead_a["p"]
         is_indoor = scene in {"kitchen", "living", "bedroom"}
-        is_tight_room = scene in {"living", "bedroom"}
         size = sh.get("size") if sh.get("size") in VALID_SIZES else ("CU" if si == len(raw_story["shots"]) - 1 else "MS")
-        if is_tight_room:
+        if is_indoor:
             size = "CU"
-        elif is_indoor and size in {"WS", "FS"}:
-            size = "MS"
         if scene == "truck" and size == "WS":
             size = "FS"
         sub_h = 0.48 if size in {"CU", "ECU"} else 1.25
         sub_y = 0.78 if lead_a.get("motion") == "sleep_bed" else (1.15 if size in {"CU", "ECU"} else 0.85)
-        indoor_az = [8, -8, 6, -6, 10, -10][si % 6]
+        indoor_az = -14 if scene == "living" else 0
         truck_az = [-15, 12, -8, 18][si % 4]
         shot_obj = {
             "name": sname,
@@ -508,7 +510,7 @@ def synthesize_and_build_v6_data(raw_story):
             "size": size,
             "az": indoor_az if is_indoor else (truck_az if scene == "truck" else az_cycle[si % len(az_cycle)]),
             "el": 28 if lead_a.get("motion") == "sleep_bed" else (6 if (is_indoor or scene == "truck") else el_cycle[si % len(el_cycle)]),
-            "fov": 52 if is_indoor else (44 if scene == "truck" else (42 if size in {"CU", "ECU"} else 40)),
+            "fov": 54 if is_indoor else (44 if scene == "truck" else (42 if size in {"CU", "ECU"} else 40)),
             "push": 1.06 if size in {"CU", "ECU"} else 1.04,
             "flash": bool(sh.get("flash", False)),
             "scene": scene,
@@ -645,9 +647,7 @@ def qa_and_autofix_v6(npx_bin, env_v6):
 
     qa_dir = os.path.join(PUBLIC_AUTO_DIR, "qa")
     os.makedirs(qa_dir, exist_ok=True)
-    n_sh = len(shots)
-    key_idxs = sorted({0, max(0, n_sh // 3), max(0, (2 * n_sh) // 3), max(0, n_sh - 1)})
-    sample_shots = [shots[i] for i in key_idxs]
+    sample_shots = shots[:20]
     stills = []
     for idx, sh in enumerate(sample_shots):
         mid_f = max(0, int(round(((sh["t0"] + sh["t1"]) * 0.5) * 30)))
