@@ -329,10 +329,11 @@ def generate_blocky_script(used_topics, run_mode="short"):
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     shot_target = "22-26" if is_film else "12-15"
     hook_styles = [
-        "Start in the `plaza` with a mysterious box/sign rule (like 'FREE CASH — TAKE WHAT YOU NEED' or 'DO NOT PRESS').",
-        "Start with a weird physical town rule ('In this town, every time you...') that people exploit in `classroom`, `office`, and `street`.",
-        "Start with a bizarre contest or ban by `mayor` / `boss` where the greedy `villain` tries to cheat.",
-        "Start inside `living_room` / `bedroom` with an absurd rule that explodes into chaos in `plaza` and `clinic`.",
+        "ARCHETYPE A (Mystery Object in `plaza` or `park`): A strange glowing machine/chest/kiosk appears with a bold rule sign. Townspeople test it honestly until someone gets greedy and triggers an absurd twist!",
+        "ARCHETYPE B (Weird Town Physics Law): Every time someone does a normal habit (sneezing, complimenting, dancing, dropping coins) in `street`, `cafe`, or `park`, something hilarious happens. Show 3 escalating reactions + unexpected wholesome or ironic twist!",
+        "ARCHETYPE C (School / Office Chaos): In `classroom` or `office`, `teacher` or `boss` announces a bizarre new rule or gadget. `kid`/`worker` exploits a clever loophole while `gamer`/`noob` accidentally causes chaos — ends with `PROMOTED!` or `DETENTION!` or funny karma!",
+        "ARCHETYPE D (Friendly Rivalry / Contest): Two rivals (`boy` vs `girl`, or `chef` vs `gamer`) compete in `cafe` or `rooftop` over a weird prize/trophy. Shortcuts backfire comically and the unexpected underdog wins!",
+        "ARCHETYPE E (Rooftop / Clinic Mishap): A character tries a DIY shortcut or weird invention in `living_room`/`rooftop`, ends up at `clinic` or `plaza` with `doctor`/`mayor`, and learns a hilarious lesson (`NEVER AGAIN!` or `GENIUS!`)!",
     ]
     chosen_style = random.choice(hook_styles)
     yt_hint = (
@@ -341,20 +342,23 @@ def generate_blocky_script(used_topics, run_mode="short"):
         else 'Unique catchy title with 1 emoji + "#Shorts" (vary titles — do NOT always start with "In This Town").'
     )
 
-    stage1_prompt = f"""You write viral 3D blocky comedy story shorts (like "Free Cash Box" & "Clap Town") in English.
+    stage1_prompt = f"""You write original, varied 3D blocky comedy story shorts in English (high retention, safe for YouTube monetization — NEVER repeat the same plot or ending).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
-TODAY'S CREATIVE DIRECTION:
+TODAY'S ARCHETYPE (FOLLOW THIS FRESH STRUCTURE, DO NOT DEFAULT TO COP+VILLAIN UNLESS ARCHETYPE CALLS FOR IT):
 {chosen_style}
 
-EXACT 10-STEP HIT SKELETON:
-1. HOOK (Shot 1-2, 0-4s): Punchy rule or weird object in the world (<= 12 words).
-2. EXAMPLES (Shot 3-6): 2-3 vivid examples of townspeople (`worker`, `kid`, `girl`, `boy`) following or testing the rule honestly.
-3. GREEDY/SMART-ALECK TURN (Shot 7-11): `villain` (or a greedy character) gets a lightbulb idea and tries to exploit/steal/cheat!
-4. ESCALATION (Shot 12-15): Chaos erupts, `cop` / `mayor` / `teacher` intervenes!
-5. TWIST & CALLBACK (Final 2-3 shots): Instant karma / deadpan reveal (`FAKE!`, `BUSTED!`, `DENIED!`) + funny callback!
+PACING SKELETON:
+1. HOOK (Shot 1-2, 0-5s): Punchy rule, weird gadget, or problem right in frame!
+2. BUILDUP (Shot 3-6): 2-3 clear visual examples with different characters (`worker`, `kid`, `girl`, `boy`, `chef`, `gamer`, `teacher`, `doctor`).
+3. ESCALATION (Shot 7-11): Someone tries a clever loophole, shortcut, or overdoes it — tension/comedy rises!
+4. CLIMAX & TWIST (Final 3-4 shots): Big physical reaction + punchy payoff (`PROMOTED!`, `SOLD OUT!`, `WRONG BUTTON!`, `PLOT TWIST!`, `BUSTED!`, or speech-bubble punchline) + funny callback!
+
+CUSTOM 3D PROPS RULE (CRITICAL):
+- Built-in props you ALREADY have: `box`, `sign`, `money`, `bulb`, `phone`, `book`, `paper`, `cup`, `pizza`, `trophy`, `gavel`, `mic`, `balloon`, `cake`, `alarm`, `laptop`, `ball`, `car`, `chicken`, `rooster`, `dog`, `cat`, `tv`, `table`, `chair`, `podium`, `bed`, `tree`, `rock`, `sword`.
+- If your story needs 1-3 special hero objects or set pieces NOT in that list (e.g. `giant_donut`, `vending_machine`, `magic_toaster`, `neon_arch`, `gold_crown`, `portal_gate`), declare them in `"custom_props"` so our Sculta-3D modeler builds exact `.glb` 3D models for them! Never write unrenderable invisible things like "handcuffs" or "underground vault".
 
 RULES (CRITICAL FOR 45-60 SECOND STORYTELLING LIKE "THE FREE MONEY BOX"):
 - Generate {shot_target} shots. Total narration MUST be 115-150 words (for Shorts) or 220-280 words (for Films) so the video is 45-60 seconds long — NEVER write tiny 2-word filler shots like "So light!" or "I'm strong!"!
@@ -371,6 +375,9 @@ Return ONLY valid JSON:
 {{
   "title": "Short 3-5 word title",
   "logline": "One sentence summary",
+  "custom_props": [
+    {{"name": "mystery_kiosk", "desc": "bright red kiosk with glowing cyan screen and gold button, ~1.2m tall"}}
+  ],
   "cast": {{
     "hero": {{"preset": "kid"}},
     "worker": {{"preset": "worker"}},
@@ -418,15 +425,29 @@ def build_sculta_assets(raw_story):
     notes = " | ".join(
         str(sh.get("visual_note") or "") for sh in (raw_story.get("shots") or [])[:5]
     )[:500]
+    requested = raw_story.get("custom_props") if isinstance(raw_story.get("custom_props"), list) else []
+    req_lines = []
+    for rp in requested[:3]:
+        if isinstance(rp, dict) and rp.get("name"):
+            nm = re.sub(r"[^a-zA-Z0-9_]", "", str(rp["name"]))[:24]
+            ds = str(rp.get("desc") or nm)[:120]
+            if nm:
+                req_lines.append(f"- `{nm}`: {ds}")
+    if not req_lines:
+        req_lines = [
+            "- `hero_prop`: key story object (~0.7-1.2m tall, matching the visual notes).",
+            "- `set_piece`: background set prop (~1.8-2.8m tall, matching the setting).",
+        ]
+    req_block = "\n".join(req_lines)
 
     prompt = f"""You are a 3D modeler using Sculta-Pipe (Z-up, meters, watertight).
-Create 2 custom 3D models for this animated short:
+Build these EXACT custom 3D models needed by the story:
 Title: "{title}"
 Logline: "{logline}"
 Visual notes: {notes}
 
-1. `hero_prop`: key story object (~0.6-1.2m tall, e.g. vending machine, glowing trophy pedestal, treasure chest, magic toaster, weird kiosk).
-2. `set_piece`: background set prop (~1.8-3.0m tall, e.g. town archway, cafe neon counter, park statue, rooftop antenna/billboard).
+MODELS TO BUILD:
+{req_block}
 
 SCULTA-PIPE SYNTAX (STRICT):
 - Primitives: `box(sx,sy,sz)`, `cyl(r,h,segs=24)`, `cone(r0,r1,h,segs=24)`, `sphere(r,segs=20)`, `torus(R,r,segs=24)`
@@ -455,7 +476,7 @@ Return ONLY valid JSON:
 
     prefix = _sculta_cmd_prefix()
     raw_items = res if isinstance(res, list) else (res.get("assets") if isinstance(res, dict) else [])
-    for item in (raw_items if isinstance(raw_items, list) else [])[:2]:
+    for item in (raw_items if isinstance(raw_items, list) else [])[:3]:
         if not isinstance(item, dict):
             continue
         aname = re.sub(r"[^a-zA-Z0-9_]", "", str(item.get("name") or ""))[:24]
@@ -523,7 +544,11 @@ def direct_blocky_story(s1, shot_timings, custom_assets=None):
         custom_hint = ""
         if custom_assets:
             names = ", ".join(custom_assets.keys())
-            custom_hint = f"\n- CUSTOM SCULTA 3D ASSETS AVAILABLE ({names}): place them via `{{\"type\": \"glb\", \"asset\": \"<name>\", \"fallback\": \"box\", \"at\": [0, 0, 8.2], \"scale\": 1.0}}` in matching shots (use `hero_prop` for key story object shots, `set_piece` for wide/establishing shots)!"
+            custom_hint = (
+                f"\n- CUSTOM SCULTA 3D ASSETS AVAILABLE ({names}):\n"
+                f"  Place them in matching shots via `{{\"type\": \"glb\", \"asset\": \"<name>\", \"fallback\": \"box\", \"at\": [0, 0, 7.5], \"scale\": 1.0, \"anim\": \"hover\"}}` "
+                f"(optional `anim`: `\"bob\"`, `\"spin\"`, `\"hover\"`, `\"pulse\"` to animate in Three.js! Characters can also `hold` one via `\"hold\": {{\"type\": \"glb\", \"asset\": \"<name>\", \"scale\": 0.45}}`)."
+            )
 
         stage2_prompt = f"""You are the Visual Director for `blocky-shorts`. Voice-over is ALREADY recorded and timed (`dur_sec` is the exact length of each shot in seconds).
 Choreograph EVERY shot so the 3D props, signs, speech bubbles, stamps, icons, expressions, and camera LITERALLY show what `lines` and `visual_note` describe and fit within `dur_sec`!
@@ -688,6 +713,10 @@ def sanitize_blocky_story(raw, run_mode="short"):
                 a_out["expr"] = acfg["expr"]
             if acfg.get("hold") in VALID_PROPS:
                 a_out["hold"] = acfg["hold"]
+            elif isinstance(acfg.get("hold"), dict) and acfg["hold"].get("type") == "glb" and acfg["hold"].get("asset"):
+                ha = re.sub(r"[^a-zA-Z0-9_]", "", str(acfg["hold"]["asset"]))[:24]
+                if ha:
+                    a_out["hold"] = {"type": "glb", "asset": ha, "fallback": "box", "scale": round(max(0.25, min(1.2, _to_float(acfg["hold"].get("scale"), 0.45))), 2)}
             face_val = acfg.get("face")
             if isinstance(face_val, (int, float)) and not isinstance(face_val, bool):
                 a_out["face"] = face_val
@@ -832,6 +861,8 @@ def sanitize_blocky_story(raw, run_mode="short"):
                 p_obj["scale"] = round(max(0.4, min(2.5, _to_float(pr["scale"], 1.0))), 2)
             if "yaw" in pr:
                 p_obj["yaw"] = round(_to_float(pr["yaw"], 0.0), 1)
+            if pr.get("anim") in {"bob", "spin", "hover", "pulse"}:
+                p_obj["anim"] = pr["anim"]
             props_out.append(p_obj)
 
         sh_out = {

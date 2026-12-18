@@ -441,7 +441,16 @@ function stageFrame(t) {
   for (const c of NPCS) c.root.visible = false;
   if (sh.walkers) evalWalkers(sh.walkers, t, sh.set, sh.crowd ? sh.crowd.members.length : 0);
   if (sh.crowd) evalCrowd(sh.crowd, t);
-  for (const p of sh.props) { let pos = p.pos.clone(); if (p.mv) { const k = E.inout(inv(p.mv.t0, p.mv.t0 + p.mv.dur, t)); pos.lerp(p.mv.to, k); } p.pr.obj.position.copy(pos); p.pr.obj.rotation.y = deg(p.yaw); p.pr.obj.visible = true; p.pr.update?.(t); }
+  for (const p of sh.props) {
+    let pos = p.pos.clone();
+    if (p.mv) { const k = E.inout(inv(p.mv.t0, p.mv.t0 + p.mv.dur, t)); pos.lerp(p.mv.to, k); }
+    let yaw = deg(p.yaw);
+    if (p.spec.anim === 'bob' || p.spec.bob) pos.y += Math.sin(t * 3.5) * 0.16 + 0.16;
+    if (p.spec.anim === 'spin' || p.spec.spin) yaw += t * 1.8;
+    if (p.spec.anim === 'hover') { pos.y += Math.sin(t * 3.0) * 0.14 + 0.18; yaw += t * 1.2; }
+    if (p.spec.anim === 'pulse') { const sc = (p.spec.scale || 1) * (1 + Math.sin(t * 5) * 0.08); p.pr.obj.scale.setScalar(sc); }
+    p.pr.obj.position.copy(pos); p.pr.obj.rotation.y = yaw; p.pr.obj.visible = true; p.pr.update?.(t);
+  }
   sh.set.update?.(t);
   for (const A of Object.values(sh.actors)) A.held?.update?.(t);
   // 3D bulbs
