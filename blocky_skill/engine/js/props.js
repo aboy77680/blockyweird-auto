@@ -37,6 +37,24 @@ export const PROPS = {
   rock() { const g = new THREE.Group(); const s = sph(1, M('#8d9097', { flatShading: true }), 0, .5, 0, g, 6); s.scale.set(1.2, .7, 1); return { obj: g }; },
   sword() { const g = new THREE.Group(); box(.12, 2.0, .04, M('#d9dde2', { metalness: .9, roughness: .2 }), 0, 1.2, 0, g); box(.6, .1, .12, M('#f2c230', { metalness: .7 }), 0, .2, 0, g); cyl(.06, .06, .4, M('#5a3216'), 0, 0, 0, g, 8); return { obj: g, hold: { pos: [0, -.1, .2], rot: [-1.57, 0, 0] } }; },
 };
+export const GLB_ASSETS = {};
+PROPS.glb = (o = {}) => {
+  const src = GLB_ASSETS[o.asset];
+  if (!src) {
+    if (o.fallback && PROPS[o.fallback]) return PROPS[o.fallback](o);
+    return null;
+  }
+  const root = new THREE.Group();
+  const clone = src.clone(true);
+  const bb = new THREE.Box3().setFromObject(clone);
+  if (!bb.isEmpty()) {
+    const cx = (bb.min.x + bb.max.x) * 0.5;
+    const cz = (bb.min.z + bb.max.z) * 0.5;
+    clone.position.set(-cx, -bb.min.y, -cz);
+  }
+  root.add(clone);
+  return { obj: root, hold: { pos: [0, 0, .35], rot: [0, 0, 0] } };
+};
 export const PROP_NAMES = Object.keys(PROPS);
 export function makeProp(type, o = {}) {
   const f = PROPS[type]; if (!f) return null;

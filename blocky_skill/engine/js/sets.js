@@ -234,5 +234,86 @@ export const SETS = {
     ground(g, 80, M(c1, { roughness: 1 }));
     return { group: g, interior: false, spots: { center: { pos: [0, 0, 4] }, left: { pos: [-3, 0, 4], yaw: 20 }, right: { pos: [3, 0, 4], yaw: -20 } }, crowd: { center: [0, 0, 14], yaw: 180 }, setMood() { }, noSky: true };
   },
+  park() {
+    const g = new THREE.Group(), lights = [];
+    ground(g, 160, M('#62ab48', { roughness: .95 }));
+    box(5.6, .06, 90, M('#d4c2a3', { roughness: .9 }), 0, .03, 0, g);
+    box(24, .05, 5.2, M('#d4c2a3', { roughness: .9 }), 0, .025, 2.5, g);
+    // central fountain
+    cyl(2.8, 3.0, .5, M('#c7ccd4', { roughness: .8 }), 0, .25, -4, g, 20);
+    cyl(2.3, 2.3, .55, M('#4aa8e0', { roughness: .2 }), 0, .26, -4, g, 20);
+    cyl(.45, .6, 1.4, M('#b8bec7', { roughness: .75 }), 0, .8, -4, g, 12);
+    // benches & lamp posts along path
+    bench(g, -4.6, 2.5, Math.PI / 2);
+    bench(g, 4.6, 2.5, -Math.PI / 2);
+    lampPost(g, -4.2, -1.5, lights);
+    lampPost(g, 4.2, -1.5, lights);
+    lampPost(g, -4.2, 8.5, lights);
+    lampPost(g, 4.2, 8.5, lights);
+    for (const [x, z, s] of [[-11, -6, 1.2], [11, -6, 1.15], [-13, 4, 1.0], [13, 5, 1.25], [-9, -15, 1.3], [9, -15, 1.2]]) {
+      roundTree(g, x, z, s);
+    }
+    hills(g, 46, '#4c9438');
+    return {
+      group: g, interior: false, walkZone: [-10, 10, -2, 12],
+      spots: { center: { pos: [0, 0, 2.5] }, left: { pos: [-2.4, 0, 2.5], yaw: 25 }, right: { pos: [2.4, 0, 2.5], yaw: -25 }, bench_l: { pos: [-4.6, 0, 2.5], yaw: 90, seat: .8 }, bench_r: { pos: [4.6, 0, 2.5], yaw: -90, seat: .8 } },
+      crowd: { center: [0, 0, 11], yaw: 180 },
+      setMood(m) { lampsMood(lights, m); },
+    };
+  },
+  cafe() {
+    const g = new THREE.Group();
+    room(g, 22, 10, 18, { wall: '#f2dec2', floor: '#a6764c' });
+    const winMood = windowPane(4.4, 3.2, g, -6.5, 4.5, -8.85);
+    // counter & espresso machine at back
+    box(9.5, 1.4, 1.8, M('#5e3d28', { roughness: .7 }), 0, .7, -5.5, g);
+    box(9.8, .12, 2.0, M('#e6ddd0', { roughness: .4 }), 0, 1.45, -5.5, g);
+    box(1.4, .9, .9, M('#b8bfc7', { metalness: .6, roughness: .3 }), -1.5, 1.95, -5.5, g);
+    // menu board
+    const mb = box(5.5, 2.2, .12, M('#282b30', { roughness: .9 }), 0, 4.4, -8.8, g);
+    const mtxt = textPlane(4.8, 1.5, (ctx, w, h) => { ctx.fillStyle = '#282b30'; ctx.fillRect(0, 0, w, h); fitText(ctx, ['CAFE MENU'], w, h, { color: '#ffe5a3', maxSize: 72 }); }, { emissiveI: .25 });
+    mtxt.position.set(0, 4.4, -8.72); g.add(mtxt);
+    // cafe tables + chairs
+    for (const tx of [-4.2, 4.2]) {
+      cyl(.9, .9, .1, M('#ebd7bd'), tx, 1.15, 2.2, g, 16);
+      cyl(.08, .12, 1.1, M('#33363b'), tx, .55, 2.2, g, 10);
+      box(.9, .12, .9, M('#7d4f32'), tx - 1.5, .75, 2.2, g);
+      box(.9, .12, .9, M('#7d4f32'), tx + 1.5, .75, 2.2, g);
+    }
+    const ls = interiorLights(g, [[0, 8.2, 0], [-5, 8.2, -3], [5, 8.2, -3]]);
+    return {
+      group: g, interior: true,
+      spots: { center: { pos: [0, 0, 2.5] }, left: { pos: [-2.6, 0, 2.5], yaw: 20 }, right: { pos: [2.6, 0, 2.5], yaw: -20 }, counter: { pos: [0, 0, -3.5], yaw: 180 }, table_l: { pos: [-5.7, 0, 2.2], yaw: 90, seat: .82 }, table_r: { pos: [5.7, 0, 2.2], yaw: -90, seat: .82 } },
+      crowd: { center: [0, 0, 7.5], yaw: 180 },
+      setMood(m) { winMood(m); for (const l of ls) l.intensity = m === 'night' ? 30 : 22; },
+    };
+  },
+  rooftop() {
+    const g = new THREE.Group(), lights = [];
+    // main rooftop deck
+    box(24, 1.0, 20, M('#9fa5ad', { roughness: .9 }), 0, -.5, 0, g);
+    // parapet walls
+    box(24.4, 1.3, .5, M('#7c828a'), 0, .65, -9.8, g);
+    box(.5, 1.3, 20, M('#7c828a'), -11.8, .65, 0, g);
+    box(.5, 1.3, 20, M('#7c828a'), 11.8, .65, 0, g);
+    // AC unit & rooftop water tower / antenna
+    box(2.6, 1.8, 1.8, M('#c2c8d1', { metalness: .3, roughness: .6 }), -7.5, .9, -6.5, g);
+    cyl(1.6, 1.6, 2.4, M('#8a5c3a'), 7.5, 3.6, -6.5, g, 14);
+    for (const [lx, lz] of [[6.6, -7.4], [8.4, -7.4], [6.6, -5.6], [8.4, -5.6]]) box(.2, 2.5, .2, M('#444a52'), lx, 1.25, lz, g);
+    // city skyline silhouettes in background
+    const r = rng(42);
+    for (let i = -5; i <= 5; i++) {
+      const h = 14 + r() * 18;
+      box(4.5, h, 4.5, M('#3d4859', { roughness: .9 }), i * 6.2, h * .5 - 12, -24 - r() * 8, g);
+    }
+    lampPost(g, -8.5, 4, lights);
+    lampPost(g, 8.5, 4, lights);
+    return {
+      group: g, interior: false, walkZone: [-8, 8, -5, 6],
+      spots: { center: { pos: [0, 0, 2.5] }, left: { pos: [-2.6, 0, 2.5], yaw: 20 }, right: { pos: [2.6, 0, 2.5], yaw: -20 }, edge: { pos: [0, 0, -7.5], yaw: 180 } },
+      crowd: { center: [0, 0, 8], yaw: 180 },
+      setMood(m) { lampsMood(lights, m); },
+    };
+  },
 };
 export const SET_NAMES = Object.keys(SETS);

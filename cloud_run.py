@@ -28,6 +28,9 @@ SET_SPOTS = {
     "farm": ["barn", "field", "center", "post", "fence"],
     "clinic": ["chair", "doctor", "center", "door"],
     "studio": ["center", "left", "right"],
+    "park": ["center", "left", "right", "bench_l", "bench_r"],
+    "cafe": ["center", "left", "right", "counter", "table_l", "table_r"],
+    "rooftop": ["center", "left", "right", "edge"],
 }
 VALID_SETS = set(SET_SPOTS.keys())
 VALID_PRESETS = {
@@ -61,7 +64,7 @@ VALID_PROPS = {
     "bulb", "phone", "book", "paper", "cup", "pizza", "trophy", "money", "gavel",
     "mic", "balloon", "cake", "alarm", "laptop", "sign", "box", "ball", "car",
     "chicken", "rooster", "dog", "cat", "tv", "table", "chair", "podium",
-    "bed", "tree", "rock", "sword",
+    "bed", "tree", "rock", "sword", "glb",
 }
 VALID_INS = {"cut", "flash", "fade", "zoom", "whip", "glitch"}
 VALID_ICONS = {
@@ -358,8 +361,9 @@ RULES (CRITICAL FOR 45-60 SECOND STORYTELLING LIKE "THE FREE MONEY BOX"):
 - Each shot MUST have **3 to 4 narrative caption lines** (3-6 words per line, wrap 1 key word in `*word*`), telling a smooth continuous story from shot to shot!
 - Example of good shot `lines`: `["First, a tired", "*office worker* walked up.", "He took just one bill,", "and said *thank you*."]`
 - Include `visual_note` describing exact characters, props, 3D signs, speech bubbles, or stamps to show!
-- Valid sets: `plaza`, `street`, `living_room`, `bedroom`, `classroom`, `office`, `farm`, `clinic`, `studio`.
+- Valid sets: `plaza`, `street`, `living_room`, `bedroom`, `classroom`, `office`, `farm`, `clinic`, `studio`, `park`, `cafe`, `rooftop`.
 - Valid presets: `kid`, `girl`, `boy`, `dad`, `mom`, `teacher`, `mayor`, `boss`, `worker`, `chef`, `doctor`, `cop`, `farmer`, `gamer`, `noob`, `king`, `robot`, `villain`.
+- You can customize `cast` outfits with optional fields: `shirt` ("#rrggbb"), `pants` ("#rrggbb"), `hat` ("cap"|"beanie"|"crown"|"wizard"|"chef"|"tophat"|"helmet"), `hair` ("short"|"spiky"|"bob"|"ponytail"|"curly"|"bald"), `shirtDesign` ("plain"|"stripe"|"heart"|"star"|"bolt"|"tie"|"badge"), `cape` ("#rrggbb"), `backpack` ("#rrggbb"), `glasses` (true).
 - Straight ASCII quotes/apostrophes only. Write numbers as words ("five", "twenty").
 - {yt_hint}
 
@@ -395,7 +399,91 @@ Return ONLY valid JSON:
     return s1
 
 
-def direct_blocky_story(s1, shot_timings):
+def _sculta_cmd_prefix():
+    """Return command prefix for sculta-3d CLI on Linux/CI or Windows."""
+    sculta_bin = shutil.which("sculta") or shutil.which("sculta-3d")
+    if sculta_bin:
+        return [sculta_bin]
+    if os.name == "nt":
+        return ["cmd", "/c", "npx", "-y", "sculta-3d"]
+    return ["npx", "-y", "sculta-3d"]
+
+
+def build_sculta_assets(raw_story):
+    """Generate 1-2 custom 3D .glb assets (hero prop + custom set piece) via Sculta-3D."""
+    assets_dir = os.path.join(PROJ_DIR, "assets")
+    os.makedirs(assets_dir, exist_ok=True)
+    title = raw_story.get("title") or "Weird Town Story"
+    logline = raw_story.get("logline") or ""
+    notes = " | ".join(
+        str(sh.get("visual_note") or "") for sh in (raw_story.get("shots") or [])[:5]
+    )[:500]
+
+    prompt = f"""You are a 3D modeler using Sculta-Pipe (Z-up, meters, watertight).
+Create 2 custom 3D models for this animated short:
+Title: "{title}"
+Logline: "{logline}"
+Visual notes: {notes}
+
+1. `hero_prop`: key story object (~0.6-1.2m tall, e.g. vending machine, glowing trophy pedestal, treasure chest, magic toaster, weird kiosk).
+2. `set_piece`: background set prop (~1.8-3.0m tall, e.g. town archway, cafe neon counter, park statue, rooftop antenna/billboard).
+
+SCULTA-PIPE SYNTAX (STRICT):
+- Primitives: `box(sx,sy,sz)`, `cyl(r,h,segs=24)`, `cone(r0,r1,h,segs=24)`, `sphere(r,segs=20)`, `torus(R,r,segs=24)`
+- Placement: `at=(x,y,z)`, `rot=(rx,ry,rz)` (degrees), `z0=Z`
+- Operations: `| add(b, at=(x,y,z))`, `| cut(b, at=(x,y,z))`, `| bevel("top_rim", 0.02)`, `| mat("name", color=(r,g,b), roughness=0.5, metallic=0.1)` (r,g,b in 0..1!)
+- Name each part on its own line (`body = ...`), NO comments, NO loops, keep each script 3-8 lines max!
+- Example:
+  `base = box(0.8, 0.6, 0.9, z0=0) | bevel("top_rim", 0.03) | mat("red", color=(0.85,0.2,0.2), roughness=0.4)`
+  `slot = box(0.5, 0.1, 0.25) | mat("dark", color=(0.15,0.15,0.18), roughness=0.6)`
+  `body = base | cut(slot, at=(0, -0.28, 0.55))`
+
+Return ONLY valid JSON:
+{{
+  "assets": [
+    {{"name": "hero_prop", "role": "short description", "sculta": "line1\\nline2"}},
+    {{"name": "set_piece", "role": "short description", "sculta": "line1\\nline2"}}
+  ]
+}}"""
+
+    custom_assets = {}
+    try:
+        res = _call_gemini_json(prompt, temperature=0.5)
+    except Exception as exc:
+        print(f"Sculta asset prompt failed (non-fatal fallback): {exc}", flush=True)
+        return custom_assets
+
+    prefix = _sculta_cmd_prefix()
+    for item in (res.get("assets") if isinstance(res.get("assets"), list) else [])[:2]:
+        if not isinstance(item, dict):
+            continue
+        aname = re.sub(r"[^a-zA-Z0-9_]", "", str(item.get("name") or ""))[:24]
+        code = str(item.get("sculta") or "").strip()
+        if not aname or not code:
+            continue
+        sculta_path = os.path.join(assets_dir, f"{aname}.sculta")
+        glb_path = os.path.join(assets_dir, f"{aname}.glb")
+        with open(sculta_path, "w", encoding="utf-8") as f:
+            f.write(code + "\n")
+        try:
+            proc = subprocess.run(
+                prefix + ["eval", "--scene", "--no-strict", "--pivot", "base", "--out", glb_path, sculta_path],
+                cwd=BASE_DIR,
+                capture_output=True,
+                text=True,
+                timeout=35,
+            )
+            if proc.returncode == 0 and os.path.exists(glb_path) and os.path.getsize(glb_path) > 100:
+                custom_assets[aname] = f"assets/{aname}.glb"
+                print(f"Sculta 3D built: {aname}.glb ({os.path.getsize(glb_path)} bytes)", flush=True)
+            else:
+                print(f"Sculta 3D failed for {aname} (rc={proc.returncode}): {(proc.stderr or proc.stdout)[:240]}", flush=True)
+        except Exception as exc:
+            print(f"Sculta 3D error for {aname} (non-fatal): {exc}", flush=True)
+    return custom_assets
+
+
+def direct_blocky_story(s1, shot_timings, custom_assets=None):
     """Stage 2: Dedicated Visual Director using exact real voiceover durations per shot."""
     raw_shots = s1["shots"]
     cast_keys = list((s1.get("cast") or {"hero": {"preset": "kid"}}).keys())
@@ -412,10 +500,15 @@ def direct_blocky_story(s1, shot_timings):
             numbered.append({"i": si, "dur_sec": dur_s, **sh})
         is_last_batch = (start_i + batch_size >= len(raw_shots))
 
+        custom_hint = ""
+        if custom_assets:
+            names = ", ".join(custom_assets.keys())
+            custom_hint = f"\n- CUSTOM SCULTA 3D ASSETS AVAILABLE ({names}): place them via `{{\"type\": \"glb\", \"asset\": \"<name>\", \"fallback\": \"box\", \"at\": [0, 0, 8.2], \"scale\": 1.0}}` in matching shots (use `hero_prop` for key story object shots, `set_piece` for wide/establishing shots)!"
+
         stage2_prompt = f"""You are the Visual Director for `blocky-shorts`. Voice-over is ALREADY recorded and timed (`dur_sec` is the exact length of each shot in seconds).
 Choreograph EVERY shot so the 3D props, signs, speech bubbles, stamps, icons, expressions, and camera LITERALLY show what `lines` and `visual_note` describe and fit within `dur_sec`!
 
-CAST AVAILABLE: {json.dumps(cast_keys)}
+CAST AVAILABLE: {json.dumps(cast_keys)}{custom_hint}
 SHOTS TO CHOREOGRAPH:
 {json.dumps(numbered, separators=(",", ":"), ensure_ascii=False)}
 
@@ -429,6 +522,9 @@ EXACT ENGINE VOCABULARY:
   * `office`: desk1..desk6, center, cooler, window
   * `farm`: barn, field, center, post, fence
   * `clinic`: chair, doctor, center, door
+  * `park`: center, left, right, bench_l, bench_r
+  * `cafe`: center, left, right, counter, table_l, table_r
+  * `rooftop`: center, left, right, edge
 - Expressions: `smile`, `grin`, `happy`, `laugh`, `smirk`, `surprised`, `shock`, `scared`, `sad`, `cry`, `angry`, `furious`, `sleepy`, `yawn`, `strain`, `sus`, `nervous`, `blank`, `evil`, `cool`, `proud`, `dizzy`
 - Actions (`do`): `walk`, `run`, `sneak`, `clap`, `wave`, `point`, `cheer`, `jump`, `dance`, `bow`, `slam`, `facepalm`, `shrug`, `think`, `salute`, `flex`, `yawn`, `tremble`, `scared`, `cry`, `laugh`, `nod`, `headshake`, `talk`, `fall`, `faint`, `spin`, `panic`, `type`, `eat`
 - Held items (`hold` on cast entry): `money`, `box`, `phone`, `pizza`, `trophy`, `gavel`, `mic`, `book`, `paper`, `cup`, `alarm`, `laptop`, `sword`
@@ -510,6 +606,16 @@ def sanitize_blocky_story(raw, run_mode="short"):
             entry = {"preset": preset}
             if cdef.get("expr") in VALID_EXPRS:
                 entry["expr"] = cdef["expr"]
+            for hex_k in ("shirt", "pants", "skin", "cape", "backpack"):
+                val = cdef.get(hex_k)
+                if isinstance(val, str) and re.match(r"^#[0-9a-fA-F]{6}$", val):
+                    entry[hex_k] = val
+            for str_k in ("hat", "hair", "shirtDesign"):
+                val = cdef.get(str_k)
+                if isinstance(val, str) and val.strip() and len(val) <= 24:
+                    entry[str_k] = val.strip()
+            if cdef.get("glasses") is True or (isinstance(cdef.get("glasses"), str) and re.match(r"^#[0-9a-fA-F]{6}$", cdef["glasses"])):
+                entry["glasses"] = cdef["glasses"]
             cast_out[key] = entry
         else:
             cast_out[key] = {"preset": "kid"}
@@ -692,6 +798,13 @@ def sanitize_blocky_story(raw, run_mode="short"):
             }
             if pr["type"] == "sign" and isinstance(pr.get("text"), str):
                 p_obj["text"] = pr["text"][:32]
+            if pr["type"] == "glb":
+                asset_name = re.sub(r"[^a-zA-Z0-9_]", "", str(pr.get("asset") or ""))[:24]
+                if not asset_name:
+                    continue
+                p_obj["asset"] = asset_name
+                fb = pr.get("fallback")
+                p_obj["fallback"] = fb if (fb in VALID_PROPS and fb != "glb") else "box"
             if "scale" in pr:
                 p_obj["scale"] = round(max(0.4, min(2.5, _to_float(pr["scale"], 1.0))), 2)
             if "yaw" in pr:
@@ -717,7 +830,7 @@ def sanitize_blocky_story(raw, run_mode="short"):
             sh_out["props"] = props_out
         if sh.get("in") in VALID_INS:
             sh_out["in"] = sh["in"]
-        if set_name in {"plaza", "street"}:
+        if set_name in {"plaza", "street", "park"}:
             sh_out["extras"] = {"walkers": 6}
         if fx_out:
             sh_out["fx"] = fx_out
@@ -739,6 +852,14 @@ def sanitize_blocky_story(raw, run_mode="short"):
         "cast": cast_out,
         "shots": shots_out,
     }
+    if isinstance(raw.get("customAssets"), dict):
+        ca_out = {}
+        for ak, arel in raw["customAssets"].items():
+            if isinstance(ak, str) and isinstance(arel, str) and arel.startswith("assets/") and arel.endswith(".glb"):
+                if os.path.exists(os.path.join(PROJ_DIR, arel)):
+                    ca_out[ak] = arel
+        if ca_out:
+            story["customAssets"] = ca_out
     return story
 
 
@@ -970,7 +1091,12 @@ def main():
         draft_story = sanitize_blocky_story(raw_story, run_mode=run_mode)
         shot_timings = synthesize_and_time_blocky(draft_story)
 
-        directed_story = direct_blocky_story(raw_story, shot_timings)
+        # Build custom 3D props/set pieces via Sculta-3D (non-fatal fallback if any fails)
+        custom_assets = build_sculta_assets(raw_story)
+
+        directed_story = direct_blocky_story(raw_story, shot_timings, custom_assets=custom_assets)
+        if custom_assets:
+            directed_story["customAssets"] = custom_assets
         story = sanitize_blocky_story(directed_story, run_mode=run_mode)
         save_json(os.path.join(PROJ_DIR, "story.json"), story)
 

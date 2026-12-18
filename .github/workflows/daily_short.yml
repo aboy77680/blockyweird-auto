@@ -63,6 +63,14 @@ jobs:
             sleep 5
           done
 
+      - name: Install Sculta-3D CLI
+        run: |
+          for i in 1 2 3; do
+            npm install -g sculta-3d && break
+            echo "npm sculta-3d retry $i..."
+            sleep 5
+          done
+
       - name: Run blocky_skill Short / Film generation & YouTube upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

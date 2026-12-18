@@ -6,12 +6,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clamp, lerp, inv, E, V, toV, deg, rng, hash, noise1 } from './util.js';
 import { makeCharacter, randomSpec, applyFace, setTint, PRESETS } from './characters.js';
 import { EXPRESSIONS } from './faces.js';
 import { REST, BASES, ACTIONS, blend, applyPose, clapTimes, slamTimes } from './poses.js';
 import { SETS } from './sets.js';
-import { makeProp, PROPS } from './props.js';
+import { makeProp, PROPS, GLB_ASSETS } from './props.js';
 import * as OV from './overlays.js';
 
 const Q = new URLSearchParams(location.search);
@@ -20,6 +21,18 @@ const warnings = []; const warn = (m) => { if (!warnings.includes(m)) warnings.p
 
 async function getJSON(url, optional) { const r = await fetch(url); if (!r.ok) { if (optional) return null; throw new Error('Cannot load ' + url); } return r.json(); }
 const story = await getJSON(PROJECT + 'story.json');
+if (story.customAssets && typeof story.customAssets === 'object') {
+  const gltfLoader = new GLTFLoader();
+  await Promise.all(Object.entries(story.customAssets).map(async ([k, rel]) => {
+    try {
+      const gltf = await gltfLoader.loadAsync(PROJECT + String(rel).replace(/^\//, ''));
+      gltf.scene.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      GLB_ASSETS[k] = gltf.scene;
+    } catch (e) {
+      warn(`customAsset "${k}" failed: ${e.message || e}`);
+    }
+  }));
+}
 const timingFile = await getJSON(PROJECT + 'build/timing.json', true);
 const style = story.style || {};
 const FPS = Number(Q.get('fps') || story.fps || 30);
