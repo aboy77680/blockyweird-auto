@@ -324,7 +324,7 @@ def generate_blocky_script(used_topics, run_mode="short"):
     """Stage 1: Write viral comedy script + cast + set/visual_note per shot."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    shot_target = "24-30" if is_film else "15-20"
+    shot_target = "22-26" if is_film else "12-15"
     hook_styles = [
         "Start in the `plaza` with a mysterious box/sign rule (like 'FREE CASH — TAKE WHAT YOU NEED' or 'DO NOT PRESS').",
         "Start with a weird physical town rule ('In this town, every time you...') that people exploit in `classroom`, `office`, and `street`.",
@@ -353,9 +353,10 @@ EXACT 10-STEP HIT SKELETON:
 4. ESCALATION (Shot 12-15): Chaos erupts, `cop` / `mayor` / `teacher` intervenes!
 5. TWIST & CALLBACK (Final 2-3 shots): Instant karma / deadpan reveal (`FAKE!`, `BUSTED!`, `DENIED!`) + funny callback!
 
-RULES:
-- Generate {shot_target} fast, punchy shots!
-- Each shot has 1-3 short caption lines (1-4 words per line, wrap the key punch word in `*word*` for yellow highlight).
+RULES (CRITICAL FOR 45-60 SECOND STORYTELLING LIKE "THE FREE MONEY BOX"):
+- Generate {shot_target} shots. Total narration MUST be 115-150 words (for Shorts) or 220-280 words (for Films) so the video is 45-60 seconds long — NEVER write tiny 2-word filler shots like "So light!" or "I'm strong!"!
+- Each shot MUST have **3 to 4 narrative caption lines** (3-6 words per line, wrap 1 key word in `*word*`), telling a smooth continuous story from shot to shot!
+- Example of good shot `lines`: `["First, a tired", "*office worker* walked up.", "He took just one bill,", "and said *thank you*."]`
 - Include `visual_note` describing exact characters, props, 3D signs, speech bubbles, or stamps to show!
 - Valid sets: `plaza`, `street`, `living_room`, `bedroom`, `classroom`, `office`, `farm`, `clinic`, `studio`.
 - Valid presets: `kid`, `girl`, `boy`, `dad`, `mom`, `teacher`, `mayor`, `boss`, `worker`, `chef`, `doctor`, `cop`, `farmer`, `gamer`, `noob`, `king`, `robot`, `villain`.
@@ -434,10 +435,10 @@ EXACT ENGINE VOCABULARY:
 - Props (`props` array): `box`, `sign` (`{{"type": "sign", "text": "FREE\\nCASH", "at": [0.8, 0, 8.2]}}`), `money`, `bulb`, `phone`, `book`, `paper`, `cup`, `pizza`, `trophy`, `gavel`, `mic`, `balloon`, `cake`, `alarm`, `laptop`, `ball`, `car`, `chicken`, `rooster`, `dog`, `cat`, `tv`, `table`, `chair`, `podium`, `bed`, `tree`, `rock`, `sword`
 - Camera: `on` (actor name or `["hero","cop"]`), `shot` (`extreme`, `close`, `medium`, `cowboy`, `full`, `wide`), `angle` (`eye`, `low`, `high`), `from` (`front`, `front-left`, `front-right`, `left`, `right`), `move` (`push`, `pull`, `crane-up`, `track-left`, `track-right`, `orbit-left`, `orbit-right`), `whip` (`{{"to": "villain", "at": "<word>", "dur": 0.25, "shot": "close"}}`).
   {"* On the VERY LAST shot, add `\"crash\": {\"at\": 0.2, \"dur\": 0.35, \"shot\": \"close\"}`!" if is_last_batch else ""}
-- FX (use generously for visual comedy!):
+- FX (keep screen clean — MAX 1-2 FX per shot, NEVER combine `stamp` + `sign` in the same shot!):
   * `{{"say": "JACKPOT!", "on": "villain", "dur": 1.2}}` (speech bubble!)
-  * `{{"stamp": "FAKE!"}}` (rubber stamp on twist/verdict!)
-  * `{{"sign": {{"text": "TAKE WHAT\\nYOU NEED", "icon": "dollar"}}, "until": "end"}}` (pop-in card at top!)
+  * `{{"stamp": "FAKE!"}}` (use ONLY ONCE on the twist/verdict shot!)
+  * `{{"sign": {{"text": "TAKE WHAT\\nYOU NEED", "icon": "dollar"}}, "until": "end"}}` (use ONLY ONCE on the rule shot!)
   * `{{"bulb": "villain"}}` (lightbulb idea!)
   * `{{"icon": "question", "on": "hero"}}` (icons: `exclaim`, `question`, `dollar`, `anger`, `heart`, `sweat`, `laugh`, `skull`, `star`, `check`, `cross`, `fire`)
   * `{{"punch": 0.18}}`, `{{"shake": 0.1, "dur": 0.25}}`, `{{"glint": "hero"}}`, `{{"sparkle": "hero"}}`
