@@ -320,8 +320,8 @@ def _call_gemini_vision_json(prompt, image_path):
     return None
 
 
-def generate_blocky_story(used_topics, run_mode="short"):
-    """Stage 1: Story Writer; Stage 2: Dedicated Visual Director using blocky_skill props, signs, speech bubbles & stamps."""
+def generate_blocky_script(used_topics, run_mode="short"):
+    """Stage 1: Write viral comedy script + cast + set/visual_note per shot."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
     shot_target = "24-30" if is_film else "15-20"
@@ -354,8 +354,8 @@ EXACT 10-STEP HIT SKELETON:
 5. TWIST & CALLBACK (Final 2-3 shots): Instant karma / deadpan reveal (`FAKE!`, `BUSTED!`, `DENIED!`) + funny callback!
 
 RULES:
-- Generate {shot_target} fast, punchy shots! Cut every 1.2-2.0s.
-- Each shot has 1-2 short caption lines (1-4 words per line, wrap the key punch word in `*word*` for yellow highlight).
+- Generate {shot_target} fast, punchy shots!
+- Each shot has 1-3 short caption lines (1-4 words per line, wrap the key punch word in `*word*` for yellow highlight).
 - Include `visual_note` describing exact characters, props, 3D signs, speech bubbles, or stamps to show!
 - Valid sets: `plaza`, `street`, `living_room`, `bedroom`, `classroom`, `office`, `farm`, `clinic`, `studio`.
 - Valid presets: `kid`, `girl`, `boy`, `dad`, `mom`, `teacher`, `mayor`, `boss`, `worker`, `chef`, `doctor`, `cop`, `farmer`, `gamer`, `noob`, `king`, `robot`, `villain`.
@@ -391,7 +391,12 @@ Return ONLY valid JSON:
     raw_shots = s1.get("shots") or []
     if not isinstance(raw_shots, list) or len(raw_shots) < 8:
         raise ValueError(f"Story Stage 1 has too few shots ({len(raw_shots)})")
+    return s1
 
+
+def direct_blocky_story(s1, shot_timings):
+    """Stage 2: Dedicated Visual Director using exact real voiceover durations per shot."""
+    raw_shots = s1["shots"]
     cast_keys = list((s1.get("cast") or {"hero": {"preset": "kid"}}).keys())
     choreographed = []
     batch_size = 8
@@ -399,10 +404,15 @@ Return ONLY valid JSON:
         if start_i > 0:
             time.sleep(2.0)
         batch = raw_shots[start_i:start_i + batch_size]
-        numbered = [{"i": start_i + idx, **sh} for idx, sh in enumerate(batch)]
+        numbered = []
+        for idx, sh in enumerate(batch):
+            si = start_i + idx
+            dur_s = shot_timings[si]["dur"] if si < len(shot_timings) else 2.0
+            numbered.append({"i": si, "dur_sec": dur_s, **sh})
         is_last_batch = (start_i + batch_size >= len(raw_shots))
 
-        stage2_prompt = f"""You are the Visual Director for `blocky-shorts`. Choreograph EVERY shot so the 3D props, signs, speech bubbles, stamps, icons, expressions, and camera LITERALLY show what `lines` and `visual_note` describe!
+        stage2_prompt = f"""You are the Visual Director for `blocky-shorts`. Voice-over is ALREADY recorded and timed (`dur_sec` is the exact length of each shot in seconds).
+Choreograph EVERY shot so the 3D props, signs, speech bubbles, stamps, icons, expressions, and camera LITERALLY show what `lines` and `visual_note` describe and fit within `dur_sec`!
 
 CAST AVAILABLE: {json.dumps(cast_keys)}
 SHOTS TO CHOREOGRAPH:
@@ -871,12 +881,23 @@ def synthesize_and_time_blocky(story):
     })
     print(f"Synthesized {len(lines_out)} lines, {len(words_out)} words, total={total_dur:.2f}s", flush=True)
 
+    shot_timings = []
+    cursor = 0
+    for sh in story["shots"]:
+        n_l = len(sh["lines"])
+        sh_lines = lines_out[cursor:cursor + n_l]
+        cursor += n_l
+        s0 = sh_lines[0]["start"] if sh_lines else 0.0
+        s1_t = sh_lines[-1]["end"] if sh_lines else s0 + 1.0
+        shot_timings.append({"start": round(s0, 2), "end": round(s1_t, 2), "dur": round(max(0.4, s1_t - s0), 2)})
+    return shot_timings
+
 
 def qa_preview_blocky(story):
-    """Inspect build/preview/sheet.jpg with Gemini Vision and fix any cramped/blocked shots before full render."""
+    """Inspect build/preview/sheet.jpg with Gemini Vision and fix any cramped/blocked shots; returns True if modified."""
     sheet_path = os.path.join(PROJ_DIR, "build", "preview", "sheet.jpg")
     if not os.path.exists(sheet_path):
-        return
+        return False
     shot_list = [{"i": idx, "set": sh["set"], "lines": sh["lines"]} for idx, sh in enumerate(story["shots"])]
     qa_prompt = f"""You are inspecting a contact sheet (3 frames per shot, left-to-right, top-to-bottom) for `blocky-shorts`:
 {json.dumps(shot_list)}
@@ -903,6 +924,8 @@ If all shots look clean, return {{"fixes": []}}."""
         if applied:
             save_json(os.path.join(PROJ_DIR, "story.json"), story)
             print(f"Applied Gemini Vision QA fixes to shots: {applied}", flush=True)
+            return True
+    return False
 
 
 def main():
@@ -928,12 +951,12 @@ def main():
         raw_story = None
         for attempt in range(1, 5):
             try:
-                raw_story = generate_blocky_story(used_topics, run_mode=run_mode)
+                raw_story = generate_blocky_script(used_topics, run_mode=run_mode)
                 if not isinstance(raw_story.get("youtube"), dict):
                     raise ValueError("Missing youtube metadata")
                 break
             except Exception as exc:
-                print(f"Stage 1 story attempt {attempt} failed: {exc}", flush=True)
+                print(f"Stage 1 script attempt {attempt} failed: {exc}", flush=True)
                 if attempt == 4:
                     raise
                 time.sleep(4)
@@ -942,13 +965,20 @@ def main():
         os.makedirs(PROJ_DIR, exist_ok=True)
         os.makedirs(os.path.join(PROJ_DIR, "out"), exist_ok=True)
 
-        story = sanitize_blocky_story(raw_story, run_mode=run_mode)
-        save_json(os.path.join(PROJ_DIR, "story.json"), story)
-        synthesize_and_time_blocky(story)
+        # Voice + alignment FIRST so Stage 2 Visual Director knows exact dur_sec per shot
+        draft_story = sanitize_blocky_story(raw_story, run_mode=run_mode)
+        shot_timings = synthesize_and_time_blocky(draft_story)
 
-        run_cmd([node_bin, "scripts/render.mjs", "check", PROJ_DIR])
-        run_cmd([node_bin, "scripts/render.mjs", "preview", PROJ_DIR])
-        qa_preview_blocky(story)
+        directed_story = direct_blocky_story(raw_story, shot_timings)
+        story = sanitize_blocky_story(directed_story, run_mode=run_mode)
+        save_json(os.path.join(PROJ_DIR, "story.json"), story)
+
+        for qa_round in range(2):
+            run_cmd([node_bin, "scripts/render.mjs", "check", PROJ_DIR])
+            run_cmd([node_bin, "scripts/render.mjs", "preview", PROJ_DIR])
+            changed = qa_preview_blocky(story)
+            if not changed:
+                break
         run_cmd([node_bin, "scripts/render.mjs", "check", PROJ_DIR])
         run_cmd([node_bin, "scripts/render.mjs", "frames", PROJ_DIR, "--workers", "3"], retries=2, delay=5)
 
