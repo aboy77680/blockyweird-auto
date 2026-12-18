@@ -53,12 +53,29 @@ if not args.only_post:
                "--res", args.res, "--samples", str(args.samples), "--sheet-only", "--out", out]
         if args.quality:
             cmd += ["--quality", args.quality]
-        env = dict(os.environ, SEG=str(i))
-        r = subprocess.run(cmd, env=env, capture_output=True, text=True)
-        ok = "done ->" in r.stdout
+        env = dict(os.environ, SEG=str(i), PYTHONUNBUFFERED="1")
+        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        out_lines = []
+        last_print = 0
+        for line in proc.stdout:
+            out_lines.append(line)
+            s = line.strip()
+            if s.startswith("Fra:"):
+                # Print every 10th frame or frame 1 to keep logs readable & live
+                import re as _re
+                m = _re.search(r"Fra:(\d+)", s)
+                fn = int(m.group(1)) if m else 0
+                if fn == 1 or fn - last_print >= 10:
+                    last_print = fn
+                    print(f"[seg {i} {story.SEGMENTS[i][0]}] {s[:80]}", flush=True)
+            elif "baked " in s or "RENDERED" in s or "Error" in s or "render failed" in s:
+                print(f"[seg {i} {story.SEGMENTS[i][0]}] {s}", flush=True)
+        proc.wait()
+        full_out = "".join(out_lines)
+        ok = (proc.returncode == 0 and "done ->" in full_out)
         print("segment %d %s %s" % (i, story.SEGMENTS[i][0], "ok" if ok else "FAILED"), flush=True)
         if not ok:
-            print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
+            print(full_out[-2000:], flush=True)
         return ok
 
     with ThreadPoolExecutor(max(1, args.jobs)) as ex:

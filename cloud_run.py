@@ -1149,7 +1149,7 @@ TODAY'S STORY ARCHETYPE:
 CRITICAL ENGINE RULES:
 1. Write {beat_target} beats totaling {word_target} words (~45-58 seconds). Each beat `text` = 1 punchy sentence (8-14 words).
 2. HOOK RULE (Beat 0): Beat 0 MUST have a HUGE physical action right at `"at": 0.05` (e.g. `"do": "jump", "dx": 4, "height": 9` or `"do": "run", "to": [4, 0]` or `"do": "fall"`), so the first second immediately hooks viewers!
-3. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable objects like "handcuffs", "diamond", or "spaceship".
+3. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable words like "gates", "spots", "handcuffs", "diamond", or "spaceship".
 4. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
 5. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
 6. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
@@ -1362,11 +1362,11 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
 
-        # Full Blender EEVEE render (720p, 24 samples, 4 parallel jobs)
+        # CPU-optimized Blender EEVEE render (720p, 8 samples, preview quality = fast shadow/GI without heavy raytracing, 2 parallel jobs)
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
         res_arg = "1280x720" if is_film else "720x1280"
         run_cmd(
-            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "24", "--quality", "final", "--jobs", "4"],
+            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "8", "--quality", "preview", "--jobs", "2"],
             cwd=BLOXTOWN_DIR,
         )
 

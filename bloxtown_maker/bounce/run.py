@@ -88,10 +88,17 @@ def main():
         cmd += ["--quality", args.quality]
     if args.look:
         cmd += ["--look", args.look]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if "RENDERED" not in r.stdout:
-        print(r.stdout[-4000:])
-        print(r.stderr[-4000:])
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+    out_lines = []
+    for line in proc.stdout:
+        out_lines.append(line)
+        s = line.strip()
+        if s.startswith("Fra:") or "RENDERED" in s or "Error" in s or "Traceback" in s:
+            print(s, flush=True)
+    proc.wait()
+    full_out = "".join(out_lines)
+    if proc.returncode != 0 or "RENDERED" not in full_out:
+        print(full_out[-4000:], flush=True)
         sys.exit("render failed")
     import post
     post.captions(fdir, data)

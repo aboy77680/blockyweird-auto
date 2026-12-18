@@ -74,6 +74,8 @@ jobs:
       - name: Run Bloxtown Story Maker generation & YouTube upload
         env:
           APPORT_DISABLE: "1"
+          LP_NUM_THREADS: "2"
+          OMP_NUM_THREADS: "2"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
