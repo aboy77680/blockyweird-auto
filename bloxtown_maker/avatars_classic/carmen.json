@@ -1,0 +1,39 @@
+{
+  "name": "carmen",
+  "role": "jayden's mom",
+  "height": 1.16,
+  "body_colors": {
+    "head": "#8D5A3B",
+    "torso": "#8D5A3B",
+    "left_arm": "#8D5A3B",
+    "right_arm": "#8D5A3B",
+    "left_leg": "#8D5A3B",
+    "right_leg": "#8D5A3B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    14770789212
+  ],
+  "shirt": "assets/clothes/carmen_shirt.png",
+  "pants": "assets/clothes/carmen_pants.png",
+  "design": {
+    "top": {
+      "style": "dress",
+      "color": "#0d9488",
+      "trim": "#f59e0b",
+      "sleeve": "short"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#0d9488",
+      "shoes": "#f59e0b",
+      "belt": false
+    },
+    "hair": [
+      [
+        14770789212,
+        "#1c1917"
+      ]
+    ]
+  }
+}

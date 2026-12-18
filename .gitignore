@@ -19,11 +19,16 @@ v6_code/node_modules/
 v6_code/out/
 v6_code/public/auto/
 __pycache__/
+bloxtown_maker/bounce/clips/
+bloxtown_maker/bounce/out/
 *.mp3
 !roblox_shorts/audio/bg.mp3
+!bloxtown_maker/**/*.mp3
 *.mp4
+!bloxtown_maker/examples/**/*.mp4
 *.wav
 !roblox_shorts/audio/sfx-kit/*.wav
 !in-this-town-3d/assets/sfx/*.wav
 !blocky_skill/assets/sfx/*.wav
+!bloxtown_maker/**/*.wav
 *.log

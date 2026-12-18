@@ -1,0 +1,44 @@
+{
+  "name": "santa",
+  "role": "santa",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#F2C6A8",
+    "torso": "#F2C6A8",
+    "left_arm": "#F2C6A8",
+    "right_arm": "#F2C6A8",
+    "left_leg": "#F2C6A8",
+    "right_leg": "#F2C6A8"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    5919566275,
+    9343077757
+  ],
+  "shirt": "assets/clothes/santa_shirt.png",
+  "pants": "assets/clothes/santa_pants.png",
+  "design": {
+    "top": {
+      "style": "robe",
+      "color": "#b91c1c",
+      "trim": "#111827",
+      "inner": "#f8fafc"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#b91c1c",
+      "shoes": "#111827",
+      "belt": false
+    },
+    "hair": [
+      [
+        5919566275,
+        "#b91c1c"
+      ],
+      [
+        9343077757,
+        null
+      ]
+    ]
+  }
+}

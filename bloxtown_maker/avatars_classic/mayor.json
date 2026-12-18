@@ -1,0 +1,38 @@
+{
+  "name": "mayor",
+  "role": "mayor",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    90827338006970
+  ],
+  "shirt": "assets/clothes/mayor_shirt.png",
+  "pants": "assets/clothes/mayor_pants.png",
+  "design": {
+    "top": {
+      "style": "suit",
+      "color": "#7f1d1d",
+      "inner": "#f8fafc",
+      "tie": "#facc15"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#7f1d1d",
+      "shoes": "#111827"
+    },
+    "hair": [
+      [
+        90827338006970,
+        "#1e3a8a"
+      ]
+    ]
+  }
+}

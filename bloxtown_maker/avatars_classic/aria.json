@@ -1,0 +1,44 @@
+{
+  "name": "aria",
+  "role": "influencer girl",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#C68A5E",
+    "torso": "#C68A5E",
+    "left_arm": "#C68A5E",
+    "right_arm": "#C68A5E",
+    "left_leg": "#C68A5E",
+    "right_leg": "#C68A5E"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    5645317235,
+    13395037201
+  ],
+  "shirt": "assets/clothes/aria_shirt.png",
+  "pants": "assets/clothes/aria_pants.png",
+  "design": {
+    "top": {
+      "style": "crop",
+      "color": "#a855f7",
+      "logo": "star",
+      "logo_color": "#ffffff"
+    },
+    "bottom": {
+      "style": "skirt",
+      "color": "#f0abfc",
+      "trim": "#c026d3",
+      "shoes": "#f8fafc"
+    },
+    "hair": [
+      [
+        5645317235,
+        "#f472b6"
+      ],
+      [
+        13395037201,
+        null
+      ]
+    ]
+  }
+}

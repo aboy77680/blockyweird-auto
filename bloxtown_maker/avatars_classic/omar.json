@@ -1,0 +1,38 @@
+{
+  "name": "omar",
+  "role": "shy kid",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#6B4430",
+    "torso": "#6B4430",
+    "left_arm": "#6B4430",
+    "right_arm": "#6B4430",
+    "left_leg": "#6B4430",
+    "right_leg": "#6B4430"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    78195816190825
+  ],
+  "shirt": "assets/clothes/omar_shirt.png",
+  "pants": "assets/clothes/omar_pants.png",
+  "design": {
+    "top": {
+      "style": "tee",
+      "color": "#eab308",
+      "logo": "circle",
+      "logo_color": "#ffffff"
+    },
+    "bottom": {
+      "style": "cargo",
+      "color": "#8a8a5c",
+      "shoes": "#1f2937"
+    },
+    "hair": [
+      [
+        78195816190825,
+        "#1c1917"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "use": "beach, sand, ocean, sea, waves, swimming, summer, vacation, lifeguard, surfing, sandcastle, sunbathing",
+  "look": "day",
+  "surface": "grass",
+  "ambience": ["amb_park", 34],
+  "stage": [-14, -5, 14, 8],
+  "lanes": [[-70, -10.0, 70, -10.0], [-70, 12.0, 70, 12.0]],
+  "spots": [[-16, -1, 20], [-24, 3, -30], [12, 6, 200], [20, -1, -60]]
+}

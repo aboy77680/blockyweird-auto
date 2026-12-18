@@ -1,0 +1,39 @@
+{
+  "name": "finn",
+  "role": "main kid",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#EAB892",
+    "torso": "#EAB892",
+    "left_arm": "#EAB892",
+    "right_arm": "#EAB892",
+    "left_leg": "#EAB892",
+    "right_leg": "#EAB892"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    10376960504
+  ],
+  "shirt": "assets/clothes/finn_shirt.png",
+  "pants": "assets/clothes/finn_pants.png",
+  "design": {
+    "top": {
+      "style": "hoodie",
+      "color": "#14b8a6",
+      "trim": "#0f766e",
+      "logo": "bolt",
+      "logo_color": "#facc15"
+    },
+    "bottom": {
+      "style": "joggers",
+      "color": "#374151",
+      "shoes": "#f97316"
+    },
+    "hair": [
+      [
+        10376960504,
+        "#3b2314"
+      ]
+    ]
+  }
+}

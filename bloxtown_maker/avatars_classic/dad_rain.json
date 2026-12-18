@@ -1,0 +1,37 @@
+{
+  "name": "dad_rain",
+  "role": "dad in a raincoat",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#C68A5E",
+    "torso": "#C68A5E",
+    "left_arm": "#C68A5E",
+    "right_arm": "#C68A5E",
+    "left_leg": "#C68A5E",
+    "right_leg": "#C68A5E"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    10934249985
+  ],
+  "shirt": "assets/clothes/dad_rain_shirt.png",
+  "pants": "assets/clothes/dad_rain_pants.png",
+  "design": {
+    "top": {
+      "style": "zip_hoodie",
+      "color": "#f97316",
+      "trim": "#c2410c"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#b8a37a",
+      "shoes": "#5b3a1e"
+    },
+    "hair": [
+      [
+        10934249985,
+        "#f97316"
+      ]
+    ]
+  }
+}

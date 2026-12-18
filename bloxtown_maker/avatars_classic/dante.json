@@ -1,0 +1,39 @@
+{
+  "name": "dante",
+  "role": "classmate",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#A0704B",
+    "torso": "#A0704B",
+    "left_arm": "#A0704B",
+    "right_arm": "#A0704B",
+    "left_leg": "#A0704B",
+    "right_leg": "#A0704B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    15069727041
+  ],
+  "shirt": "assets/clothes/dante_shirt.png",
+  "pants": "assets/clothes/dante_pants.png",
+  "design": {
+    "top": {
+      "style": "raglan",
+      "color": "#f8fafc",
+      "trim": "#dc2626",
+      "logo": "number:23",
+      "logo_color": "#dc2626"
+    },
+    "bottom": {
+      "style": "jeans",
+      "color": "#1e3a8a",
+      "shoes": "#dc2626"
+    },
+    "hair": [
+      [
+        15069727041,
+        "#4a2c17"
+      ]
+    ]
+  }
+}

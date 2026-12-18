@@ -1,0 +1,38 @@
+{
+  "name": "sadie",
+  "role": "classmate (girl)",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#F5CDB0",
+    "torso": "#F5CDB0",
+    "left_arm": "#F5CDB0",
+    "right_arm": "#F5CDB0",
+    "left_leg": "#F5CDB0",
+    "right_leg": "#F5CDB0"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    6794704014
+  ],
+  "shirt": "assets/clothes/sadie_shirt.png",
+  "pants": "assets/clothes/sadie_pants.png",
+  "design": {
+    "top": {
+      "style": "sweater",
+      "color": "#fb7185",
+      "stripe_color": "#fff1f2"
+    },
+    "bottom": {
+      "style": "jeans",
+      "color": "#6b8cc7",
+      "shoes": "#f8fafc",
+      "cuff": true
+    },
+    "hair": [
+      [
+        6794704014,
+        "#b45309"
+      ]
+    ]
+  }
+}

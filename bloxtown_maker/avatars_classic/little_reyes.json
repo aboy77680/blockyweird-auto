@@ -1,0 +1,39 @@
+{
+  "name": "little_reyes",
+  "role": "Officer Reyes as a kid (flashbacks)",
+  "height": 0.95,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    95848089772705
+  ],
+  "shirt": "assets/clothes/little_reyes_shirt.png",
+  "pants": "assets/clothes/little_reyes_pants.png",
+  "design": {
+    "top": {
+      "style": "tee",
+      "color": "#1f2a44",
+      "logo": "badge",
+      "logo_color": "#facc15"
+    },
+    "bottom": {
+      "style": "shorts",
+      "color": "#64748b",
+      "shoes": "#f8fafc",
+      "socks": "#f8fafc"
+    },
+    "hair": [
+      [
+        95848089772705,
+        "#111827"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "mom",
+  "role": "mom",
+  "height": 1.16,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    112754742554681
+  ],
+  "shirt": "assets/clothes/mom_shirt.png",
+  "pants": "assets/clothes/mom_pants.png",
+  "design": {
+    "top": {
+      "style": "jacket",
+      "color": "#4b6cb7",
+      "inner": "#fde68a"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#374151",
+      "shoes": "#7c2d12"
+    },
+    "hair": [
+      [
+        112754742554681,
+        "#7c4a24"
+      ]
+    ]
+  }
+}

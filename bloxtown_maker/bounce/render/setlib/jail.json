@@ -1,0 +1,9 @@
+{
+  "use": "jail, jail cell, prison, behind bars, locked up, inside the police station, police desk",
+  "look": "room",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-11, -9, 10, 6],
+  "lanes": [],
+  "spots": [[11, 2, 200], [-12, 4, 150]]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "old_walt",
+  "role": "Old Walt, hiding in the maze for years (old man, long white beard)",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#F2C6A8",
+    "torso": "#F2C6A8",
+    "left_arm": "#F2C6A8",
+    "right_arm": "#F2C6A8",
+    "left_leg": "#F2C6A8",
+    "right_leg": "#F2C6A8"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    74671705389941
+  ],
+  "shirt": "assets/clothes/old_walt_shirt.png",
+  "pants": "assets/clothes/old_walt_pants.png",
+  "design": {
+    "top": {
+      "style": "sweater",
+      "color": "#4d5d2b",
+      "stripe_color": "#a3a380"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#5b3a1e",
+      "shoes": "#292524"
+    },
+    "hair": [
+      [
+        74671705389941,
+        "#e5e7eb"
+      ]
+    ]
+  }
+}

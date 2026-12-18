@@ -1,0 +1,9 @@
+{
+  "use": "shopping mall, shops, stores, shopping, buying clothes or toys, escalator, fountain, arcade, food court",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": ["amb_school_hall", 30],
+  "stage": [-12, -6, 12, 7],
+  "lanes": [[-30, -7.5, 30, -7.5], [-30, 12.5, 30, 12.5]],
+  "spots": [[-24, 2, 40], [26, 4, -120], [6, -8, 10]]
+}

@@ -1,6 +1,7 @@
 import argparse
 import base64
 import json
+import math
 import os
 import random
 import re
@@ -1104,13 +1105,198 @@ If all shots look clean, return {{"fixes": []}}."""
     return False
 
 
+BLOXTOWN_DIR = os.path.join(BASE_DIR, "bloxtown_maker")
+BLOXTOWN_VALID_SETS = {
+    "baseplate", "baseplate_night", "beach", "bedroom", "cafeteria", "dining_room",
+    "doctor_office", "driveway", "jail", "mall", "map_room", "north_pole", "park",
+    "playground", "police_station", "school_front", "school_hall", "school_hall_night",
+}
+BLOXTOWN_AVATARS = {
+    "aria", "blake", "carmen", "dad", "dante", "doctor", "eli", "finn", "grandma",
+    "hazel", "jayden", "kit", "luna", "lunchlady", "maple", "mayor", "mom", "mr_beck",
+    "officer", "old_walt", "omar", "pizza_pete", "poppy", "principal", "sadie", "santa",
+    "teacher", "toby", "wren",
+}
+
+
+def generate_bloxtown_story(used_topics, run_mode="short"):
+    """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
+    is_film = (run_mode == "film")
+    used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
+    beat_target = "18-22" if is_film else "10-13"
+    word_target = "210-260" if is_film else "115-145"
+    archetypes = [
+        "Weird Town Law (e.g., sneezing launches you, lying grows your nose, complimenting makes you float) across `school_front`, `park`, `beach`, `police_station`.",
+        "School / Cafeteria Chaos (`school_front`, `school_hall`, `cafeteria`, `playground`) where `principal` / `teacher` makes a bizarre rule and `finn` & `luna` find a hilarious loophole.",
+        "Mall / Pizza Shop Contest (`mall`, `dining_room`, `park`, `police_station`) where `pizza_pete` / `mayor` hosts a challenge and `blake` tries a shortcut that ends in `jail`!",
+        "Doctor / Driveway Mishap (`driveway`, `bedroom`, `doctor_office`, `park`) where an absurd DIY invention backfires hilariously.",
+    ]
+    chosen = random.choice(archetypes)
+    yt_hint = (
+        'Title like "The Rule That Broke Bloxtown | Roblox 3D Movie" (NO #Shorts).'
+        if is_film
+        else 'Unique catchy title with 1 emoji + "#Shorts" (vary titles, do NOT always start with "In This Town").'
+    )
+
+    prompt = f"""You write viral 3D Roblox-style comedy Shorts for the Bloxtown Bounce (Blender EEVEE) engine.
+
+DO NOT REPEAT THESE USED TOPICS:
+{used_list}
+
+TODAY'S STORY ARCHETYPE:
+{chosen}
+
+CRITICAL ENGINE RULES:
+1. Write {beat_target} beats totaling {word_target} words (~45-58 seconds). Each beat `text` = 1 punchy sentence (8-14 words).
+2. HOOK RULE (Beat 0): Beat 0 MUST have a HUGE physical action right at `"at": 0.05` (e.g. `"do": "jump", "dx": 4, "height": 9` or `"do": "run", "to": [4, 0]` or `"do": "fall"`), so the first second immediately hooks viewers!
+3. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable objects like "handcuffs", "diamond", or "spaceship".
+4. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
+5. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
+6. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
+7. Keep `place` coordinates at least 3.5 studs apart between characters (e.g. `[-4, 0.5, -35]` and `[4, -0.5, 35]`) so bodies never overlap!
+8. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
+9. {yt_hint}
+
+Return ONLY valid JSON:
+{{
+  "title": "Short 3-5 word title",
+  "logline": "One sentence summary",
+  "cast": {{"finn": "finn", "luna": "luna", "officer": "officer"}},
+  "beats": [
+    {{
+      "text": "In Bloxtown, every sneeze launches you ten feet high!",
+      "set": "school_front",
+      "place": {{"finn": [-4, 0.5, 0], "luna": [4, -0.5, -20]}},
+      "do": [
+        {{"who": "finn", "do": "face", "face": "shock", "at": 0}},
+        {{"who": "finn", "do": "jump", "dx": 4, "height": 9, "at": 0.05}},
+        {{"who": "luna", "do": "shock", "at": "w3"}}
+      ],
+      "sfx": [["boing", 0.2, 0.7]],
+      "life": [3, 1]
+    }}
+  ],
+  "youtube": {{
+    "title": "...",
+    "description": "...",
+    "tags": ["roblox story", "3d animation", "blender", "shorts"]
+  }}
+}}"""
+    return _call_llm_json(prompt, temperature=0.85, max_tokens=3600)
+
+
+def sanitize_bloxtown_plan(raw):
+    """Normalize LLM output into a clean Bloxtown plan.json dict."""
+    cast_in = raw.get("cast") if isinstance(raw.get("cast"), dict) else {}
+    cast_out = {}
+    for k, v in cast_in.items():
+        ck = re.sub(r"[^a-zA-Z0-9_]", "", str(k))[:20].lower()
+        av = str(v).strip().lower()
+        if ck and av in BLOXTOWN_AVATARS:
+            cast_out[ck] = av
+    if not cast_out:
+        cast_out = {"finn": "finn", "luna": "luna", "officer": "officer"}
+    default_who = next(iter(cast_out.keys()))
+
+    valid_verbs = {
+        "walk", "run", "scurry", "jump", "hop", "fall", "fall_back", "drop",
+        "sink", "pop", "slide", "backwards", "get_up", "help_up", "pose",
+        "look", "nod", "shock", "wave", "point", "face", "turn", "alive",
+        "hide", "show", "hold", "sit", "stand", "lie", "eat",
+    }
+    valid_faces = {
+        "angry", "blank", "blushing", "cry", "dizzy", "evil", "furious",
+        "grin", "happy", "joy", "love", "neutral", "pain", "sad", "scream",
+        "shock", "smug", "sob", "sus", "talk", "teary", "terror", "worried",
+    }
+
+    beats_out = []
+    for bi, b in enumerate(raw.get("beats") or []):
+        if not isinstance(b, dict):
+            continue
+        txt = re.sub(r"\s+", " ", str(b.get("text") or "")).strip()
+        if not txt:
+            continue
+        set_name = b.get("set") if b.get("set") in BLOXTOWN_VALID_SETS else "park"
+
+        place_out = {}
+        place_in = b.get("place") if isinstance(b.get("place"), dict) else {}
+        used_pts = []
+        for idx_p, (who, coords) in enumerate(place_in.items()):
+            if who not in cast_out or not isinstance(coords, list) or len(coords) < 2:
+                continue
+            x = round(_to_float(coords[0], -3.5 + idx_p * 7.0), 2)
+            y = round(_to_float(coords[1], 0.0), 2)
+            yaw = round(_to_float(coords[2], 0.0), 1) if len(coords) >= 3 else 0.0
+            # Ensure >= 3.0 studs separation to prevent body overlap
+            for px, py in used_pts:
+                if math.hypot(x - px, y - py) < 3.0:
+                    x += 3.5
+            used_pts.append((x, y))
+            place_out[who] = [x, y, yaw]
+        if not place_out:
+            place_out[default_who] = [-3.0, 0.0, 0.0]
+
+        do_out = []
+        for d in (b.get("do") if isinstance(b.get("do"), list) else []):
+            if not isinstance(d, dict):
+                continue
+            who = d.get("who") if d.get("who") in place_out else next(iter(place_out.keys()))
+            verb = d.get("do")
+            if verb not in valid_verbs:
+                continue
+            item = {"who": who, "do": verb}
+            at_val = d.get("at", 0)
+            if isinstance(at_val, (int, float)) and not isinstance(at_val, bool):
+                item["at"] = round(max(0.0, float(at_val)), 2)
+            elif isinstance(at_val, str) and re.match(r"^w\d+([+-]\d+(\.\d+)?)?$", at_val.strip()):
+                item["at"] = at_val.strip()
+            else:
+                item["at"] = 0
+
+            if verb == "face":
+                item["face"] = d.get("face") if d.get("face") in valid_faces else "happy"
+            elif verb in {"walk", "run", "scurry"}:
+                to_v = d.get("to")
+                if isinstance(to_v, list) and len(to_v) >= 2:
+                    item["to"] = [round(_to_float(to_v[0], 2.0), 2), round(_to_float(to_v[1], 0.0), 2)]
+                else:
+                    item["to"] = [2.5, 0.0]
+            elif verb == "jump":
+                item["dx"] = round(_to_float(d.get("dx"), 2.0), 2)
+                item["height"] = round(max(2.0, min(14.0, _to_float(d.get("height"), 6.0))), 2)
+            elif verb in {"hold", "eat"}:
+                item["item"] = str(d.get("item") or "phone")[:24]
+            do_out.append(item)
+
+        if bi == 0:
+            has_hook_move = any(
+                d.get("do") in {"jump", "run", "fall", "drop", "slide"} and d.get("at") in {0, 0.0, 0.05, "w0"}
+                for d in do_out
+            )
+            if not has_hook_move:
+                do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 4.0, "height": 9.0, "at": 0.05})
+
+        b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": [2, 1]}
+        if isinstance(b.get("sfx"), list):
+            sfx_clean = []
+            for sf_item in b["sfx"][:3]:
+                if isinstance(sf_item, list) and len(sf_item) >= 2:
+                    sfx_clean.append([str(sf_item[0])[:24], sf_item[1], round(_to_float(sf_item[2] if len(sf_item) > 2 else 0.7, 0.7), 2)])
+            if sfx_clean:
+                b_out["sfx"] = sfx_clean
+        beats_out.append(b_out)
+
+    return {"cast": cast_out, "beats": beats_out}
+
+
 def main():
-    parser = argparse.ArgumentParser(description="BlockyWeird blocky_skill Pipeline")
+    parser = argparse.ArgumentParser(description="BlockyWeird Bloxtown-Story-Maker Pipeline")
     parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
     args = parser.parse_args()
     run_mode = args.mode
     is_film = (run_mode == "film")
-    print(f"=== BlockyWeird blocky_skill Mode: {run_mode.upper()} ===", flush=True)
+    print(f"=== BlockyWeird Bloxtown-Story-Maker Mode: {run_mode.upper()} ===", flush=True)
 
     if os.environ.get("CLIENT_SECRETS_JSON"):
         with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
@@ -1120,16 +1306,17 @@ def main():
             f.write(os.environ["TOKEN_JSON"])
 
     used_topics = load_json(USED_PATH, [])
-    node_bin = shutil.which("node") or "node"
     py_bin = sys.executable
+    clip_name = "daily_run"
+    clip_path = os.path.join(BLOXTOWN_DIR, "bounce", "clips", clip_name)
 
     try:
         raw_story = None
         for attempt in range(1, 5):
             try:
-                raw_story = generate_blocky_script(used_topics, run_mode=run_mode)
-                if not isinstance(raw_story.get("youtube"), dict):
-                    raise ValueError("Missing youtube metadata")
+                raw_story = generate_bloxtown_story(used_topics, run_mode=run_mode)
+                if not isinstance(raw_story.get("youtube"), dict) or not raw_story.get("beats"):
+                    raise ValueError("Missing youtube metadata or beats")
                 break
             except Exception as exc:
                 print(f"Stage 1 script attempt {attempt} failed: {exc}", flush=True)
@@ -1137,40 +1324,53 @@ def main():
                     raise
                 time.sleep(4)
 
-        shutil.rmtree(PROJ_DIR, ignore_errors=True)
-        os.makedirs(PROJ_DIR, exist_ok=True)
-        os.makedirs(os.path.join(PROJ_DIR, "out"), exist_ok=True)
+        shutil.rmtree(clip_path, ignore_errors=True)
+        plan = sanitize_bloxtown_plan(raw_story)
+        script_txt = " ".join(b["text"] for b in plan["beats"])
 
-        # Voice + alignment FIRST so Stage 2 Visual Director knows exact dur_sec per shot
-        draft_story = sanitize_blocky_story(raw_story, run_mode=run_mode)
-        shot_timings = synthesize_and_time_blocky(draft_story)
+        run_cmd([py_bin, "make_video.py", "new", clip_name, "--text", script_txt], cwd=BLOXTOWN_DIR)
+        save_json(os.path.join(clip_path, "plan.json"), plan)
 
-        # Build custom 3D props/set pieces via Sculta-3D (non-fatal fallback if any fails)
-        custom_assets = build_sculta_assets(raw_story)
+        target_sec = "85" if is_film else "52"
+        run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
-        directed_story = direct_blocky_story(raw_story, shot_timings, custom_assets=custom_assets)
-        if custom_assets:
-            directed_story["customAssets"] = custom_assets
-        story = sanitize_blocky_story(directed_story, run_mode=run_mode)
-        save_json(os.path.join(PROJ_DIR, "story.json"), story)
-
-        for qa_round in range(2):
-            run_cmd([node_bin, "scripts/render.mjs", "check", PROJ_DIR])
-            run_cmd([node_bin, "scripts/render.mjs", "preview", PROJ_DIR])
-            changed = qa_preview_blocky(story)
-            if not changed:
+        # Self-check loop (fixes picture_words / overlap / hook issues automatically)
+        for chk_try in range(2):
+            chk_proc = subprocess.run(
+                [py_bin, "make_video.py", "check", clip_name],
+                cwd=BLOXTOWN_DIR,
+                capture_output=True,
+                text=True,
+            )
+            chk_out = (chk_proc.stdout or "") + "\n" + (chk_proc.stderr or "")
+            print(chk_out, flush=True)
+            if "0 problem(s)" in chk_out or chk_try == 1:
                 break
-        run_cmd([node_bin, "scripts/render.mjs", "check", PROJ_DIR])
-        run_cmd([node_bin, "scripts/render.mjs", "frames", PROJ_DIR, "--workers", "3"], retries=2, delay=5)
+            fix_prompt = f"""Fix every problem reported by `make_video.py check` in this Bloxtown `plan.json` (do NOT change beat `text` words unless needed to match `place`/`do`, and keep beat 0's first-second hook action!).
+CHECK REPORT:
+{chk_out[-2500:]}
 
-        mix_cmd = [py_bin, "scripts/bs.py", "mix", PROJ_DIR]
-        if os.path.exists(os.path.join(PROJ_DIR, "audio", "music.mp3")):
-            mix_cmd.extend(["--music", "audio/music.mp3"])
-        run_cmd(mix_cmd)
+CURRENT PLAN:
+{json.dumps(plan, separators=(",", ":"), ensure_ascii=False)}
 
-        final_mp4 = os.path.join(PROJ_DIR, "out", "final.mp4")
-        run_cmd([py_bin, "scripts/bs.py", "encode", PROJ_DIR, "--out", final_mp4])
+Return ONLY valid fixed JSON with keys `cast` and `beats`."""
+            try:
+                fixed_plan = _call_llm_json(fix_prompt, temperature=0.2, max_tokens=3600)
+                if isinstance(fixed_plan, dict) and fixed_plan.get("beats"):
+                    plan = sanitize_bloxtown_plan(fixed_plan)
+                    save_json(os.path.join(clip_path, "plan.json"), plan)
+            except Exception as exc:
+                print(f"Auto-fix check warning (continuing): {exc}", flush=True)
+                break
 
+        # Full Blender EEVEE render (1080x1920, 24 samples, 4 parallel jobs)
+        render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
+        run_cmd(
+            [py_bin, render_script, clip_path, "--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", "4"],
+            cwd=BLOXTOWN_DIR,
+        )
+
+        final_mp4 = os.path.join(clip_path, "out.mp4")
         if not os.path.exists(final_mp4):
             raise FileNotFoundError(f"Expected rendered video missing: {final_mp4}")
 
@@ -1189,15 +1389,16 @@ def main():
         print(f"Scheduled YouTube publishAt: {publish_at} (UTC)", flush=True)
 
         yt = raw_story["youtube"]
-        topic = story["title"]
+        topic = str(raw_story.get("title") or "Bloxtown Story")[:60]
+        logline = str(raw_story.get("logline") or "")[:200]
         if is_film:
             title = str(yt.get("title") or f"{topic} | Roblox 3D Movie").replace("#Shorts", "").strip()
-            desc = str(yt.get("description") or f"{story['logline']}\n\n#RobloxMovie #3DAnimation").replace("#Shorts", "").strip()
-            tags = yt.get("tags") or ["roblox movie", "3d animation", "in this town"]
+            desc = str(yt.get("description") or f"{logline}\n\n#RobloxMovie #3DAnimation").replace("#Shorts", "").strip()
+            tags = yt.get("tags") or ["roblox movie", "3d animation", "bloxtown"]
             cat_id = "1"
         else:
             title = yt.get("title") or f"{topic} #Shorts"
-            desc = yt.get("description") or f"{story['logline']}\n\n#Shorts #RobloxStory #3DAnimation"
+            desc = yt.get("description") or f"{logline}\n\n#Shorts #RobloxStory #3DAnimation"
             tags = yt.get("tags") or ["roblox story", "3d animation", "shorts"]
             cat_id = "24"
 

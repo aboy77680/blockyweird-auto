@@ -1,0 +1,43 @@
+{
+  "name": "teacher",
+  "role": "teacher",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#6B4430",
+    "torso": "#6B4430",
+    "left_arm": "#6B4430",
+    "right_arm": "#6B4430",
+    "left_leg": "#6B4430",
+    "right_leg": "#6B4430"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    15280099803,
+    82104552249669
+  ],
+  "shirt": "assets/clothes/teacher_shirt.png",
+  "pants": "assets/clothes/teacher_pants.png",
+  "design": {
+    "top": {
+      "style": "vest",
+      "color": "#7c2d12",
+      "inner": "#fef3c7",
+      "tie": "#1d4ed8"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#57534e",
+      "shoes": "#1f2937"
+    },
+    "hair": [
+      [
+        15280099803,
+        "#1c1917"
+      ],
+      [
+        82104552249669,
+        null
+      ]
+    ]
+  }
+}

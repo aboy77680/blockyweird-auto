@@ -1,0 +1,380 @@
+{
+ "cast": {
+  "finn": "finn",
+  "luna": "luna",
+  "blake": "blake",
+  "poppy": "poppy",
+  "officer": "officer"
+ },
+ "beats": [
+  {
+   "text": "In this town, every time you sneeze, you jump ten feet in the air.",
+   "set": "school_front",
+   "place": {
+    "finn": [
+     -3,
+     0.5,
+     0
+    ],
+    "poppy": [
+     5,
+     -0.5,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "finn",
+     "do": "jump",
+     "dx": 3,
+     "height": 10,
+     "at": 0.05
+    },
+    {
+     "who": "poppy",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "poppy",
+     "do": "face",
+     "face": "shock",
+     "at": "w6"
+    },
+    {
+     "who": "poppy",
+     "do": "jump",
+     "height": 10,
+     "at": "w8"
+    }
+   ],
+   "sfx": [
+    [
+     "boing",
+     0.25,
+     0.7
+    ],
+    [
+     "boing",
+     "w8+0.2",
+     0.7
+    ]
+   ],
+   "life": [
+    3,
+    1
+   ]
+  },
+  {
+   "text": "Finn sneezed at the beach and flew right over the sandcastle.",
+   "set": "beach",
+   "place": {
+    "finn": [
+     -8,
+     -7.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "face": "shock",
+     "at": "w0"
+    },
+    {
+     "who": "finn",
+     "do": "jump",
+     "dx": 10,
+     "height": 9,
+     "at": "w1"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "face": "happy",
+     "at": "w9"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "finn",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "follow": true
+    }
+   ],
+   "sfx": [
+    [
+     "boing",
+     "w1+0.2",
+     0.7
+    ]
+   ],
+   "not_shown": {
+    "flew": "a huge jump arcs him over the sandcastle"
+   },
+   "life": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Luna sneezed at the mall and hit her head on the ceiling.",
+   "set": "mall",
+   "place": {
+    "luna": [
+     0,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "luna",
+     "do": "face",
+     "face": "shock",
+     "at": "w0"
+    },
+    {
+     "who": "luna",
+     "do": "jump",
+     "height": 13,
+     "at": "w1"
+    },
+    {
+     "who": "luna",
+     "do": "fall",
+     "face": "shock",
+     "at": "w9"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "luna",
+     "size": "medium",
+     "height": "chest",
+     "az": 15
+    },
+    {
+     "at": "w1+0.12",
+     "on": "luna",
+     "size": "wide",
+     "height": "ground",
+     "az": 0,
+     "follow": true
+    },
+    {
+     "at": "w8",
+     "on": "luna",
+     "size": "medium",
+     "height": "chest",
+     "az": -30
+    }
+   ],
+   "sfx": [
+    [
+     "boing",
+     "w1+0.2",
+     0.7
+    ],
+    [
+     "thud",
+     "w6",
+     0.9
+    ]
+   ],
+   "life": [
+    1,
+    2
+   ]
+  },
+  {
+   "text": "Then Blake sneezed in front of the police station.",
+   "set": "police_station",
+   "place": {
+    "blake": [
+     -1,
+     0,
+     0
+    ],
+    "officer": [
+     5,
+     -2,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "blake",
+     "do": "face",
+     "face": "shock",
+     "at": "w0"
+    },
+    {
+     "who": "blake",
+     "do": "jump",
+     "height": 10,
+     "at": "w2"
+    },
+    {
+     "who": "officer",
+     "do": "shock",
+     "at": "w4"
+    }
+   ],
+   "sfx": [
+    [
+     "boing",
+     "w2+0.2",
+     0.7
+    ]
+   ],
+   "life": [
+    2,
+    1
+   ]
+  },
+  {
+   "text": "The police gave him a ticket for flying without a license.",
+   "set": "police_station",
+   "place": {
+    "blake": [
+     -1.8,
+     0.5,
+     -40
+    ],
+    "officer": [
+     2.2,
+     -0.5,
+     40
+    ]
+   },
+   "flying": {
+    "blake": 3
+   },
+   "do": [
+    {
+     "who": "blake",
+     "do": "land",
+     "at": "w0+0.1"
+    },
+    {
+     "who": "officer",
+     "do": "give",
+     "to": "blake",
+     "item": "ticket",
+     "at": "w2"
+    },
+    {
+     "who": "blake",
+     "do": "face",
+     "face": "shock",
+     "at": "w6"
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "officer",
+     "size": "medium",
+     "height": "chest",
+     "az": -55
+    },
+    {
+     "at": "w5",
+     "on": "blake",
+     "size": "close",
+     "height": "chest",
+     "az": 55
+    }
+   ]
+  },
+  {
+   "text": "So he sneezed again and flew away with the ticket.",
+   "set": "police_station",
+   "place": {
+    "blake": [
+     -1.5,
+     0.5,
+     10
+    ],
+    "officer": [
+     4.5,
+     -1.5,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "blake",
+     "do": "hold",
+     "item": "ticket",
+     "at": 0,
+     "until": "w9"
+    },
+    {
+     "who": "blake",
+     "do": "face",
+     "face": "shock",
+     "at": "w1"
+    },
+    {
+     "who": "blake",
+     "do": "fly",
+     "h": 45,
+     "dur": 1.3,
+     "at": "w2"
+    },
+    {
+     "who": "officer",
+     "do": "look",
+     "turn": 0,
+     "nod": -0.6,
+     "at": "w5"
+    },
+    {
+     "who": "officer",
+     "do": "shock",
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": [
+      "blake",
+      "officer"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0
+    },
+    {
+     "at": "w2+0.15",
+     "on": "officer",
+     "size": "medium",
+     "height": "chest",
+     "az": 10
+    }
+   ],
+   "life": [
+    2,
+    1
+   ]
+  }
+ ]
+}

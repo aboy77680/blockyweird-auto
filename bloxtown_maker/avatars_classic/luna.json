@@ -1,0 +1,40 @@
+{
+  "name": "luna",
+  "role": "main kid's best friend (girl)",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#A0704B",
+    "torso": "#A0704B",
+    "left_arm": "#A0704B",
+    "right_arm": "#A0704B",
+    "left_leg": "#A0704B",
+    "right_leg": "#A0704B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    10154313766
+  ],
+  "shirt": "assets/clothes/luna_shirt.png",
+  "pants": "assets/clothes/luna_pants.png",
+  "design": {
+    "top": {
+      "style": "raglan",
+      "color": "#ddd6fe",
+      "trim": "#7c3aed",
+      "logo": "heart",
+      "logo_color": "#7c3aed"
+    },
+    "bottom": {
+      "style": "skirt",
+      "color": "#3b5b9a",
+      "shoes": "#f8fafc",
+      "socks": "#f8fafc"
+    },
+    "hair": [
+      [
+        10154313766,
+        "#1c1917"
+      ]
+    ]
+  }
+}

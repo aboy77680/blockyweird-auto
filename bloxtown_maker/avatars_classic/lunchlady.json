@@ -1,0 +1,38 @@
+{
+  "name": "lunchlady",
+  "role": "lunch lady",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#A0704B",
+    "torso": "#A0704B",
+    "left_arm": "#A0704B",
+    "right_arm": "#A0704B",
+    "left_leg": "#A0704B",
+    "right_leg": "#A0704B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    91787485086383
+  ],
+  "shirt": "assets/clothes/lunchlady_shirt.png",
+  "pants": "assets/clothes/lunchlady_pants.png",
+  "design": {
+    "top": {
+      "style": "apron",
+      "color": "#f472b6",
+      "trim": "#be185d",
+      "inner": "#f8fafc"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#6b7280",
+      "shoes": "#f8fafc"
+    },
+    "hair": [
+      [
+        91787485086383,
+        "#4b5563"
+      ]
+    ]
+  }
+}

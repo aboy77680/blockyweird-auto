@@ -1,0 +1,9 @@
+{
+  "use": "police station, police, cops, officer, getting arrested, police car, sirens, crime, reporting something, sheriff",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": ["amb_street", 30],
+  "stage": [-10, -6, 10, 8],
+  "lanes": [[-60, 12.0, 60, 12.0], [-60, 36.0, 60, 36.0]],
+  "spots": [[-26, -4, 30], [24, 8, -150], [-6, -14, 0]]
+}

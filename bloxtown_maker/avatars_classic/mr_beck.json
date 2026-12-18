@@ -1,0 +1,42 @@
+{
+  "name": "mr_beck",
+  "role": "mailman Mr. Beck",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#A0704B",
+    "torso": "#A0704B",
+    "left_arm": "#A0704B",
+    "right_arm": "#A0704B",
+    "left_leg": "#A0704B",
+    "right_leg": "#A0704B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    95848089772705,
+    120285082486114
+  ],
+  "shirt": "assets/clothes/mr_beck_shirt.png",
+  "pants": "assets/clothes/mr_beck_pants.png",
+  "design": {
+    "top": {
+      "style": "uniform",
+      "color": "#7dd3fc",
+      "patch": "#1e3a8a"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#1e3a8a",
+      "shoes": "#111827"
+    },
+    "hair": [
+      [
+        95848089772705,
+        "#1e3a8a"
+      ],
+      [
+        120285082486114,
+        "#8b5a2b"
+      ]
+    ]
+  }
+}

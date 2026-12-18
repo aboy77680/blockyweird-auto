@@ -1,0 +1,45 @@
+{
+  "name": "mrsclaus",
+  "role": "mrs claus",
+  "height": 1.15,
+  "body_colors": {
+    "head": "#F2C6A8",
+    "torso": "#F2C6A8",
+    "left_arm": "#F2C6A8",
+    "right_arm": "#F2C6A8",
+    "left_leg": "#F2C6A8",
+    "right_leg": "#F2C6A8"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    14770789212,
+    84479358119746
+  ],
+  "shirt": "assets/clothes/mrsclaus_shirt.png",
+  "pants": "assets/clothes/mrsclaus_pants.png",
+  "design": {
+    "top": {
+      "style": "dress",
+      "color": "#b91c1c",
+      "trim": "#f8fafc",
+      "sleeve": "long"
+    },
+    "bottom": {
+      "style": "skirt",
+      "color": "#b91c1c",
+      "trim": "#f8fafc",
+      "shoes": "#111827",
+      "socks": "#f8fafc"
+    },
+    "hair": [
+      [
+        14770789212,
+        "#f1f5f9"
+      ],
+      [
+        84479358119746,
+        null
+      ]
+    ]
+  }
+}

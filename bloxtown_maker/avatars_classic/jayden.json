@@ -1,0 +1,38 @@
+{
+  "name": "jayden",
+  "role": "main kid (always filming selfies)",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#8D5A3B",
+    "torso": "#8D5A3B",
+    "left_arm": "#8D5A3B",
+    "right_arm": "#8D5A3B",
+    "left_leg": "#8D5A3B",
+    "right_leg": "#8D5A3B"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    139952763739095
+  ],
+  "shirt": "assets/clothes/jayden_shirt.png",
+  "pants": "assets/clothes/jayden_pants.png",
+  "design": {
+    "top": {
+      "style": "tee",
+      "color": "#111827",
+      "logo": "bolt",
+      "logo_color": "#facc15"
+    },
+    "bottom": {
+      "style": "cargo",
+      "color": "#4d5d2b",
+      "shoes": "#f8fafc"
+    },
+    "hair": [
+      [
+        139952763739095,
+        "#5b3a1e"
+      ]
+    ]
+  }
+}

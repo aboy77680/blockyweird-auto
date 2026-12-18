@@ -1,0 +1,37 @@
+{
+  "name": "dad",
+  "role": "dad",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#C68A5E",
+    "torso": "#C68A5E",
+    "left_arm": "#C68A5E",
+    "right_arm": "#C68A5E",
+    "left_leg": "#C68A5E",
+    "right_leg": "#C68A5E"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    63690008
+  ],
+  "shirt": "assets/clothes/dad_shirt.png",
+  "pants": "assets/clothes/dad_pants.png",
+  "design": {
+    "top": {
+      "style": "polo",
+      "color": "#1e3a8a",
+      "trim": "#f8fafc"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#b8a37a",
+      "shoes": "#5b3a1e"
+    },
+    "hair": [
+      [
+        63690008,
+        "#111827"
+      ]
+    ]
+  }
+}

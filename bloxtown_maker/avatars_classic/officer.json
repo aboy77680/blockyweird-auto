@@ -1,0 +1,40 @@
+{
+  "name": "officer",
+  "role": "police officer Officer Reyes",
+  "height": 1.2,
+  "body_colors": {
+    "head": "#E0AC86",
+    "torso": "#E0AC86",
+    "left_arm": "#E0AC86",
+    "right_arm": "#E0AC86",
+    "left_leg": "#E0AC86",
+    "right_leg": "#E0AC86"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    95848089772705
+  ],
+  "shirt": "assets/clothes/officer_shirt.png",
+  "pants": "assets/clothes/officer_pants.png",
+  "design": {
+    "top": {
+      "style": "uniform",
+      "color": "#1f2a44",
+      "patch": "#94a3b8",
+      "logo": "badge",
+      "logo_color": "#facc15"
+    },
+    "bottom": {
+      "style": "slacks",
+      "color": "#111827",
+      "shoes": "#0b0b0b",
+      "belt": "#111111"
+    },
+    "hair": [
+      [
+        95848089772705,
+        "#111827"
+      ]
+    ]
+  }
+}

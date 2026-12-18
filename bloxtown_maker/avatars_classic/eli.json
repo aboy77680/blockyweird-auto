@@ -1,0 +1,37 @@
+{
+  "name": "eli",
+  "role": "classmate",
+  "height": 1.0,
+  "body_colors": {
+    "head": "#C68A5E",
+    "torso": "#C68A5E",
+    "left_arm": "#C68A5E",
+    "right_arm": "#C68A5E",
+    "left_leg": "#C68A5E",
+    "right_leg": "#C68A5E"
+  },
+  "face": "assets/generated/faces_classic/neutral.png",
+  "accessories": [
+    106533599599015
+  ],
+  "shirt": "assets/clothes/eli_shirt.png",
+  "pants": "assets/clothes/eli_pants.png",
+  "design": {
+    "top": {
+      "style": "flannel",
+      "color": "#15803d",
+      "stripe_color": "#052e16"
+    },
+    "bottom": {
+      "style": "jeans",
+      "color": "#1e40af",
+      "shoes": "#78350f"
+    },
+    "hair": [
+      [
+        106533599599015,
+        "#4a2c17"
+      ]
+    ]
+  }
+}
