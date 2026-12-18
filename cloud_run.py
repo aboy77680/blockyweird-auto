@@ -1123,8 +1123,8 @@ def generate_bloxtown_story(used_topics, run_mode="short"):
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    beat_target = "18-22" if is_film else "10-13"
-    word_target = "210-260" if is_film else "115-145"
+    beat_target = "26-30" if is_film else "16-18"
+    word_target = "230-280" if is_film else "135-160"
     archetypes = [
         "Weird Town Law (e.g., sneezing launches you, lying grows your nose, complimenting makes you float) across `school_front`, `park`, `beach`, `police_station`.",
         "School / Cafeteria Chaos (`school_front`, `school_hall`, `cafeteria`, `playground`) where `principal` / `teacher` makes a bizarre rule and `finn` & `luna` find a hilarious loophole.",
@@ -1153,7 +1153,7 @@ CRITICAL ENGINE RULES:
 4. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
 5. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
 6. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
-7. Keep `place` coordinates at least 3.5 studs apart between characters (e.g. `[-4, 0.5, -35]` and `[4, -0.5, 35]`) so bodies never overlap!
+7. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
 8. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
 9. {yt_hint}
 
@@ -1221,18 +1221,17 @@ def sanitize_bloxtown_plan(raw):
 
         place_out = {}
         place_in = b.get("place") if isinstance(b.get("place"), dict) else {}
-        used_pts = []
+        used_xs = []
         for idx_p, (who, coords) in enumerate(place_in.items()):
             if who not in cast_out or not isinstance(coords, list) or len(coords) < 2:
                 continue
-            x = round(_to_float(coords[0], -3.5 + idx_p * 7.0), 2)
-            y = round(_to_float(coords[1], 0.0), 2)
-            yaw = round(_to_float(coords[2], 0.0), 1) if len(coords) >= 3 else 0.0
-            # Ensure >= 3.0 studs separation to prevent body overlap
-            for px, py in used_pts:
-                if math.hypot(x - px, y - py) < 3.0:
-                    x += 3.5
-            used_pts.append((x, y))
+            x = round(_to_float(coords[0], -4.5 + idx_p * 4.5), 2)
+            y = round(max(-1.0, min(1.0, _to_float(coords[1], 0.0))), 2)
+            yaw = round(max(-25.0, min(25.0, _to_float(coords[2], 0.0) if len(coords) >= 3 else 0.0)), 1)
+            for px in used_xs:
+                if abs(x - px) < 4.5:
+                    x = px + 4.5
+            used_xs.append(x)
             place_out[who] = [x, y, yaw]
         if not place_out:
             place_out[default_who] = [-3.0, 0.0, 0.0]
@@ -1277,7 +1276,7 @@ def sanitize_bloxtown_plan(raw):
             if not has_hook_move:
                 do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 4.0, "height": 9.0, "at": 0.05})
 
-        b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": [2, 1]}
+        b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": [0, 0]}
         if isinstance(b.get("sfx"), list):
             sfx_clean = []
             for sf_item in b["sfx"][:3]:
