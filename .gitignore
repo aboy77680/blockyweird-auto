@@ -25,4 +25,5 @@ __pycache__/
 *.wav
 !roblox_shorts/audio/sfx-kit/*.wav
 !in-this-town-3d/assets/sfx/*.wav
+!blocky_skill/assets/sfx/*.wav
 *.log

@@ -464,23 +464,42 @@ Return ONLY valid JSON:
             continue
         sculta_path = os.path.join(assets_dir, f"{aname}.sculta")
         glb_path = os.path.join(assets_dir, f"{aname}.glb")
-        with open(sculta_path, "w", encoding="utf-8") as f:
-            f.write(code + "\n")
-        try:
-            proc = subprocess.run(
-                prefix + ["eval", "--scene", "--no-strict", "--pivot", "base", "--out", glb_path, sculta_path],
-                cwd=BASE_DIR,
-                capture_output=True,
-                text=True,
-                timeout=35,
-            )
-            if proc.returncode == 0 and os.path.exists(glb_path) and os.path.getsize(glb_path) > 100:
-                custom_assets[aname] = f"assets/{aname}.glb"
-                print(f"Sculta 3D built: {aname}.glb ({os.path.getsize(glb_path)} bytes)", flush=True)
-            else:
-                print(f"Sculta 3D failed for {aname} (rc={proc.returncode}): {(proc.stderr or proc.stdout)[:240]}", flush=True)
-        except Exception as exc:
-            print(f"Sculta 3D error for {aname} (non-fatal): {exc}", flush=True)
+        for sc_try in range(2):
+            with open(sculta_path, "w", encoding="utf-8") as f:
+                f.write(code + "\n")
+            try:
+                proc = subprocess.run(
+                    prefix + ["eval", "--scene", "--no-strict", "--pivot", "base", "--out", glb_path, sculta_path],
+                    cwd=BASE_DIR,
+                    capture_output=True,
+                    text=True,
+                    timeout=35,
+                )
+                if proc.returncode == 0 and os.path.exists(glb_path) and os.path.getsize(glb_path) > 100:
+                    custom_assets[aname] = f"assets/{aname}.glb"
+                    print(f"Sculta 3D built: {aname}.glb ({os.path.getsize(glb_path)} bytes)", flush=True)
+                    break
+                err_msg = (proc.stderr or proc.stdout or "")[:240]
+                print(f"Sculta 3D attempt {sc_try + 1} failed for {aname} (rc={proc.returncode}): {err_msg}", flush=True)
+                if sc_try == 0:
+                    fix_prompt = f"""Fix this Sculta-Pipe script so it compiles cleanly with zero syntax errors.
+Error: {err_msg}
+Broken script:
+{code}
+
+Rules: simple lines `part = box(w,d,h, at=(x,y,z)) | mat("m", color=(r,g,b))`, NO nested `=` inside `add(...)`, NO comments, NO loops.
+Return ONLY JSON: {{"sculta": "fixed line1\\nfixed line2"}}"""
+                    try:
+                        fixed = _call_llm_json(fix_prompt, temperature=0.2, max_tokens=600)
+                        if isinstance(fixed, dict) and str(fixed.get("sculta") or "").strip():
+                            code = str(fixed["sculta"]).strip()
+                            continue
+                    except Exception:
+                        pass
+                break
+            except Exception as exc:
+                print(f"Sculta 3D error for {aname} (non-fatal): {exc}", flush=True)
+                break
     return custom_assets
 
 
