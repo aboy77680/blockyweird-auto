@@ -1,0 +1,10 @@
+{
+  "voice": {
+    "provider": "kokoro",
+    "speed": 1.25,
+    "edge_voice": "en-US-AriaNeural",
+    "kokoro_voice": "am_adam",
+    "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "render_jobs": 2
+}
