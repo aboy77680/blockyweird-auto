@@ -1362,10 +1362,11 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
 
-        # Full Blender EEVEE render (1080x1920, 24 samples, 4 parallel jobs)
+        # Full Blender EEVEE render (720p, 24 samples, 4 parallel jobs)
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
+        res_arg = "1280x720" if is_film else "720x1280"
         run_cmd(
-            [py_bin, render_script, clip_path, "--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", "4"],
+            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "24", "--quality", "final", "--jobs", "4"],
             cwd=BLOXTOWN_DIR,
         )
 
