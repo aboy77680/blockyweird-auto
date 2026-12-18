@@ -448,13 +448,14 @@ Return ONLY valid JSON:
 
     custom_assets = {}
     try:
-        res = _call_gemini_json(prompt, temperature=0.5)
+        res = _call_llm_json(prompt, temperature=0.5, max_tokens=1600)
     except Exception as exc:
         print(f"Sculta asset prompt failed (non-fatal fallback): {exc}", flush=True)
         return custom_assets
 
     prefix = _sculta_cmd_prefix()
-    for item in (res.get("assets") if isinstance(res.get("assets"), list) else [])[:2]:
+    raw_items = res if isinstance(res, list) else (res.get("assets") if isinstance(res, dict) else [])
+    for item in (raw_items if isinstance(raw_items, list) else [])[:2]:
         if not isinstance(item, dict):
             continue
         aname = re.sub(r"[^a-zA-Z0-9_]", "", str(item.get("name") or ""))[:24]
@@ -557,7 +558,10 @@ Return ONLY valid JSON:
 }}"""
 
         s2 = _call_llm_json(stage2_prompt, temperature=0.6, max_tokens=3600)
-        by_i = {sh.get("i"): sh for sh in (s2.get("shots") or []) if isinstance(sh, dict)}
+        shots_raw = s2 if isinstance(s2, list) else (s2.get("shots") if isinstance(s2, dict) else [])
+        if not isinstance(shots_raw, list):
+            shots_raw = []
+        by_i = {sh.get("i"): sh for sh in shots_raw if isinstance(sh, dict) and sh.get("i") is not None}
         for item in numbered:
             merged = dict(item)
             if item["i"] in by_i:
