@@ -1123,8 +1123,8 @@ def generate_bloxtown_story(used_topics, run_mode="short"):
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    beat_target = "26-30" if is_film else "16-18"
-    word_target = "230-280" if is_film else "135-160"
+    beat_target = "24-28" if is_film else "8-10"
+    word_target = "220-260" if is_film else "70-90"
     archetypes = [
         "Weird Town Law (e.g., sneezing launches you, lying grows your nose, complimenting makes you float) across `school_front`, `park`, `beach`, `police_station`.",
         "School / Cafeteria Chaos (`school_front`, `school_hall`, `cafeteria`, `playground`) where `principal` / `teacher` makes a bizarre rule and `finn` & `luna` find a hilarious loophole.",
@@ -1147,8 +1147,8 @@ TODAY'S STORY ARCHETYPE:
 {chosen}
 
 CRITICAL ENGINE RULES:
-1. Write {beat_target} beats totaling {word_target} words (~45-58 seconds). Each beat `text` = 1 punchy sentence (8-14 words).
-2. HOOK RULE (Beat 0): Beat 0 MUST have a HUGE physical action right at `"at": 0.05` (e.g. `"do": "jump", "dx": 4, "height": 9` or `"do": "run", "to": [4, 0]` or `"do": "fall"`), so the first second immediately hooks viewers!
+1. Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~22-28'} seconds — TIGHT pacing, ZERO slow filler!). Each beat `text` = 1 short punchy sentence (7-10 words).
+2. HOOK RULE (Beat 0 — FIRST 2 SECONDS): Beat 0 `text` MUST be <= 8 words with immediate stakes/chaos (NO slow intro!) AND MUST have a HUGE physical action right at `"at": 0.05` (e.g. `"do": "jump", "dx": 4, "height": 9` or `"do": "run", "to": [4, 0]` or `"do": "fall"`), so viewers stay past the first 2 seconds!
 3. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable words like "gates", "spots", "handcuffs", "diamond", or "spaceship".
 4. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
 5. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
@@ -1330,7 +1330,7 @@ def main():
         run_cmd([py_bin, "make_video.py", "new", clip_name, "--text", script_txt], cwd=BLOXTOWN_DIR)
         save_json(os.path.join(clip_path, "plan.json"), plan)
 
-        target_sec = "85" if is_film else "52"
+        target_sec = "85" if is_film else "26"
         run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
         # Self-check loop (fixes picture_words / overlap / hook issues automatically)
@@ -1377,7 +1377,7 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
-        target_hours = (17,) if is_film else (19, 21, 23)
+        target_hours = (17,) if is_film else (2, 10, 18)
         candidates = []
         for day_off in (0, 1):
             base_day = now_utc + timedelta(days=day_off)
