@@ -1120,6 +1120,178 @@ BLOXTOWN_AVATARS = {
 }
 
 
+BLOXTOWN_HAIR_IDS = [
+    10376960504, 10154313766, 14603381296, 6794704014, 78195816190825,
+    10934249985, 11111488248, 12596049503, 13395037201, 14770789212,
+    14921100234, 15069727041, 15280099803, 16768366082, 17844708555,
+    18612807700, 5645317235, 5919566275, 6413944746, 9343077757,
+]
+BLOXTOWN_PROPS = {
+    "bike", "camera", "cereal_bowl", "console", "controller", "cookie", "cookie_jar",
+    "fallen_slab", "finish_ribbon", "homework", "homework_desk", "lamp", "lamp_broken",
+    "mailbag", "map_paper", "map_stack", "marker", "microphone", "mud", "mug", "nest",
+    "night_light", "oven_mitt", "phone", "pizza_box", "pizza_box_open", "pizza_slice",
+    "plate_stack", "plates_broken", "pool_noodle", "puddle", "remote", "remote_floor",
+    "rocking_chair", "skateboard", "soccer_ball", "soda", "statue_broken", "ticket",
+    "toothbrush", "tray", "wedding_arch",
+}
+
+
+def _hex_or(val, default):
+    return val if isinstance(val, str) and re.match(r"^#[0-9a-fA-F]{6}$", val) else default
+
+
+def build_custom_characters(raw_story):
+    """Build 1-2 bespoke Roblox-style characters for this story via bloxtown_maker/tools/my_cast.py."""
+    built = set()
+    specs = raw_story.get("custom_characters")
+    if not isinstance(specs, list) or not specs:
+        return built
+
+    tools_dir = os.path.join(BLOXTOWN_DIR, "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    try:
+        import my_cast  # noqa: E402
+    except Exception as exc:
+        print(f"Custom character builder import warning: {exc}", flush=True)
+        return built
+
+    valid_tops = {"hoodie", "varsity", "raglan", "sweater", "flannel", "polo", "tee"}
+    valid_bottoms = {"joggers", "jeans", "cargo", "skirt"}
+    valid_logos = {"bolt", "heart", "circle", "star", "plain"}
+
+    for item in specs[:2]:
+        if not isinstance(item, dict):
+            continue
+        cname = re.sub(r"[^a-z0-9_]", "", str(item.get("name") or "").lower())[:16]
+        if not cname or cname in BLOXTOWN_AVATARS or len(cname) < 3:
+            continue
+        top_in = item.get("top") if isinstance(item.get("top"), dict) else {}
+        bot_in = item.get("bottom") if isinstance(item.get("bottom"), dict) else {}
+        hair_id = item.get("hair_id")
+        if hair_id not in BLOXTOWN_HAIR_IDS:
+            hair_id = random.choice(BLOXTOWN_HAIR_IDS)
+        hair_col = _hex_or(item.get("hair_color"), "#2b1d12")
+        design = {
+            "role": str(item.get("role") or "custom character")[:40],
+            "height": round(max(0.85, min(1.18, _to_float(item.get("height"), 1.0))), 2),
+            "skin": _hex_or(item.get("skin"), "#EAB892"),
+            "top": {
+                "style": top_in.get("style") if top_in.get("style") in valid_tops else "hoodie",
+                "color": _hex_or(top_in.get("color"), "#2563eb"),
+                "trim": _hex_or(top_in.get("trim"), "#1e40af"),
+                "logo": top_in.get("logo") if top_in.get("logo") in valid_logos else "bolt",
+                "logo_color": _hex_or(top_in.get("logo_color"), "#facc15"),
+            },
+            "bottom": {
+                "style": bot_in.get("style") if bot_in.get("style") in valid_bottoms else "joggers",
+                "color": _hex_or(bot_in.get("color"), "#1f2937"),
+                "shoes": _hex_or(bot_in.get("shoes"), "#f8fafc"),
+            },
+            "hair": [(hair_id, hair_col)],
+        }
+        try:
+            my_cast.build(cname, design)
+            built.add(cname)
+        except Exception as exc:
+            print(f"Custom character {cname} build warning (non-fatal): {exc}", flush=True)
+    return built
+
+
+def build_custom_blender_set(raw_story):
+    """Generate a bespoke Blender EEVEE set in bounce/render/setlib/custom_daily.py (+ .json) for this story."""
+    cs = raw_story.get("custom_set")
+    if not isinstance(cs, dict):
+        return None
+    setlib_dir = os.path.join(BLOXTOWN_DIR, "bounce", "render", "setlib")
+    os.makedirs(setlib_dir, exist_ok=True)
+    set_id = "custom_daily"
+    indoor = bool(cs.get("indoor", False))
+    floor1 = _hex_or(cs.get("floor_c1"), "#cbd5e1")
+    floor2 = _hex_or(cs.get("floor_c2"), "#94a3b8")
+    wall_col = _hex_or(cs.get("wall_color"), "#f1ead9")
+    accent_col = _hex_or(cs.get("accent_color"), "#3b82f6")
+    sign_text = re.sub(r"[^a-zA-Z0-9 !?'\-]", "", str(cs.get("sign_text") or "BLOXTOWN"))[:18] or "BLOXTOWN"
+
+    structs = []
+    for idx, st in enumerate((cs.get("structures") if isinstance(cs.get("structures"), list) else [])[:10]):
+        if not isinstance(st, dict):
+            continue
+        pos = st.get("pos") if isinstance(st.get("pos"), list) and len(st.get("pos")) >= 3 else [(-10 + idx * 4), -8.0, 2.0]
+        sz = st.get("size") if isinstance(st.get("size"), list) and len(st.get("size")) >= 3 else [3.0, 2.0, 4.0]
+        px = round(_to_float(pos[0], 0.0), 2)
+        py = round(_to_float(pos[1], -8.0), 2)
+        # Keep foreground actor lane (y in [-3.5..3.5], x in [-8..8]) completely clear
+        if -3.8 <= py <= 3.8 and -8.5 <= px <= 8.5:
+            py = -7.5
+        pz = round(max(0.2, _to_float(pos[2], 2.0)), 2)
+        sx = round(max(0.4, min(14.0, _to_float(sz[0], 3.0))), 2)
+        sy = round(max(0.4, min(10.0, _to_float(sz[1], 2.0))), 2)
+        sz_h = round(max(0.4, min(16.0, _to_float(sz[2], 4.0))), 2)
+        col = _hex_or(st.get("color"), accent_col)
+        yaw = round(_to_float(st.get("yaw"), 0.0), 1)
+        emit = bool(st.get("emit", False))
+        structs.append((px, py, pz, sx, sy, sz_h, col, yaw, emit))
+
+    if not structs:
+        structs = [
+            (-9.0, -8.5, 3.0, 4.0, 2.5, 6.0, accent_col, 0.0, False),
+            (9.0, -8.5, 3.0, 4.0, 2.5, 6.0, accent_col, 0.0, False),
+            (0.0, -9.5, 4.0, 8.0, 1.0, 2.5, wall_col, 0.0, False),
+        ]
+
+    py_lines = [
+        '"""Auto-generated bespoke Blender set for this story."""',
+        "import math",
+        "import sets_school as K",
+        "from sets import Batch, mat, emit_mat, plane, cutaway",
+        "",
+        "FACE_PY = (math.radians(90), 0, math.radians(180))",
+        "",
+        "def build(rng, lk):",
+        f'    plane("cd_floor", -60, -60, 60, 60, 0.0, K.checker_mat("cd_floor", {floor1!r}, {floor2!r}, 3.0))',
+        f'    wall_m = mat("cd_wall", {wall_col!r}, 0.8)',
+        f'    acc_m = mat("cd_acc", {accent_col!r}, 0.5)',
+    ]
+    if indoor:
+        py_lines += [
+            '    for nm, c, sz, p, n in [',
+            '        ("cd_back", (0, -11.5, 6.0), (34.0, 0.6, 12.0), (0, -11.0, 0), (0, 1, 0)),',
+            '        ("cd_front", (0, 11.5, 6.0), (34.0, 0.6, 12.0), (0, 11.0, 0), (0, -1, 0)),',
+            '        ("cd_left", (17.0, 0, 6.0), (0.6, 23.0, 12.0), (16.5, 0, 0), (-1, 0, 0)),',
+            '        ("cd_right", (-17.0, 0, 6.0), (0.6, 23.0, 12.0), (-16.5, 0, 0), (1, 0, 0)),',
+            '    ]:',
+            '        B = Batch(nm)',
+            '        B.box(c, sz, wall_m)',
+            '        cutaway(B.build(), p, n)',
+        ]
+    py_lines.append('    B = Batch("cd_props")')
+    for idx, (px, py, pz, sx, sy, sz_h, col, yaw, emit) in enumerate(structs):
+        m_expr = f'emit_mat("cd_em_{idx}", {col!r}, 2.0)' if emit else f'mat("cd_m_{idx}", {col!r}, 0.55)'
+        py_lines.append(f'    B.box(({px}, {py}, {pz}), ({sx}, {sy}, {sz_h}), {m_expr}, {yaw})')
+    py_lines += [
+        '    B.box((0.0, -9.0, 6.8), (8.0, 0.4, 1.8), acc_m)',
+        '    B.build()',
+        f'    K.text({sign_text!r}, (0.0, -8.7, 6.8), 1.1, "#ffffff", rot=FACE_PY)',
+    ]
+    with open(os.path.join(setlib_dir, f"{set_id}.py"), "w", encoding="utf-8") as f:
+        f.write("\n".join(py_lines) + "\n")
+
+    meta = {
+        "use": f"custom scene: {cs.get('theme', 'custom')}",
+        "look": "room" if indoor else "day",
+        "surface": "tile" if indoor else "concrete",
+        "ambience": None,
+        "stage": [-12, -5, 12, 6],
+        "lanes": [],
+        "spots": [[0, -6.5, 0]],
+    }
+    save_json(os.path.join(setlib_dir, f"{set_id}.json"), meta)
+    print(f"Built custom Blender set: {set_id} (indoor={indoor}, structures={len(structs)})", flush=True)
+    return set_id
+
+
 def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None):
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
@@ -1171,15 +1343,36 @@ TECHNICAL ENGINE RULES:
 2. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
 3. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
 4. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
-5. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
-6. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
-7. {yt_hint}
+5. CUSTOM CHARACTERS (`custom_characters`): Optionally create 1-2 NEW unique characters tailored to this story (in addition to {sorted(BLOXTOWN_AVATARS)}). Give each a lowercase `name` (e.g. `"chef_kai"`), `skin` hex, `top` (`style`: `hoodie`|`varsity`|`raglan`|`sweater`|`flannel`|`polo`|`tee`, `color`, `trim`, `logo`: `bolt`|`heart`|`circle`|`star`|`plain`, `logo_color`), `bottom` (`style`: `joggers`|`jeans`|`cargo`|`skirt`, `color`, `shoes`), and `hair_color` hex!
+6. CUSTOM BLENDER SET (`custom_set`): Optionally design a bespoke 3D Blender set (`custom_daily`) for key beats with `theme`, `indoor` (true/false), `floor_c1`, `floor_c2`, `wall_color`, `accent_color`, `sign_text`, and 4-6 background `structures` (`pos`: `[x, -8.5, z]`, `size`: `[w, d, h]`, `color`, `emit`: true/false). You can set `"set": "custom_daily"` on beats!
+7. PROPS & CAMERA SHOTS PER BEAT:
+   - Add `"props"` on beats using valid props ({sorted(list(BLOXTOWN_PROPS)[:22])}) OR colored 3D boxes `{{"pos": [x, y, z_bottom], "size": [w, d, h], "color": "#hex", "name": "box"}}`!
+   - Add `"shots"` on dramatic beats for dynamic cinematography: `[{{"at": 0.0, "on": "finn", "size": "close"|"medium"|"wide", "height": "ground"|"chest"|"high", "az": 25, "move": "push"|"pull"|"whip"|"kick"}}]`!
+8. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
+9. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
+10. {yt_hint}
 
 Return ONLY valid JSON:
 {{
   "title": "Short 3-5 word title",
   "logline": "One sentence summary",
-  "cast": {{"finn": "finn", "luna": "luna", "officer": "officer"}},
+  "custom_characters": [
+    {{"name": "neon_kai", "role": "arcade rival", "skin": "#EAB892", "top": {{"style": "varsity", "color": "#7c3aed", "trim": "#4c1d95", "logo": "bolt", "logo_color": "#facc15"}}, "bottom": {{"style": "joggers", "color": "#111827", "shoes": "#22d3ee"}}, "hair_color": "#06b6d4"}}
+  ],
+  "custom_set": {{
+    "theme": "Neon Prize Arcade",
+    "indoor": true,
+    "floor_c1": "#1e1b4b",
+    "floor_c2": "#312e81",
+    "wall_color": "#0f172a",
+    "accent_color": "#ec4899",
+    "sign_text": "WIN PRIZES",
+    "structures": [
+      {{"pos": [-9, -8.5, 2.5], "size": [3.5, 2.0, 5.0], "color": "#22d3ee", "emit": true}},
+      {{"pos": [9, -8.5, 2.5], "size": [3.5, 2.0, 5.0], "color": "#facc15", "emit": true}}
+    ]
+  }},
+  "cast": {{"neon_kai": "neon_kai", "luna": "luna", "officer": "officer"}},
   "beats": [
     {{
       "text": "In Bloxtown, every sneeze launches you ten feet high!",
@@ -1203,15 +1396,19 @@ Return ONLY valid JSON:
     return _call_llm_json(prompt, temperature=0.85, max_tokens=3600)
 
 
-def sanitize_bloxtown_plan(raw):
+def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
     """Normalize LLM output into a clean Bloxtown plan.json dict."""
+    allowed_avatars = BLOXTOWN_AVATARS | (custom_avatars or set())
+    allowed_sets = BLOXTOWN_VALID_SETS | ({custom_set_name} if custom_set_name else set())
     cast_in = raw.get("cast") if isinstance(raw.get("cast"), dict) else {}
     cast_out = {}
     for k, v in cast_in.items():
         ck = re.sub(r"[^a-zA-Z0-9_]", "", str(k))[:20].lower()
         av = str(v).strip().lower()
-        if ck and av in BLOXTOWN_AVATARS:
+        if ck and av in allowed_avatars:
             cast_out[ck] = av
+        elif ck and ck in (custom_avatars or set()):
+            cast_out[ck] = ck
     if not cast_out:
         cast_out = {"finn": "finn", "luna": "luna", "officer": "officer"}
     default_who = next(iter(cast_out.keys()))
@@ -1235,7 +1432,7 @@ def sanitize_bloxtown_plan(raw):
         txt = re.sub(r"\s+", " ", str(b.get("text") or "")).strip()
         if not txt:
             continue
-        set_name = b.get("set") if b.get("set") in BLOXTOWN_VALID_SETS else "park"
+        set_name = b.get("set") if b.get("set") in allowed_sets else (custom_set_name or "park")
 
         place_out = {}
         place_in = b.get("place") if isinstance(b.get("place"), dict) else {}
@@ -1295,6 +1492,51 @@ def sanitize_bloxtown_plan(raw):
                 do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 4.0, "height": 9.0, "at": 0.05})
 
         b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": [0, 0]}
+        if isinstance(b.get("props"), list):
+            props_clean = []
+            for pr in b["props"][:4]:
+                if not isinstance(pr, dict):
+                    continue
+                if pr.get("prop") in BLOXTOWN_PROPS:
+                    pos = pr.get("pos") if isinstance(pr.get("pos"), list) and len(pr["pos"]) >= 3 else [0.0, -4.5, 0.0]
+                    p_obj = {
+                        "prop": pr["prop"],
+                        "pos": [round(_to_float(pos[0], 0.0), 2), round(_to_float(pos[1], -4.5), 2), round(max(0.0, _to_float(pos[2], 0.0)), 2)],
+                        "scale": round(max(0.5, min(2.0, _to_float(pr.get("scale"), 1.0))), 2),
+                    }
+                    if pr.get("name"):
+                        p_obj["name"] = str(pr["name"])[:24]
+                    props_clean.append(p_obj)
+                elif isinstance(pr.get("pos"), list) and len(pr["pos"]) >= 3 and isinstance(pr.get("size"), list) and len(pr["size"]) >= 3:
+                    props_clean.append({
+                        "pos": [round(_to_float(pr["pos"][0], 0.0), 2), round(_to_float(pr["pos"][1], -4.5), 2), round(max(0.0, _to_float(pr["pos"][2], 0.0)), 2)],
+                        "size": [round(max(0.3, min(8.0, _to_float(pr["size"][0], 1.5))), 2), round(max(0.3, min(8.0, _to_float(pr["size"][1], 1.5))), 2), round(max(0.3, min(8.0, _to_float(pr["size"][2], 1.5))), 2)],
+                        "color": _hex_or(pr.get("color"), "#f59e0b"),
+                        "name": str(pr.get("name") or "prop")[:20],
+                    })
+            if props_clean:
+                b_out["props"] = props_clean
+        if isinstance(b.get("shots"), list):
+            shots_clean = []
+            for sh in b["shots"][:3]:
+                if not isinstance(sh, dict):
+                    continue
+                on = sh.get("on")
+                if isinstance(on, list):
+                    on = [w for w in on if w in place_out] or list(place_out.keys())
+                elif on not in place_out:
+                    on = next(iter(place_out.keys()))
+                sh_obj = {
+                    "at": sh.get("at", 0.0) if isinstance(sh.get("at"), (int, float, str)) else 0.0,
+                    "on": on,
+                    "size": sh.get("size") if sh.get("size") in {"close", "medium", "wide"} else "medium",
+                    "height": sh.get("height") if sh.get("height") in {"ground", "chest", "high"} else "chest",
+                    "az": round(max(-65.0, min(65.0, _to_float(sh.get("az"), 15.0))), 1),
+                    "move": sh.get("move") if sh.get("move") in {"push", "pull", "whip", "kick", "drift"} else "push",
+                }
+                shots_clean.append(sh_obj)
+            if shots_clean:
+                b_out["shots"] = shots_clean
         if isinstance(b.get("sfx"), list):
             sfx_clean = []
             for sf_item in b["sfx"][:3]:
@@ -1352,7 +1594,9 @@ def main():
                 time.sleep(4)
 
         shutil.rmtree(clip_path, ignore_errors=True)
-        plan = sanitize_bloxtown_plan(raw_story)
+        custom_avatars = build_custom_characters(raw_story)
+        custom_set_name = build_custom_blender_set(raw_story)
+        plan = sanitize_bloxtown_plan(raw_story, custom_avatars=custom_avatars, custom_set_name=custom_set_name)
         script_txt = " ".join(b["text"] for b in plan["beats"])
 
         run_cmd([py_bin, "make_video.py", "new", clip_name, "--text", script_txt], cwd=BLOXTOWN_DIR)
@@ -1384,17 +1628,17 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
             try:
                 fixed_plan = _call_llm_json(fix_prompt, temperature=0.2, max_tokens=3600)
                 if isinstance(fixed_plan, dict) and fixed_plan.get("beats"):
-                    plan = sanitize_bloxtown_plan(fixed_plan)
+                    plan = sanitize_bloxtown_plan(fixed_plan, custom_avatars=custom_avatars, custom_set_name=custom_set_name)
                     save_json(os.path.join(clip_path, "plan.json"), plan)
             except Exception as exc:
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
 
-        # CPU-optimized Blender EEVEE render (720p, 8 samples, preview quality = fast shadow/GI without heavy raytracing, 2 parallel jobs)
+        # High-quality Blender EEVEE render (720p, 16 samples, final quality = raytracing + sharp shadows, 2 parallel jobs)
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
         res_arg = "1280x720" if is_film else "720x1280"
         run_cmd(
-            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "8", "--quality", "preview", "--jobs", "2"],
+            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "16", "--quality", "final", "--jobs", "2"],
             cwd=BLOXTOWN_DIR,
         )
 
