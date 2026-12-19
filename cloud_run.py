@@ -1347,7 +1347,7 @@ TECHNICAL ENGINE RULES:
 6. CUSTOM BLENDER SET (`custom_set`): Optionally design a bespoke 3D Blender set (`custom_daily`) for key beats with `theme`, `indoor` (true/false), `floor_c1`, `floor_c2`, `wall_color`, `accent_color`, `sign_text`, and 4-6 background `structures` (`pos`: `[x, -8.5, z]`, `size`: `[w, d, h]`, `color`, `emit`: true/false). You can set `"set": "custom_daily"` on beats!
 7. PROPS & CAMERA SHOTS PER BEAT:
    - Add `"props"` on beats using valid props ({sorted(list(BLOXTOWN_PROPS)[:22])}) OR colored 3D boxes `{{"pos": [x, y, z_bottom], "size": [w, d, h], "color": "#hex", "name": "box"}}`!
-   - Add `"shots"` on dramatic beats for dynamic cinematography: `[{{"at": 0.0, "on": "finn", "size": "close"|"medium"|"wide", "height": "ground"|"chest"|"high", "az": 25, "move": "push"|"pull"|"whip"|"kick"}}]`!
+   - Add `"shots"` on dramatic beats for dynamic cinematography: `[{{"at": 0.0, "on": "finn", "size": "close"|"medium"|"wide", "height": "ground"|"chest"|"high", "az": 25, "move": "push"|"pull"|"orbit"|"hold"}}]`!
 8. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
 9. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
 10. {yt_hint}
@@ -1532,7 +1532,7 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     "size": sh.get("size") if sh.get("size") in {"close", "medium", "wide"} else "medium",
                     "height": sh.get("height") if sh.get("height") in {"ground", "chest", "high"} else "chest",
                     "az": round(max(-65.0, min(65.0, _to_float(sh.get("az"), 15.0))), 1),
-                    "move": sh.get("move") if sh.get("move") in {"push", "pull", "whip", "kick", "drift"} else "push",
+                    "move": sh.get("move") if sh.get("move") in {"push", "pull", "orbit", "hold"} else "push",
                 }
                 shots_clean.append(sh_obj)
             if shots_clean:
@@ -1637,11 +1637,11 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
 
-        # High-quality Blender EEVEE render (720p, 16 samples, final quality = raytracing + sharp shadows, 2 parallel jobs)
+        # CPU-safe Blender EEVEE render (720p, 12 samples, preview quality = shadows+GI without slow CPU raytracing, 2 parallel jobs)
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
         res_arg = "1280x720" if is_film else "720x1280"
         run_cmd(
-            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "16", "--quality", "final", "--jobs", "2"],
+            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "12", "--quality", "preview", "--jobs", "2"],
             cwd=BLOXTOWN_DIR,
         )
 
