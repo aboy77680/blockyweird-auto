@@ -1405,7 +1405,7 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
-        target_hours = (17,) if is_film else (2, 18, 22)
+        target_hours = (17,) if is_film else (19, 21, 23)
         candidates = []
         for day_off in (0, 1):
             base_day = now_utc + timedelta(days=day_off)
