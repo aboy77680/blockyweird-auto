@@ -24,20 +24,21 @@ COMPETITORS_PATH = os.path.join(BASE_DIR, "discovered_competitors.json")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 
 SEARCH_QUERIES = [
-    "ytsearch18:in this town roblox shorts",
-    "ytsearch18:every time you roblox story shorts",
-    "ytsearch18:roblox weird rule shorts",
-    "ytsearch18:roblox story time animation shorts",
-    "ytsearch18:roblox funny loophole shorts",
-    "ytsearch18:bloxtown story shorts",
+    "https://www.youtube.com/hashtag/inthistown/shorts",
+    "https://www.youtube.com/hashtag/robloxstory/shorts",
+    "https://www.youtube.com/hashtag/robloxshorts/shorts",
+    "https://www.youtube.com/hashtag/robloxanimation/shorts",
+    "https://www.youtube.com/results?search_query=in+this+town+roblox+every+time+you&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=roblox+story+time+shorts&sp=EgIYAQ%3D%3D",
 ]
 
 
-def _ytdlp_flat(target, timeout=45):
-    """Fetch flat JSON metadata from YouTube search or channel /shorts without API quota."""
+def _ytdlp_flat(target, timeout=45, limit=18):
+    """Fetch flat JSON metadata from YouTube hashtag/search/channel /shorts without API quota."""
     cmd = [
         sys.executable, "-m", "yt_dlp",
         "--flat-playlist",
+        "--playlist-end", str(limit),
         "--dump-json",
         "--no-warnings",
         "--ignore-errors",
@@ -60,9 +61,11 @@ def _ytdlp_flat(target, timeout=45):
         title = str(obj.get("title") or "").strip()
         if not title:
             continue
+        if obj.get("is_live"):
+            continue
         dur = obj.get("duration") or 0
-        # Keep Shorts-length videos (<= 75s) or unknown duration search entries
-        if dur and dur > 75:
+        # Keep Shorts-length videos (<= 180s) or hashtag-shorts entries (duration=None)
+        if dur and dur > 180:
             continue
         views = int(obj.get("view_count") or 0)
         ch = str(obj.get("channel") or obj.get("uploader") or "").strip()
@@ -112,7 +115,7 @@ def discover_and_scrape():
         for curl, info in random.sample(top_channels, k=min(3, len(top_channels))):
             shorts_url = curl.rstrip("/") + "/shorts"
             print(f"Scanning competitor channel: {info.get('name')} ({shorts_url})", flush=True)
-            all_videos.extend(_ytdlp_flat(shorts_url + " --playlist-end 10" if False else shorts_url)[:12])
+            all_videos.extend(_ytdlp_flat(shorts_url, limit=12))
 
     # Keep top 40 unique competitors by best_views
     pruned_comp = dict(
