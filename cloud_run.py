@@ -1296,8 +1296,8 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None)
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    beat_target = "24-28" if is_film else "8-10"
-    word_target = "220-260" if is_film else "70-90"
+    beat_target = "24-28" if is_film else "10-13"
+    word_target = "220-260" if is_film else "90-120"
     archetypes = [
         "CONFESSION / DISASTER HOOK: Start mid-disaster ('I broke the principal's rule and now everyone is flying!'). Hero tries to hide it, escalates with 2 characters, and ends with an ironic twist in `police_station` or `jail`.",
         "LOOPHOLE / OUTSMARTING COMEDY: Authority (`principal`, `mayor`, `officer`) bans something normal in `cafeteria` or `park`. `finn` & `luna` find a literal hilarious loophole that turns the ban against the authority!",
@@ -1317,7 +1317,7 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None)
     yt_hint = (
         'Title like "The Rule That Broke Bloxtown | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Unique catchy title with 1 emoji + "#Shorts" (NEVER start with "In This Town" or "In Bloxtown").'
+        else 'Curiosity-gap viral title (4-6 words + 1 emoji + "#Shorts", e.g. "He Broke The One Rule! 😱 #Shorts", "Never Eat Free Pizza Here 🍕 #Shorts" — punchy, intriguing, NEVER boring or generic!).'
     )
 
     prompt = f"""You write high-retention viral 3D Roblox comedy Shorts (60%+ stayed-to-watch, 100%+ average view duration).
@@ -1329,7 +1329,7 @@ TODAY'S STORY ARCHETYPE:
 {chosen}{idea_block}
 
 STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
-- Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~22-28'} seconds — ZERO slow filler!). Each beat `text` = 1 punchy, active sentence (6-10 words).
+- Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~30-42'} seconds — tight, funny, satisfying pacing with zero boring filler!). Each beat `text` = 1 punchy, active sentence (7-11 words).
 - BEAT 0 (FIRST 2 SECONDS — STOP THE SCROLL): Beat 0 `text` MUST be <= 8 words with immediate stakes, danger, or an absurd bet (NEVER start with "In this town" or "One day"!). Stage a HUGE action right at `"at": 0.05` (`jump`, `fall`, or `run`).
 - RULE OF 3 ESCALATION:
   * Beats 0-1: Immediate chaos / stakes!
@@ -1602,7 +1602,7 @@ def main():
         run_cmd([py_bin, "make_video.py", "new", clip_name, "--text", script_txt], cwd=BLOXTOWN_DIR)
         save_json(os.path.join(clip_path, "plan.json"), plan)
 
-        target_sec = "85" if is_film else "26"
+        target_sec = "85" if is_film else "42"
         run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
         # Self-check loop (fixes picture_words / overlap / hook issues automatically)
