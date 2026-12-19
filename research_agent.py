@@ -147,43 +147,83 @@ def discover_and_scrape():
             continue
         seen.add(key)
         unique.append(v)
-    return unique[:30]
+    # Prioritize viral outliers (>= 10,000 views; 100K-1M+ at top)
+    viral_only = [v for v in unique if v.get("views", 0) >= 10000]
+    pool = viral_only if len(viral_only) >= 5 else unique
+
+    # Best-effort single-video enrichment (exact duration in sec + top viewer comments)
+    for v in pool[:5]:
+        vid = v.get("id")
+        if not vid:
+            continue
+        try:
+            proc = subprocess.run(
+                [
+                    sys.executable, "-m", "yt_dlp",
+                    "--dump-single-json", "--skip-download",
+                    "--write-comments", "--extractor-args", "youtube:max_comments=3,all,0",
+                    f"https://www.youtube.com/watch?v={vid}",
+                ],
+                capture_output=True, text=True, timeout=20,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                meta = json.loads(proc.stdout)
+                if meta.get("duration"):
+                    v["duration"] = int(meta["duration"])
+                if meta.get("view_count"):
+                    v["views"] = int(meta["view_count"])
+                cmts = [
+                    str(c.get("text") or "").replace("\n", " ").strip()[:80]
+                    for c in (meta.get("comments") or [])[:3]
+                    if c.get("text")
+                ]
+                if cmts:
+                    v["top_comments"] = cmts
+        except Exception:
+            pass
+    return pool[:30]
 
 
 def synthesize_viral_ideas(top_videos, existing_ideas, used_topics):
     """Use Gemini/Groq to reverse-engineer viral hooks and write original Bloxtown briefs."""
     unused_titles = [i.get("title", "") for i in existing_ideas if not i.get("used")]
     avoid_list = "\n".join(f"- {t}" for t in (used_topics[-25:] + unused_titles[-20:]) if t)
-    sample_lines = "\n".join(
-        f"- [{v['views']:,} views | {v['channel']}] {v['title']}"
-        for v in top_videos[:20]
-    )
+    def _fmt_vid(v):
+        dur_s = f"{int(v['duration'])}s" if v.get("duration") else "?s"
+        tier = "1M+ VIRAL" if v["views"] >= 1000000 else ("100K+ HIT" if v["views"] >= 100000 else "10K+")
+        cmt_txt = f" | Top comments: {v['top_comments']}" if v.get("top_comments") else ""
+        return f"- [{v['views']:,} views ({tier}) | {dur_s} | {v['channel']}] {v['title']}{cmt_txt}"
+
+    sample_lines = "\n".join(_fmt_vid(v) for v in top_videos[:20])
     if not sample_lines:
         sample_lines = "- [No live scrape results — generate fresh viral Roblox weird-rule / loophole / high-stakes Shorts]"
 
     prompt = f"""You are a YouTube Shorts Viral Strategist for a 3D Roblox-style comedy channel (`Bloxtown Story Maker`).
 
-LIVE COMPETITOR SHORTS DATA (sorted by views):
+LIVE COMPETITOR VIRAL SHORTS (filtered 10,000+ to 1M+ views, with exact duration & viewer comments):
 {sample_lines}
 
 DO NOT REPEAT THESE ALREADY QUEUED / USED CONCEPTS:
 {avoid_list}
 
 TASK:
-1. Analyze WHY the top competitor titles/concepts above got massive views (curiosity gap, absurd rule, instant karma, loophole, high-stakes bet).
+1. Analyze WHY the top 100K-1M+ competitor titles, durations, and viewer comments above got massive views (curiosity gap, absurd rule, instant karma, loophole, high-stakes bet).
 2. Generate 6 **100% ORIGINAL** viral Short story briefs inspired by those winning patterns (NEVER copy titles verbatim, NEVER start with "In This Town").
-3. Each brief MUST work in our 3D engine (sets: `school_front`, `school_hall`, `cafeteria`, `playground`, `park`, `beach`, `mall`, `police_station`, `jail`, `doctor_office`, `dining_room`, `bedroom`, `driveway`; hand props: `phone`, `pizza_slice`, `homework`, `cookie`, `soda`, `soccer_ball`, `camera`) and fit a tight **22-28 second** pacing!
+3. Set `"target_sec"` (between 30 and 44) per idea based on competitor pacing so the story feels fun, complete, and punchy — NOT rushed!
+4. Make `"title"` a super catchy curiosity-gap title (4-6 words + 1 emoji + `#Shorts`).
+5. Each brief MUST work in our 3D engine (sets: `school_front`, `school_hall`, `cafeteria`, `playground`, `park`, `beach`, `mall`, `police_station`, `jail`, `doctor_office`, `dining_room`, `bedroom`, `driveway`; hand props: `phone`, `pizza_slice`, `homework`, `cookie`, `soda`, `soccer_ball`, `camera`).
 
 Return ONLY valid JSON:
 {{
   "patterns_found": ["1-sentence pattern 1", "1-sentence pattern 2"],
   "ideas": [
     {{
-      "title": "Catchy 4-6 word title with 1 emoji #Shorts",
+      "title": "Catchy 4-6 word curiosity title 😱 #Shorts",
+      "target_sec": 36,
       "hook": "<= 8 word scroll-stopping Beat 0 opening line",
       "concept": "1-2 sentence plot with Rule-of-3 escalation",
       "twist": "1 sentence ironic/karma ending that loops back",
-      "inspired_by_pattern": "why this hook pattern wins"
+      "inspired_by_pattern": "why this hook & duration wins"
     }}
   ]
 }}"""
@@ -221,8 +261,14 @@ def main():
         twist = str(idea.get("twist") or "").strip()[:220]
         if not title or not hook or not concept or title.lower() in known_titles:
             continue
+        try:
+            t_sec = int(idea.get("target_sec") or 36)
+        except Exception:
+            t_sec = 36
+        t_sec = max(28, min(45, t_sec))
         existing_ideas.append({
             "title": title,
+            "target_sec": t_sec,
             "hook": hook,
             "concept": concept,
             "twist": twist,

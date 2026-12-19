@@ -1602,7 +1602,10 @@ def main():
         run_cmd([py_bin, "make_video.py", "new", clip_name, "--text", script_txt], cwd=BLOXTOWN_DIR)
         save_json(os.path.join(clip_path, "plan.json"), plan)
 
-        target_sec = "85" if is_film else "42"
+        idea_sec = 42
+        if isinstance(selected_idea, dict) and selected_idea.get("target_sec"):
+            idea_sec = max(28, min(45, int(_to_float(selected_idea.get("target_sec"), 42))))
+        target_sec = "85" if is_film else str(idea_sec)
         run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
         # Self-check loop (fixes picture_words / overlap / hook issues automatically)
