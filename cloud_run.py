@@ -1126,19 +1126,19 @@ def generate_bloxtown_story(used_topics, run_mode="short"):
     beat_target = "24-28" if is_film else "8-10"
     word_target = "220-260" if is_film else "70-90"
     archetypes = [
-        "Weird Town Law (e.g., sneezing launches you, lying grows your nose, complimenting makes you float) across `school_front`, `park`, `beach`, `police_station`.",
-        "School / Cafeteria Chaos (`school_front`, `school_hall`, `cafeteria`, `playground`) where `principal` / `teacher` makes a bizarre rule and `finn` & `luna` find a hilarious loophole.",
-        "Mall / Pizza Shop Contest (`mall`, `dining_room`, `park`, `police_station`) where `pizza_pete` / `mayor` hosts a challenge and `blake` tries a shortcut that ends in `jail`!",
-        "Doctor / Driveway Mishap (`driveway`, `bedroom`, `doctor_office`, `park`) where an absurd DIY invention backfires hilariously.",
+        "CONFESSION / DISASTER HOOK: Start mid-disaster ('I broke the principal's rule and now everyone is flying!'). Hero tries to hide it, escalates with 2 characters, and ends with an ironic twist in `police_station` or `jail`.",
+        "LOOPHOLE / OUTSMARTING COMEDY: Authority (`principal`, `mayor`, `officer`) bans something normal in `cafeteria` or `park`. `finn` & `luna` find a literal hilarious loophole that turns the ban against the authority!",
+        "HIGH-STAKES BET / CHALLENGE: First to drop their `pizza_slice` or `cookie` loses everything! Rivals (`blake` vs `luna`) try sneaky tricks in `mall` or `beach`, until karma hits the cheater!",
+        "ABSURD TOWN CURSE: A weird cause-and-effect curse hits today (e.g., every compliment makes you jump, every lie sends you sliding). Show 1 innocent victim, 1 greedy exploiter, and a savage final twist!",
     ]
     chosen = random.choice(archetypes)
     yt_hint = (
         'Title like "The Rule That Broke Bloxtown | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Unique catchy title with 1 emoji + "#Shorts" (vary titles, do NOT always start with "In This Town").'
+        else 'Unique catchy title with 1 emoji + "#Shorts" (NEVER start with "In This Town" or "In Bloxtown").'
     )
 
-    prompt = f"""You write viral 3D Roblox-style comedy Shorts for the Bloxtown Bounce (Blender EEVEE) engine.
+    prompt = f"""You write high-retention viral 3D Roblox comedy Shorts (60%+ stayed-to-watch, 100%+ average view duration).
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
@@ -1146,16 +1146,24 @@ DO NOT REPEAT THESE USED TOPICS:
 TODAY'S STORY ARCHETYPE:
 {chosen}
 
-CRITICAL ENGINE RULES:
-1. Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~22-28'} seconds — TIGHT pacing, ZERO slow filler!). Each beat `text` = 1 short punchy sentence (7-10 words).
-2. HOOK RULE (Beat 0 — FIRST 2 SECONDS): Beat 0 `text` MUST be <= 8 words with immediate stakes/chaos (NO slow intro!) AND MUST have a HUGE physical action right at `"at": 0.05` (e.g. `"do": "jump", "dx": 4, "height": 9` or `"do": "run", "to": [4, 0]` or `"do": "fall"`), so viewers stay past the first 2 seconds!
-3. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable words like "gates", "spots", "handcuffs", "diamond", or "spaceship".
-4. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
-5. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
-6. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
-7. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
-8. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
-9. {yt_hint}
+STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
+- Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~22-28'} seconds — ZERO slow filler!). Each beat `text` = 1 punchy, active sentence (6-10 words).
+- BEAT 0 (FIRST 2 SECONDS — STOP THE SCROLL): Beat 0 `text` MUST be <= 8 words with immediate stakes, danger, or an absurd bet (NEVER start with "In this town" or "One day"!). Stage a HUGE action right at `"at": 0.05` (`jump`, `fall`, or `run`).
+- RULE OF 3 ESCALATION:
+  * Beats 0-1: Immediate chaos / stakes!
+  * Beats 2-4: Someone tests or exploits it for easy profit/fun.
+  * Beats 5-7: Things spiral out of control in public (`park`, `mall`, `school_hall`, `police_station`).
+  * Final 2 beats: Instant ironic karma / deadpan twist that loops cleanly back to Beat 0!
+- ACTIVE & EMOTIONAL WRITING: Never write dry summaries ("Finn tries to walk"). Write vivid cause-and-effect ("Finn sneezed once and launched over the bus!").
+
+TECHNICAL ENGINE RULES:
+1. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable words like "gates", "spots", "handcuffs", "diamond", or "spaceship".
+2. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
+3. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
+4. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
+5. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
+6. Valid `sfx` names: `boing`, `whoosh_0`, `punch_0`, `bodyfall_0`, `ui_pop_0`, `ui_confirm_0`, `ui_error_0`, `siren`, `door_open_0`.
+7. {yt_hint}
 
 Return ONLY valid JSON:
 {{
