@@ -17,6 +17,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.join(BASE_DIR, "blocky_skill")
 PROJ_DIR = os.path.join(BASE_DIR, "blocky_work")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
+IDEAS_PATH = os.path.join(BASE_DIR, "viral_ideas.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
 
 SET_SPOTS = {
@@ -1119,7 +1120,7 @@ BLOXTOWN_AVATARS = {
 }
 
 
-def generate_bloxtown_story(used_topics, run_mode="short"):
+def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None):
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
@@ -1132,6 +1133,15 @@ def generate_bloxtown_story(used_topics, run_mode="short"):
         "ABSURD TOWN CURSE: A weird cause-and-effect curse hits today (e.g., every compliment makes you jump, every lie sends you sliding). Show 1 innocent victim, 1 greedy exploiter, and a savage final twist!",
     ]
     chosen = random.choice(archetypes)
+    idea_block = ""
+    if isinstance(researched_idea, dict) and researched_idea.get("concept"):
+        idea_block = (
+            f"\nCOMPETITOR-RESEARCHED VIRAL BRIEF (USE THIS WINNING HOOK & CONCEPT):\n"
+            f"- Suggested Title: {researched_idea.get('title')}\n"
+            f"- Scroll-Stopping Hook (Beat 0): {researched_idea.get('hook')}\n"
+            f"- Plot Concept: {researched_idea.get('concept')}\n"
+            f"- Final Twist: {researched_idea.get('twist')}\n"
+        )
     yt_hint = (
         'Title like "The Rule That Broke Bloxtown | Roblox 3D Movie" (NO #Shorts).'
         if is_film
@@ -1144,7 +1154,7 @@ DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
 TODAY'S STORY ARCHETYPE:
-{chosen}
+{chosen}{idea_block}
 
 STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
 - Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~22-28'} seconds — ZERO slow filler!). Each beat `text` = 1 punchy, active sentence (6-10 words).
@@ -1313,6 +1323,16 @@ def main():
             f.write(os.environ["TOKEN_JSON"])
 
     used_topics = load_json(USED_PATH, [])
+    ideas_queue = load_json(IDEAS_PATH, [])
+    if not isinstance(ideas_queue, list):
+        ideas_queue = []
+    used_lower = {str(t).lower() for t in used_topics}
+    selected_idea = next(
+        (it for it in ideas_queue if isinstance(it, dict) and not it.get("used") and str(it.get("title", "")).lower() not in used_lower),
+        None,
+    )
+    if selected_idea:
+        print(f"Using researched viral idea: {selected_idea.get('title')}", flush=True)
     py_bin = sys.executable
     clip_name = "daily_run"
     clip_path = os.path.join(BLOXTOWN_DIR, "bounce", "clips", clip_name)
@@ -1321,7 +1341,7 @@ def main():
         raw_story = None
         for attempt in range(1, 5):
             try:
-                raw_story = generate_bloxtown_story(used_topics, run_mode=run_mode)
+                raw_story = generate_bloxtown_story(used_topics, run_mode=run_mode, researched_idea=selected_idea)
                 if not isinstance(raw_story.get("youtube"), dict) or not raw_story.get("beats"):
                     raise ValueError("Missing youtube metadata or beats")
                 break
@@ -1431,6 +1451,9 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
 
         used_topics.append(topic)
         save_json(USED_PATH, used_topics[-100:])
+        if selected_idea is not None:
+            selected_idea["used"] = True
+            save_json(IDEAS_PATH, ideas_queue)
         notify_phone(
             f"BlockyWeird {run_mode.title()} Uploaded",
             f"{title}\nPublish: {publish_at}\nhttps://youtube.com/watch?v={vid_id}",

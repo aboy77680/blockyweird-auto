@@ -1,0 +1,48 @@
+name: 24/7 Competitor Viral Research Agent
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bloxtown-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install yt-dlp
+        run: pip install -q --upgrade yt-dlp
+
+      - name: Run Competitor Research Agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python -u research_agent.py
+
+      - name: Commit updated viral_ideas.json & discovered_competitors.json
+        run: |
+          git config user.name "blockyweird-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add viral_ideas.json discovered_competitors.json
+          git diff --staged --quiet || git commit -m "chore(research): update viral ideas & competitor insights"
+          git push origin main || true
