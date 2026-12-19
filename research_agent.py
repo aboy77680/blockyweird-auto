@@ -23,13 +23,28 @@ IDEAS_PATH = os.path.join(BASE_DIR, "viral_ideas.json")
 COMPETITORS_PATH = os.path.join(BASE_DIR, "discovered_competitors.json")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 
+SEED_CHANNELS = [
+    "https://www.youtube.com/@GeloStories98/shorts",
+    "https://www.youtube.com/@KipAndTheo/shorts",
+    "https://www.youtube.com/@RubyCuteRoblox/shorts",
+    "https://www.youtube.com/channel/UCH3tk5ebwYGWsmWI-B9dOhw/shorts",
+    "https://www.youtube.com/@ghs707x/shorts",
+]
+
 SEARCH_QUERIES = [
     "https://www.youtube.com/hashtag/inthistown/shorts",
     "https://www.youtube.com/hashtag/robloxstory/shorts",
     "https://www.youtube.com/hashtag/robloxshorts/shorts",
     "https://www.youtube.com/hashtag/robloxanimation/shorts",
-    "https://www.youtube.com/results?search_query=in+this+town+roblox+every+time+you&sp=EgIYAQ%3D%3D",
-    "https://www.youtube.com/results?search_query=roblox+story+time+shorts&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=Custerk+Blox&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=Bloxolox+Roblox&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=robloxtown777&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=In+Town+Stories+Roblox&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=InthisbloxYT&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=2bigg+Roblox+animation&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=Kyee+Roblox+animation&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=Koozo+Roblox+animation&sp=EgIYAQ%3D%3D",
+    "https://www.youtube.com/results?search_query=Roblox+Barry&sp=EgIYAQ%3D%3D",
 ]
 
 
@@ -83,12 +98,12 @@ def _ytdlp_flat(target, timeout=45, limit=18):
 
 
 def discover_and_scrape():
-    """Rotate search queries + check top discovered competitor channels."""
-    queries = random.sample(SEARCH_QUERIES, k=min(3, len(SEARCH_QUERIES)))
+    """Rotate seed channels + search queries + check top discovered competitor channels."""
+    queries = random.sample(SEED_CHANNELS, k=min(2, len(SEED_CHANNELS))) + random.sample(SEARCH_QUERIES, k=min(3, len(SEARCH_QUERIES)))
     all_videos = []
     for q in queries:
         print(f"Scanning: {q}", flush=True)
-        all_videos.extend(_ytdlp_flat(q))
+        all_videos.extend(_ytdlp_flat(q, limit=15))
 
     comp_db = load_json(COMPETITORS_PATH, {})
     if not isinstance(comp_db, dict):
