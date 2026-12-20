@@ -1904,14 +1904,34 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
         topic = str(raw_story.get("title") or "Bloxtown Story")[:60]
         logline = str(raw_story.get("logline") or "")[:200]
         if is_film:
-            title = str(yt.get("title") or f"{topic} | Roblox 3D Movie").replace("#Shorts", "").strip()
-            desc = str(yt.get("description") or f"{logline}\n\n#RobloxMovie #3DAnimation").replace("#Shorts", "").strip()
-            tags = yt.get("tags") or ["roblox movie", "3d animation", "bloxtown"]
+            title = str(yt.get("title") or f"{topic} | Roblox 3D Movie").replace("#Shorts", "").strip()[:95]
+            base_desc = str(yt.get("description") or logline).replace("#Shorts", "").strip()
+            desc = (
+                f"{base_desc}\n\n"
+                f"Watch till the ending twist! Subscribe for daily Roblox 3D Movie-Explain stories.\n"
+                f"#RobloxMovie #RobloxStory #InThisWorld #3DAnimation #RobloxAnimation"
+            )
+            base_tags = yt.get("tags") if isinstance(yt.get("tags"), list) else []
+            extra_tags = [
+                "roblox movie", "roblox 3d movie", "in this world roblox", "roblox story",
+                "roblox animation", "roblox movie explain", "3d animation", "bloxtown",
+                "roblox survival story", "roblox thriller",
+            ]
+            tags = list(dict.fromkeys([str(t).strip() for t in (base_tags + extra_tags) if str(t).strip()]))[:18]
             cat_id = "1"
         else:
-            title = yt.get("title") or f"{topic} #Shorts"
-            desc = yt.get("description") or f"{logline}\n\n#Shorts #RobloxStory #3DAnimation"
-            tags = yt.get("tags") or ["roblox story", "3d animation", "shorts"]
+            title = str(yt.get("title") or f"{topic} #Shorts")[:95]
+            base_desc = str(yt.get("description") or logline).strip()
+            desc = (
+                f"{base_desc}\n\n"
+                f"#Shorts #RobloxStory #InThisWorld #RobloxAnimation #3DAnimation"
+            )
+            base_tags = yt.get("tags") if isinstance(yt.get("tags"), list) else []
+            extra_tags = [
+                "roblox shorts", "roblox story", "in this world roblox", "roblox animation",
+                "3d animation", "bloxtown", "shorts", "roblox movie recap",
+            ]
+            tags = list(dict.fromkeys([str(t).strip() for t in (base_tags + extra_tags) if str(t).strip()]))[:15]
             cat_id = "24"
 
         thumb_path = None
