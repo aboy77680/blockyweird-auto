@@ -772,6 +772,29 @@ def build_beat(plan, i):
             SI.hold(a, 0.0, dur, kind="alive")
         else:
             U.alive_layer(a, 0.0, dur)               # busy characters never freeze between actions
+    # Dynamic 2D lip-sync: toggle speaker's face between "talk" and their emotion face on each spoken word
+    if actors and b.get("_wt"):
+        txt_low = (b.get("text") or "").lower()
+        spk_name = next((n for n in actors if n.replace("_", " ") in txt_low or n in txt_low), next(iter(actors)))
+        spk = actors[spk_name]
+        spk_faces = [(at(d.get("at", 0.0)), d["face"]) for d in b.get("do", [])
+                     if d.get("who") == spk_name and d.get("do") == "face" and d.get("face")]
+        busy_face_ts = [at(d.get("at", 0.0)) for d in b.get("do", [])
+                        if d.get("who") == spk_name and d.get("do") in ("fall", "drop", "fall_back", "shock")]
+        for wt in b["_wt"]:
+            lt = wt - b["_t0"]
+            if lt < 0.05 or lt >= dur - 0.16:
+                continue
+            if any(abs(lt - bt) < 0.28 for bt in busy_face_ts):
+                continue
+            cur_face = "grin"
+            for ft, fn in spk_faces:
+                if ft <= lt + 0.02:
+                    cur_face = fn
+            if cur_face in ("sleep", "dead", "pain", "sob"):
+                continue
+            spk.face(lt, "talk")
+            spk.face(min(dur - 0.02, lt + 0.11), cur_face)
     # held reaction poses relax back to rest after ~1.6 s unless something else moves the arms first
     UPPER = ("pose", "point", "wave", "shock", "selfie", "photo", "hold", "eat", "give", "sit", "lie", "sleep",
              "ride", "loop", "fall", "drop", "fall_back")

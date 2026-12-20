@@ -1500,7 +1500,12 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         cast_out = {"finn": "finn", "luna": "luna", "officer": "officer"}
     for cname in sorted(custom_avatars or set()):
         if cname not in cast_out.values():
-            cast_out[cname] = cname
+            # Swap first generic cast slot to this story-matched custom character so it gets full lead animations
+            swap_k = next((k for k, v in cast_out.items() if v not in (custom_avatars or set())), None)
+            if swap_k:
+                cast_out[swap_k] = cname
+            else:
+                cast_out[cname] = cname
     default_who = next(iter(cast_out.keys()))
 
     valid_verbs = {
@@ -1661,14 +1666,6 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             for idx_b in (0, 1, min(len(beats_out) - 1, 4)):
                 if idx_b < len(beats_out):
                     beats_out[idx_b]["set"] = custom_set_name
-
-    if custom_avatars and beats_out:
-        for cname in sorted(custom_avatars):
-            if not any(cname in b.get("place", {}) for b in beats_out):
-                for idx_b in range(min(3, len(beats_out))):
-                    pl = beats_out[idx_b]["place"]
-                    next_x = round(max([v[0] for v in pl.values()] or [-4.5]) + 4.5, 2)
-                    pl[cname] = [next_x, 0.0, -10.0]
 
     return {"cast": cast_out, "beats": beats_out}
 

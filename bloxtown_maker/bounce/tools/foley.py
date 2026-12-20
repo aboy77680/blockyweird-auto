@@ -115,13 +115,14 @@ def segment(bake, base, set_name, prev_set=None):
             if not ast or not ast.get("vis", True):
                 continue
             fn = ast.get("face")
+            if not fn or fn == "talk":
+                continue
             prev_fn = last_faces.get(aname)
-            if fn and fn != prev_fn and fn in FACE_SFX and (t - last_face_sfx_t) >= 0.80:
+            if fn != prev_fn and fn in FACE_SFX and (t - last_face_sfx_t) >= 0.80:
                 sname, sgain = FACE_SFX[fn]
                 fx.append([T, sname, sgain])
                 last_face_sfx_t = t
-            if fn:
-                last_faces[aname] = fn
+            last_faces[aname] = fn
     info = setinfo.get(set_name)
     amb = None
     if info.get("ambience"):
