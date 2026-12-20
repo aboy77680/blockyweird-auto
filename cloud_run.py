@@ -1200,19 +1200,34 @@ def build_custom_characters(raw_story):
 
 
 def build_custom_blender_set(raw_story):
-    """Generate a bespoke Blender EEVEE set in bounce/render/setlib/custom_daily.py (+ .json) for this story."""
+    """Generate a rich, unique bespoke Blender EEVEE set in bounce/render/setlib/custom_daily.py (+ .json)."""
     cs = raw_story.get("custom_set")
     if not isinstance(cs, dict):
-        return None
+        cs = {}
     setlib_dir = os.path.join(BLOXTOWN_DIR, "bounce", "render", "setlib")
     os.makedirs(setlib_dir, exist_ok=True)
     set_id = "custom_daily"
-    indoor = bool(cs.get("indoor", False))
-    floor1 = _hex_or(cs.get("floor_c1"), "#cbd5e1")
-    floor2 = _hex_or(cs.get("floor_c2"), "#94a3b8")
-    wall_col = _hex_or(cs.get("wall_color"), "#f1ead9")
-    accent_col = _hex_or(cs.get("accent_color"), "#3b82f6")
-    sign_text = re.sub(r"[^a-zA-Z0-9 !?'\-]", "", str(cs.get("sign_text") or "BLOXTOWN"))[:18] or "BLOXTOWN"
+
+    # Curated vibrant Roblox color palettes for guaranteed visual variety even when LLM omits custom_set
+    palettes = [
+        {"indoor": False, "look": "dusk", "f1": "#fde68a", "f2": "#fca5a5", "wall": "#fef3c7", "acc": "#f97316", "tree": "#ea580c"},
+        {"indoor": False, "look": "night", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"},
+        {"indoor": False, "look": "day", "f1": "#bbf7d0", "f2": "#86efac", "wall": "#f8fafc", "acc": "#ec4899", "tree": "#22c55e"},
+        {"indoor": True, "look": "interior", "f1": "#e0e7ff", "f2": "#c7d2fe", "wall": "#f5f3ff", "acc": "#8b5cf6", "tree": "#a855f7"},
+        {"indoor": True, "look": "hall", "f1": "#ffedd5", "f2": "#fed7aa", "wall": "#fffbeb", "acc": "#ef4444", "tree": "#f59e0b"},
+    ]
+    pal = random.choice(palettes)
+    indoor = bool(cs["indoor"]) if "indoor" in cs else pal["indoor"]
+    floor1 = _hex_or(cs.get("floor_c1"), pal["f1"])
+    floor2 = _hex_or(cs.get("floor_c2"), pal["f2"])
+    wall_col = _hex_or(cs.get("wall_color"), pal["wall"])
+    accent_col = _hex_or(cs.get("accent_color"), pal["acc"])
+    tree_col = pal["tree"]
+    look_name = cs.get("look") if cs.get("look") in {"day", "dusk", "night", "interior", "hall", "room"} else (
+        ("interior" if pal["look"] not in {"interior", "hall", "room"} else pal["look"]) if indoor else pal["look"]
+    )
+    raw_sign = cs.get("sign_text") or raw_story.get("title") or "BLOXTOWN"
+    sign_text = re.sub(r"[^a-zA-Z0-9 !?'\-]", "", str(raw_sign)).strip()[:18] or "BLOXTOWN"
 
     structs = []
     for idx, st in enumerate((cs.get("structures") if isinstance(cs.get("structures"), list) else [])[:10]):
@@ -1222,9 +1237,9 @@ def build_custom_blender_set(raw_story):
         sz = st.get("size") if isinstance(st.get("size"), list) and len(st.get("size")) >= 3 else [3.0, 2.0, 4.0]
         px = round(_to_float(pos[0], 0.0), 2)
         py = round(_to_float(pos[1], -8.0), 2)
-        # Keep foreground actor lane (y in [-3.5..3.5], x in [-8..8]) completely clear
+        # Keep foreground actor lane (y in [-3.8..3.8], x in [-8.5..8.5]) completely clear
         if -3.8 <= py <= 3.8 and -8.5 <= px <= 8.5:
-            py = -7.5
+            py = -8.0
         pz = round(max(0.2, _to_float(pos[2], 2.0)), 2)
         sx = round(max(0.4, min(14.0, _to_float(sz[0], 3.0))), 2)
         sy = round(max(0.4, min(10.0, _to_float(sz[1], 2.0))), 2)
@@ -1236,13 +1251,14 @@ def build_custom_blender_set(raw_story):
 
     if not structs:
         structs = [
-            (-9.0, -8.5, 3.0, 4.0, 2.5, 6.0, accent_col, 0.0, False),
-            (9.0, -8.5, 3.0, 4.0, 2.5, 6.0, accent_col, 0.0, False),
-            (0.0, -9.5, 4.0, 8.0, 1.0, 2.5, wall_col, 0.0, False),
+            (-10.5, -8.5, 2.5, 3.5, 2.5, 5.0, accent_col, 0.0, False),
+            (10.5, -8.5, 2.5, 3.5, 2.5, 5.0, accent_col, 0.0, False),
+            (-5.5, -9.2, 1.5, 2.2, 1.8, 3.0, wall_col, 0.0, True),
+            (5.5, -9.2, 1.5, 2.2, 1.8, 3.0, wall_col, 0.0, True),
         ]
 
     py_lines = [
-        '"""Auto-generated bespoke Blender set for this story."""',
+        '"""Auto-generated rich bespoke Blender set for this story."""',
         "import math",
         "import sets_school as K",
         "from sets import Batch, mat, emit_mat, plane, cutaway",
@@ -1250,37 +1266,69 @@ def build_custom_blender_set(raw_story):
         "FACE_PY = (math.radians(90), 0, math.radians(180))",
         "",
         "def build(rng, lk):",
-        f'    plane("cd_floor", -60, -60, 60, 60, 0.0, K.checker_mat("cd_floor", {floor1!r}, {floor2!r}, 3.0))',
+        f'    plane("cd_floor", -70, -70, 70, 70, 0.0, K.checker_mat("cd_floor", {floor1!r}, {floor2!r}, 3.0))',
         f'    wall_m = mat("cd_wall", {wall_col!r}, 0.8)',
         f'    acc_m = mat("cd_acc", {accent_col!r}, 0.5)',
+        f'    win_m = emit_mat("cd_win", "#fef08a", 1.8)',
+        f'    trim_m = mat("cd_trim", "#1e293b", 0.55)',
     ]
     if indoor:
         py_lines += [
             '    for nm, c, sz, p, n in [',
-            '        ("cd_back", (0, -11.5, 6.0), (34.0, 0.6, 12.0), (0, -11.0, 0), (0, 1, 0)),',
-            '        ("cd_front", (0, 11.5, 6.0), (34.0, 0.6, 12.0), (0, 11.0, 0), (0, -1, 0)),',
-            '        ("cd_left", (17.0, 0, 6.0), (0.6, 23.0, 12.0), (16.5, 0, 0), (-1, 0, 0)),',
-            '        ("cd_right", (-17.0, 0, 6.0), (0.6, 23.0, 12.0), (-16.5, 0, 0), (1, 0, 0)),',
+            '        ("cd_back", (0, -11.5, 6.5), (36.0, 0.6, 13.0), (0, -11.0, 0), (0, 1, 0)),',
+            '        ("cd_front", (0, 11.5, 6.5), (36.0, 0.6, 13.0), (0, 11.0, 0), (0, -1, 0)),',
+            '        ("cd_left", (18.0, 0, 6.5), (0.6, 23.0, 13.0), (17.5, 0, 0), (-1, 0, 0)),',
+            '        ("cd_right", (-18.0, 0, 6.5), (0.6, 23.0, 13.0), (-17.5, 0, 0), (1, 0, 0)),',
             '    ]:',
             '        B = Batch(nm)',
             '        B.box(c, sz, wall_m)',
             '        cutaway(B.build(), p, n)',
+            '    # Indoor architectural pillars + neon strips',
+            '    BI = Batch("cd_indoor_detail")',
+            '    for px in (-14.0, -7.0, 7.0, 14.0):',
+            '        BI.box((px, -10.8, 6.0), (1.2, 0.9, 12.0), trim_m)',
+            '        BI.box((px, -10.3, 6.0), (0.25, 0.15, 10.5), win_m)',
+            '    BI.box((0.0, -10.9, 11.2), (32.0, 0.4, 0.5), acc_m)',
+            '    BI.build()',
+        ]
+    else:
+        py_lines += [
+            '    # Outdoor skyline buildings with glowing windows + voxel trees + streetlamps',
+            '    BO = Batch("cd_skyline")',
+            f'    trunk_m = mat("cd_trunk", "#78350f", 0.9)',
+            f'    leaf_m = mat("cd_leaf", {tree_col!r}, 0.85)',
+            '    lamp_m = emit_mat("cd_lamp", "#fde047", 2.8)',
+            '    for bx, by, bw, bh in [(-18, -16, 8, 14), (-8, -18, 7, 18), (3, -17, 8, 16), (14, -15, 8, 13), (24, -18, 7, 15)]:',
+            '        BO.box((bx, by, bh / 2.0), (bw, 6.0, bh), wall_m)',
+            '        BO.box((bx, by, bh + 0.35), (bw + 0.6, 6.6, 0.7), acc_m)',
+            '        for wz in range(3, int(bh) - 1, 3):',
+            '            for wx in (-bw * 0.25, bw * 0.25):',
+            '                BO.box((bx + wx, by + 3.05, wz), (1.3, 0.15, 1.4), win_m)',
+            '    for tx, ty in [(-13.5, -6.8), (13.5, -6.8), (-16.5, -10.5), (16.5, -10.5)]:',
+            '        BO.box((tx, ty, 1.8), (1.1, 1.1, 3.6), trunk_m)',
+            '        BO.box((tx, ty, 4.3), (3.6, 3.6, 2.2), leaf_m)',
+            '        BO.box((tx, ty, 6.0), (2.4, 2.4, 1.6), leaf_m)',
+            '    for lx in (-9.5, 9.5):',
+            '        BO.box((lx, -6.2, 3.2), (0.35, 0.35, 6.4), trim_m)',
+            '        BO.box((lx, -6.0, 6.5), (1.2, 0.9, 0.6), lamp_m)',
+            '    BO.build()',
         ]
     py_lines.append('    B = Batch("cd_props")')
     for idx, (px, py, pz, sx, sy, sz_h, col, yaw, emit) in enumerate(structs):
         m_expr = f'emit_mat("cd_em_{idx}", {col!r}, 2.0)' if emit else f'mat("cd_m_{idx}", {col!r}, 0.55)'
         py_lines.append(f'    B.box(({px}, {py}, {pz}), ({sx}, {sy}, {sz_h}), {m_expr}, {yaw})')
     py_lines += [
-        '    B.box((0.0, -9.0, 6.8), (8.0, 0.4, 1.8), acc_m)',
+        '    B.box((0.0, -9.0, 6.8), (max(8.5, len(' + repr(sign_text) + ') * 0.75), 0.5, 2.0), trim_m)',
+        '    B.box((0.0, -9.05, 6.8), (max(8.9, len(' + repr(sign_text) + ') * 0.75 + 0.4), 0.35, 2.3), acc_m)',
         '    B.build()',
-        f'    K.text({sign_text!r}, (0.0, -8.7, 6.8), 1.1, "#ffffff", rot=FACE_PY)',
+        f'    K.text({sign_text!r}, (0.0, -8.7, 6.8), 1.05, "#ffffff", rot=FACE_PY)',
     ]
     with open(os.path.join(setlib_dir, f"{set_id}.py"), "w", encoding="utf-8") as f:
         f.write("\n".join(py_lines) + "\n")
 
     meta = {
-        "use": f"custom scene: {cs.get('theme', 'custom')}",
-        "look": "room" if indoor else "day",
+        "use": f"custom scene: {cs.get('theme', look_name)}",
+        "look": look_name,
         "surface": "tile" if indoor else "concrete",
         "ambience": None,
         "stage": [-12, -5, 12, 6],
@@ -1288,7 +1336,7 @@ def build_custom_blender_set(raw_story):
         "spots": [[0, -6.5, 0]],
     }
     save_json(os.path.join(setlib_dir, f"{set_id}.json"), meta)
-    print(f"Built custom Blender set: {set_id} (indoor={indoor}, structures={len(structs)})", flush=True)
+    print(f"Built custom Blender set: {set_id} (indoor={indoor}, look={look_name}, structures={len(structs)})", flush=True)
     return set_id
 
 
@@ -1344,7 +1392,7 @@ TECHNICAL ENGINE RULES:
 3. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
 4. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
 5. CUSTOM CHARACTERS (`custom_characters`): Optionally create 1-2 NEW unique characters tailored to this story (in addition to {sorted(BLOXTOWN_AVATARS)}). Give each a lowercase `name` (e.g. `"chef_kai"`), `skin` hex, `top` (`style`: `hoodie`|`varsity`|`raglan`|`sweater`|`flannel`|`polo`|`tee`, `color`, `trim`, `logo`: `bolt`|`heart`|`circle`|`star`|`plain`, `logo_color`), `bottom` (`style`: `joggers`|`jeans`|`cargo`|`skirt`, `color`, `shoes`), and `hair_color` hex!
-6. CUSTOM BLENDER SET (`custom_set`): Optionally design a bespoke 3D Blender set (`custom_daily`) for key beats with `theme`, `indoor` (true/false), `floor_c1`, `floor_c2`, `wall_color`, `accent_color`, `sign_text`, and 4-6 background `structures` (`pos`: `[x, -8.5, z]`, `size`: `[w, d, h]`, `color`, `emit`: true/false). You can set `"set": "custom_daily"` on beats!
+6. CUSTOM BLENDER SET (`custom_set` — REQUIRED): Design a unique bespoke 3D Blender set (`custom_daily`) tailored to this story's theme with `theme`, `indoor` (true/false), `look` (`"day"`|`"dusk"`|`"night"`|`"interior"`), `floor_c1`, `floor_c2`, `wall_color`, `accent_color`, `sign_text`, and 4-6 background `structures` (`pos`: `[x, -8.5, z]`, `size`: `[w, d, h]`, `color`, `emit`: true/false). ALWAYS use `"set": "custom_daily"` on Beats 0-2 (and mix other sets like `park`, `mall`, `school_hall`, `police_station`, `beach`, `rooftop` for later escalation beats so every video has fresh backgrounds!).
 7. PROPS & CAMERA SHOTS PER BEAT:
    - Add `"props"` on beats using valid props ({sorted(list(BLOXTOWN_PROPS)[:22])}) OR colored 3D boxes `{{"pos": [x, y, z_bottom], "size": [w, d, h], "color": "#hex", "name": "box"}}`!
    - Add `"shots"` on dramatic beats for dynamic cinematography: `[{{"at": 0.0, "on": "finn", "size": "close"|"medium"|"wide", "height": "ground"|"chest"|"high", "az": 25, "move": "push"|"pull"|"orbit"|"hold"}}]`!
@@ -1564,6 +1612,13 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             if sfx_clean:
                 b_out["sfx"] = sfx_clean
         beats_out.append(b_out)
+
+    if custom_set_name and beats_out:
+        cd_count = sum(1 for b in beats_out if b.get("set") == custom_set_name)
+        if cd_count < 2:
+            for idx_b in (0, 1, min(len(beats_out) - 1, 4)):
+                if idx_b < len(beats_out):
+                    beats_out[idx_b]["set"] = custom_set_name
 
     return {"cast": cast_out, "beats": beats_out}
 
