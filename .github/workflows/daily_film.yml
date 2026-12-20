@@ -1,0 +1,88 @@
+name: BlockyWeird Daily USA Long Film
+
+on:
+  schedule:
+    - cron: '0 8 * * *'   # 08:00 UTC = 1:00 PM PKT (renders in ~2.5-3h, scheduled to publish at 1:00 AM PKT)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blockyweird-film
+  cancel-in-progress: false
+
+jobs:
+  build-and-upload-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up FFmpeg, Blender & Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg blender xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 python3-numpy python3-pil
+          blender --version
+
+      - name: Cache Kokoro TTS models (am_adam)
+        uses: actions/cache@v4
+        with:
+          path: |
+            bloxtown_maker/assets/kokoro
+            ~/.cache/huggingface
+          key: kokoro-tts-v1
+
+      - name: Install Python packages
+        run: |
+          for i in 1 2 3; do
+            pip install numpy scipy pillow opencv-python-headless soundfile "pocketsphinx<5.1" edge-tts kokoro-onnx faster-whisper google-api-python-client google-auth-oauthlib yt-dlp && break
+            echo "pip retry $i..."
+            sleep 5
+          done
+
+      - name: Install Sculta-3D CLI
+        run: |
+          for i in 1 2 3; do
+            npm install -g sculta-3d && break
+            echo "npm sculta-3d retry $i..."
+            sleep 5
+          done
+
+      - name: Run Bloxtown Long Film generation & YouTube upload
+        env:
+          APPORT_DISABLE: "1"
+          LP_NUM_THREADS: "2"
+          OMP_NUM_THREADS: "2"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+          RUN_MODE: "film"
+        run: xvfb-run -a -s "-screen 0 1280x720x24" python -u cloud_run.py --mode "film"
+
+      - name: Save updated used_topics.json & channel learnings
+        if: always()
+        run: |
+          git config user.name "blockyweird-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add used_topics.json viral_ideas.json channel_learnings.json
+          git diff --staged --quiet || git commit -m "chore: record used film topic & channel learnings"
+          git push origin main || true
