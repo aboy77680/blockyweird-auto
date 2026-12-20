@@ -1491,8 +1491,8 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None,
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    beat_target = "24-28" if is_film else "10-13"
-    word_target = "220-260" if is_film else "90-120"
+    beat_target = "42-50" if is_film else "10-13"
+    word_target = "460-560" if is_film else "90-120"
     archetypes = [
         "DEADLY TIMER / SURVIVAL RULE (In Time / Squid Game Movie-Explain style): Everyone has a secret timer or survival rule. Underdog hero fights to survive while a greedy rival cheats, ending with an ironic twist where the rival's own greed destroys them!",
         "LOCKED BUNKER / ESCAPE TRAP (Escape Room Movie-Explain style): Players are trapped in a mysterious vault/building with 3 escalating tests. One greedy player betrays the hero to steal the prize, only to walk straight into the final trap!",
@@ -1502,9 +1502,10 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None,
     chosen = random.choice(archetypes)
     idea_block = ""
     if isinstance(researched_idea, dict) and researched_idea.get("concept"):
+        clean_idea_title = str(researched_idea.get("title") or "").replace("#Shorts", "").replace("#shorts", "").strip() if is_film else researched_idea.get("title")
         idea_block = (
             f"\nCOMPETITOR-RESEARCHED VIRAL BRIEF (USE THIS WINNING HOOK & CONCEPT):\n"
-            f"- Suggested Title: {researched_idea.get('title')}\n"
+            f"- Suggested Title: {clean_idea_title}\n"
             f"- Scroll-Stopping Hook (Beat 0): {researched_idea.get('hook')}\n"
             f"- Plot Concept: {researched_idea.get('concept')}\n"
             f"- Final Twist: {researched_idea.get('twist')}\n"
@@ -1525,7 +1526,7 @@ TODAY'S STORY ARCHETYPE:
 {chosen}{idea_block}{learnings_block}
 
 STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
-- Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~30-42'} seconds — tight, funny, satisfying pacing with zero boring filler!). Each beat `text` = 1 punchy, active sentence (7-11 words).
+- Write {beat_target} beats totaling {word_target} words ({'~180-210' if is_film else '~30-42'} seconds — tight, funny, satisfying pacing with zero boring filler!). Each beat `text` = 1 punchy, active sentence (7-11 words).
 - BEAT 0 (FIRST 2 SECONDS — STOP THE SCROLL): Beat 0 `text` MUST be <= 8 words with immediate stakes, danger, or an absurd bet (NEVER start with "In this town" or "One day"!). Stage a HUGE action right at `"at": 0.05` (`jump`, `fall`, or `run`).
 - RULE OF 3 ESCALATION:
   * Beats 0-1: Immediate chaos / stakes!
@@ -1589,7 +1590,7 @@ Return ONLY valid JSON:
     "tags": ["roblox story", "3d animation", "blender", "shorts"]
   }}
 }}"""
-    return _call_llm_json(prompt, temperature=0.85, max_tokens=3600)
+    return _call_llm_json(prompt, temperature=0.85, max_tokens=5600 if is_film else 3600)
 
 
 def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
@@ -1842,7 +1843,7 @@ def main():
         idea_sec = 42
         if isinstance(selected_idea, dict) and selected_idea.get("target_sec"):
             idea_sec = max(28, min(45, int(_to_float(selected_idea.get("target_sec"), 42))))
-        target_sec = "85" if is_film else str(idea_sec)
+        target_sec = "195" if is_film else str(idea_sec)
         run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
         # Self-check loop (fixes picture_words / overlap / hook issues automatically)
@@ -1874,11 +1875,12 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
 
-        # CPU-safe Blender EEVEE render (720p, 12 samples, preview quality = shadows+GI without slow CPU raytracing, 2 parallel jobs)
+        # CPU-safe Blender EEVEE render (film uses 960x540 @ 6 samples so 3+ min movie finishes inside 6h GitHub CPU limit)
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
-        res_arg = "1280x720" if is_film else "720x1280"
+        res_arg = "960x540" if is_film else "720x1280"
+        samples_arg = "6" if is_film else "12"
         run_cmd(
-            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", "12", "--quality", "preview", "--jobs", "2"],
+            [py_bin, render_script, clip_path, "--res", res_arg, "--samples", samples_arg, "--quality", "preview", "--jobs", "2"],
             cwd=BLOXTOWN_DIR,
         )
 
