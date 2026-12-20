@@ -1248,15 +1248,18 @@ def build_custom_blender_set(raw_story):
     os.makedirs(setlib_dir, exist_ok=True)
     set_id = "custom_daily"
 
-    # Curated vibrant Roblox color palettes for guaranteed visual variety even when LLM omits custom_set
-    palettes = [
-        {"indoor": False, "look": "dusk", "f1": "#fde68a", "f2": "#fca5a5", "wall": "#fef3c7", "acc": "#f97316", "tree": "#ea580c"},
-        {"indoor": False, "look": "night", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"},
-        {"indoor": False, "look": "day", "f1": "#bbf7d0", "f2": "#86efac", "wall": "#f8fafc", "acc": "#ec4899", "tree": "#22c55e"},
-        {"indoor": True, "look": "interior", "f1": "#e0e7ff", "f2": "#c7d2fe", "wall": "#f5f3ff", "acc": "#8b5cf6", "tree": "#a855f7"},
-        {"indoor": True, "look": "hall", "f1": "#ffedd5", "f2": "#fed7aa", "wall": "#fffbeb", "acc": "#ef4444", "tree": "#f59e0b"},
-    ]
-    pal = random.choice(palettes)
+    # Story-matched cinematic Movie-Explain 3D palettes & lighting moods
+    story_blob = f"{raw_story.get('title', '')} {raw_story.get('logline', '')} {cs.get('theme', '')}".lower()
+    if any(k in story_blob for k in ("bunker", "door", "vault", "trap", "jail", "prison")):
+        pal = {"indoor": True, "look": "interior", "f1": "#1e293b", "f2": "#334155", "wall": "#0f172a", "acc": "#ef4444", "tree": "#475569"}
+    elif any(k in story_blob for k in ("midnight", "purge", "night", "dark", "shadow", "sound", "silent", "siren")):
+        pal = {"indoor": False, "look": "night", "f1": "#0f172a", "f2": "#1e293b", "wall": "#111827", "acc": "#f43f5e", "tree": "#312e81"}
+    elif any(k in story_blob for k in ("timer", "test", "arena", "game", "quiz", "million", "neon", "glitch")):
+        pal = {"indoor": True, "look": "interior", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"}
+    elif any(k in story_blob for k in ("rooftop", "escape", "fire", "lava", "sunset", "city")):
+        pal = {"indoor": False, "look": "dusk", "f1": "#fde68a", "f2": "#fca5a5", "wall": "#334155", "acc": "#f97316", "tree": "#ea580c"}
+    else:
+        pal = {"indoor": False, "look": "night", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"}
     indoor = bool(cs["indoor"]) if "indoor" in cs else pal["indoor"]
     floor1 = _hex_or(cs.get("floor_c1"), pal["f1"])
     floor2 = _hex_or(cs.get("floor_c2"), pal["f2"])
@@ -1491,10 +1494,10 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None,
     beat_target = "24-28" if is_film else "10-13"
     word_target = "220-260" if is_film else "90-120"
     archetypes = [
-        "CONFESSION / DISASTER HOOK: Start mid-disaster ('I broke the principal's rule and now everyone is flying!'). Hero tries to hide it, escalates with 2 characters, and ends with an ironic twist in `police_station` or `jail`.",
-        "LOOPHOLE / OUTSMARTING COMEDY: Authority (`principal`, `mayor`, `officer`) bans something normal in `cafeteria` or `park`. `finn` & `luna` find a literal hilarious loophole that turns the ban against the authority!",
-        "HIGH-STAKES BET / CHALLENGE: First to drop their `pizza_slice` or `cookie` loses everything! Rivals (`blake` vs `luna`) try sneaky tricks in `mall` or `beach`, until karma hits the cheater!",
-        "ABSURD TOWN CURSE: A weird cause-and-effect curse hits today (e.g., every compliment makes you jump, every lie sends you sliding). Show 1 innocent victim, 1 greedy exploiter, and a savage final twist!",
+        "DEADLY TIMER / SURVIVAL RULE (In Time / Squid Game Movie-Explain style): Everyone has a secret timer or survival rule. Underdog hero fights to survive while a greedy rival cheats, ending with an ironic twist where the rival's own greed destroys them!",
+        "LOCKED BUNKER / ESCAPE TRAP (Escape Room Movie-Explain style): Players are trapped in a mysterious vault/building with 3 escalating tests. One greedy player betrays the hero to steal the prize, only to walk straight into the final trap!",
+        "MIDNIGHT PURGE / SILENT CURSE (The Purge / A Quiet Place Movie-Explain style): When the midnight siren sounds or a deadly silence rule begins, survival depends on one smart trick. The bully tries to expose the hero, and gets caught by their own trap!",
+        "RIGGED TEST / MIND-BENDING LOOP (Death Note / Groundhog Day Movie-Explain style): A corrupt boss/billionaire rigs a city-wide test or time loop. A quiet underdog spots the hidden clue and flips the entire system against the villain!",
     ]
     chosen = random.choice(archetypes)
     idea_block = ""
@@ -1507,12 +1510,13 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None,
             f"- Final Twist: {researched_idea.get('twist')}\n"
         )
     yt_hint = (
-        'Title like "The Rule That Broke Bloxtown | Roblox 3D Movie" (NO #Shorts).'
+        'Movie-Explain Title like "Trapped In A Zero-Rule Town | Roblox 3D Movie" (NO #Shorts).'
         if is_film
-        else 'Curiosity-gap viral title (4-6 words + 1 emoji + "#Shorts", e.g. "He Broke The One Rule! 😱 #Shorts", "Never Eat Free Pizza Here 🍕 #Shorts" — punchy, intriguing, NEVER boring or generic!).'
+        else 'Curiosity-gap Movie-Explain viral title (4-7 words + 1 emoji + "#Shorts", e.g. "He Had 10 Seconds Left To Live ⏳ #Shorts", "The Red Door Nobody Survived 🚪 #Shorts" — dramatic, gripping, NEVER boring or generic!).'
     )
 
-    prompt = f"""You write high-retention viral 3D Roblox comedy Shorts (60%+ stayed-to-watch, 100%+ average view duration).
+    prompt = f"""You write high-retention viral 3D Roblox **Movie-Explain / Thriller-Survival** Shorts (60%+ stayed-to-watch, 100%+ average view duration).
+NEVER write boring silly pranks (no sneezing, spilling soda, chewing gum, or food bets). Write gripping mini-movie recaps with high stakes, betrayal, survival rules, and mind-blowing endings!
 
 DO NOT REPEAT THESE USED TOPICS:
 {used_list}
@@ -1767,9 +1771,9 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
 
     if custom_set_name and beats_out:
         cd_count = sum(1 for b in beats_out if b.get("set") == custom_set_name)
-        if cd_count < 2:
-            for idx_b in (0, 1, min(len(beats_out) - 1, 4)):
-                if idx_b < len(beats_out):
+        if cd_count < 3:
+            for idx_b in (0, 1, 2, min(len(beats_out) - 1, 4), len(beats_out) - 1):
+                if 0 <= idx_b < len(beats_out):
                     beats_out[idx_b]["set"] = custom_set_name
 
     return {"cast": cast_out, "beats": beats_out}

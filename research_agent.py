@@ -208,11 +208,11 @@ DO NOT REPEAT THESE ALREADY QUEUED / USED CONCEPTS:
 {avoid_list}
 
 TASK:
-1. Analyze WHY the top 100K-1M+ competitor titles, durations, and viewer comments above got massive views (curiosity gap, absurd rule, instant karma, loophole, high-stakes bet).
-2. Generate 6 **100% ORIGINAL** viral Short story briefs inspired by those winning patterns (NEVER copy titles verbatim, NEVER start with "In This Town").
-3. Set `"target_sec"` (between 30 and 44) per idea based on competitor pacing so the story feels fun, complete, and punchy — NOT rushed!
-4. Make `"title"` a super catchy curiosity-gap title (4-6 words + 1 emoji + `#Shorts`).
-5. Each brief MUST work in our 3D engine (sets: `school_front`, `school_hall`, `cafeteria`, `playground`, `park`, `beach`, `mall`, `police_station`, `jail`, `doctor_office`, `dining_room`, `bedroom`, `driveway`; hand props: `phone`, `pizza_slice`, `homework`, `cookie`, `soda`, `soccer_ball`, `camera`).
+1. Analyze WHY the top 100K-1M+ competitor titles, durations, and viewer comments above got massive views (curiosity gap, high-stakes survival rule, movie-recap tension, betrayal, clever loophole, instant karma).
+2. Generate 6 **100% ORIGINAL** **Movie-Explain / High-Stakes Thriller, Sci-Fi, Survival & Mystery** Roblox story briefs (think *In Time*, *Squid Game*, *The Purge*, *Escape Room*, *A Quiet Place*, *Death Note* — NEVER boring silly pranks like sneezing, tripping, spilling soda, or chewing gum!).
+3. Set `"target_sec"` (between 36 and 44) per idea so the mini-movie feels gripping, complete, and dramatic — NOT rushed!
+4. Make `"title"` a super catchy Movie-Explain curiosity-gap title (4-7 words + 1 emoji + `#Shorts`, e.g. `"He Had 10 Seconds Left To Live ⏳ #Shorts"`).
+5. Each brief MUST work in our 3D engine (custom bespoke 3D movie set + `school_hall`, `mall`, `police_station`, `jail`, `rooftop`, `park`; hand props: `phone`, `camera`, `homework`, `pizza_slice`, `cookie`, `soda`).
 
 Return ONLY valid JSON:
 {{
