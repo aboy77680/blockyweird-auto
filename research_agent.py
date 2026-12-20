@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE_DIR)
 
-from cloud_run import _call_llm_json, load_json, save_json  # noqa: E402
+from cloud_run import LEARNINGS_PATH, _call_llm_json, format_channel_learnings, load_json, save_json  # noqa: E402
 
 IDEAS_PATH = os.path.join(BASE_DIR, "viral_ideas.json")
 COMPETITORS_PATH = os.path.join(BASE_DIR, "discovered_competitors.json")
@@ -197,11 +197,12 @@ def synthesize_viral_ideas(top_videos, existing_ideas, used_topics):
     sample_lines = "\n".join(_fmt_vid(v) for v in top_videos[:20])
     if not sample_lines:
         sample_lines = "- [No live scrape results — generate fresh viral Roblox weird-rule / loophole / high-stakes Shorts]"
+    learnings_block = format_channel_learnings(load_json(LEARNINGS_PATH, {}))
 
     prompt = f"""You are a YouTube Shorts Viral Strategist for a 3D Roblox-style comedy channel (`Bloxtown Story Maker`).
 
 LIVE COMPETITOR VIRAL SHORTS (filtered 10,000+ to 1M+ views, with exact duration & viewer comments):
-{sample_lines}
+{sample_lines}{learnings_block}
 
 DO NOT REPEAT THESE ALREADY QUEUED / USED CONCEPTS:
 {avoid_list}

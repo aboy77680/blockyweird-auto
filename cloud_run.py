@@ -18,6 +18,7 @@ SKILL_DIR = os.path.join(BASE_DIR, "blocky_skill")
 PROJ_DIR = os.path.join(BASE_DIR, "blocky_work")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 IDEAS_PATH = os.path.join(BASE_DIR, "viral_ideas.json")
+LEARNINGS_PATH = os.path.join(BASE_DIR, "channel_learnings.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
 
 SET_SPOTS = {
@@ -1379,7 +1380,111 @@ def build_custom_blender_set(raw_story):
     return set_id
 
 
-def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None):
+def update_channel_learnings(new_video=None, refresh_stats=True):
+    """Self-learning loop: refresh live views/likes of our uploaded videos via yt-dlp & save winning patterns."""
+    data = load_json(LEARNINGS_PATH, {"videos": [], "winning_patterns": []})
+    if not isinstance(data, dict):
+        data = {"videos": [], "winning_patterns": []}
+    videos = [v for v in (data.get("videos") or []) if isinstance(v, dict) and v.get("id")]
+    if isinstance(new_video, dict) and new_video.get("id"):
+        if not any(v.get("id") == new_video["id"] for v in videos):
+            videos.append(new_video)
+    if refresh_stats and videos:
+        for v in videos[-12:]:
+            vid = v.get("id")
+            try:
+                proc = subprocess.run(
+                    [sys.executable, "-m", "yt_dlp", "--dump-json", "--no-warnings",
+                     "--skip-download", f"https://www.youtube.com/watch?v={vid}"],
+                    capture_output=True, text=True, timeout=18,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    info = json.loads(proc.stdout.strip().splitlines()[0])
+                    v["views"] = int(info.get("view_count") or v.get("views") or 0)
+                    v["likes"] = int(info.get("like_count") or v.get("likes") or 0)
+                    v["comments"] = int(info.get("comment_count") or v.get("comments") or 0)
+            except Exception:
+                pass
+    ranked = sorted(videos, key=lambda x: int(x.get("views") or 0), reverse=True)
+    winners = [v for v in ranked if int(v.get("views") or 0) > 0][:5]
+    data["videos"] = videos[-40:]
+    data["winning_patterns"] = [
+        {
+            "id": w.get("id"),
+            "title": w.get("title"),
+            "hook": w.get("hook", ""),
+            "views": w.get("views", 0),
+            "likes": w.get("likes", 0),
+        }
+        for w in winners
+    ]
+    data["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    save_json(LEARNINGS_PATH, data)
+    return data
+
+
+def format_channel_learnings(learnings_data):
+    """Format top-performing own-channel videos into a concise prompt guidance block."""
+    winners = (learnings_data or {}).get("winning_patterns") or []
+    if not winners:
+        return ""
+    lines = ["\nOUR OWN CHANNEL TOP-PERFORMING VIDEOS (SELF-LEARNING — REPEAT THESE WINNING PATTERNS):"]
+    for w in winners[:4]:
+        lines.append(f"- {w.get('views', 0)} views | Title: {w.get('title')} | Hook: {w.get('hook', '')}")
+    return "\n".join(lines) + "\n"
+
+
+def generate_thumbnail(clip_path, title, is_film=False):
+    """Render a high-CTR custom thumbnail from the best action frame + bold viral text."""
+    import glob as _glob
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+    frames = sorted(_glob.glob(os.path.join(clip_path, "frames", "*.png")))
+    if not frames:
+        return None
+    pick_idx = min(len(frames) - 1, max(0, int(len(frames) * 0.22)))
+    im = Image.open(frames[pick_idx]).convert("RGB")
+    tw, th = (1280, 720) if is_film else (720, 1280)
+    if im.size != (tw, th):
+        im = im.resize((tw, th), Image.Resampling.LANCZOS)
+    im = ImageEnhance.Contrast(im).enhance(1.16)
+    im = ImageEnhance.Color(im).enhance(1.20)
+    im = im.convert("RGBA")
+
+    clean_title = re.sub(r"#\w+", "", str(title or "")).strip()
+    clean_title = re.sub(r"[^\x20-\x7E]", "", clean_title).strip().upper()
+    words = [w for w in clean_title.split() if w][:4]
+    headline = " ".join(words) or "WATCH THIS!"
+
+    font_path = os.path.join(BLOXTOWN_DIR, "assets", "fonts", "Montserrat-900.ttf")
+    fsize = int(tw * (0.075 if is_film else 0.105))
+    try:
+        font = ImageFont.truetype(font_path, fsize) if os.path.exists(font_path) else ImageFont.load_default()
+    except Exception:
+        font = ImageFont.load_default()
+
+    # Subtle top gradient scrim so headline pops
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    band_h = int(th * 0.22)
+    for y in range(band_h):
+        alpha = int(170 * (1.0 - y / max(1, band_h)))
+        od.line([(0, y), (tw, y)], fill=(0, 0, 0, alpha))
+    im = Image.alpha_composite(im, ov)
+
+    d = ImageDraw.Draw(im)
+    sw = max(4, int(tw * 0.01))
+    tx = tw / 2.0
+    ty = int(th * (0.11 if is_film else 0.13))
+    d.text((tx, ty), headline, font=font, anchor="mm", fill=(255, 230, 0, 255),
+           stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+
+    out_path = os.path.join(clip_path, "thumb.jpg")
+    im.convert("RGB").save(out_path, "JPEG", quality=92)
+    print(f"Generated custom thumbnail: {out_path} ({headline})", flush=True)
+    return out_path
+
+
+def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None, learnings_block=""):
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
@@ -1413,7 +1518,7 @@ DO NOT REPEAT THESE USED TOPICS:
 {used_list}
 
 TODAY'S STORY ARCHETYPE:
-{chosen}{idea_block}
+{chosen}{idea_block}{learnings_block}
 
 STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
 - Write {beat_target} beats totaling {word_target} words ({'~75-90' if is_film else '~30-42'} seconds — tight, funny, satisfying pacing with zero boring filler!). Each beat `text` = 1 punchy, active sentence (7-11 words).
@@ -1686,6 +1791,8 @@ def main():
             f.write(os.environ["TOKEN_JSON"])
 
     used_topics = load_json(USED_PATH, [])
+    learnings_data = update_channel_learnings(refresh_stats=True)
+    learnings_block = format_channel_learnings(learnings_data)
     ideas_queue = load_json(IDEAS_PATH, [])
     if not isinstance(ideas_queue, list):
         ideas_queue = []
@@ -1704,7 +1811,12 @@ def main():
         raw_story = None
         for attempt in range(1, 5):
             try:
-                raw_story = generate_bloxtown_story(used_topics, run_mode=run_mode, researched_idea=selected_idea)
+                raw_story = generate_bloxtown_story(
+                    used_topics,
+                    run_mode=run_mode,
+                    researched_idea=selected_idea,
+                    learnings_block=learnings_block,
+                )
                 if not isinstance(raw_story.get("youtube"), dict) or not raw_story.get("beats"):
                     raise ValueError("Missing youtube metadata or beats")
                 break
@@ -1798,6 +1910,12 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
             tags = yt.get("tags") or ["roblox story", "3d animation", "shorts"]
             cat_id = "24"
 
+        thumb_path = None
+        try:
+            thumb_path = generate_thumbnail(clip_path, title, is_film=is_film)
+        except Exception as exc:
+            print(f"Thumbnail generation warning (non-fatal): {exc}", flush=True)
+
         vid_id = None
         for up_attempt in range(1, 4):
             try:
@@ -1809,6 +1927,7 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
                     category_id=cat_id,
                     privacy="private",
                     publish_at=publish_at,
+                    thumbnail_path=thumb_path,
                 )
                 break
             except Exception as exc:
@@ -1819,6 +1938,17 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
 
         used_topics.append(topic)
         save_json(USED_PATH, used_topics[-100:])
+        update_channel_learnings(
+            new_video={
+                "id": vid_id,
+                "title": title,
+                "hook": plan["beats"][0]["text"] if plan.get("beats") else "",
+                "views": 0,
+                "likes": 0,
+                "uploaded_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            },
+            refresh_stats=False,
+        )
         if selected_idea is not None:
             selected_idea["used"] = True
             save_json(IDEAS_PATH, ideas_queue)

@@ -32,7 +32,7 @@ def get_authenticated_service():
     return build("youtube", "v3", credentials=creds)
 
 
-def upload_video(video_path, title, description, tags, category_id="24", privacy="private", publish_at=None):
+def upload_video(video_path, title, description, tags, category_id="24", privacy="private", publish_at=None, thumbnail_path=None):
     youtube = get_authenticated_service()
     status = {
         "privacyStatus": privacy,
@@ -65,6 +65,16 @@ def upload_video(video_path, title, description, tags, category_id="24", privacy
 
     video_id = response.get("id")
     print(f"Uploaded! Video ID: {video_id} -> https://youtube.com/shorts/{video_id}")
+    if thumbnail_path and os.path.exists(thumbnail_path):
+        try:
+            mime = "image/png" if thumbnail_path.lower().endswith(".png") else "image/jpeg"
+            youtube.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(thumbnail_path, mimetype=mime),
+            ).execute()
+            print(f"Custom thumbnail uploaded for {video_id}!", flush=True)
+        except Exception as exc:
+            print(f"Thumbnail upload warning (non-fatal): {exc}", flush=True)
     return video_id
 
 
