@@ -24,6 +24,8 @@ COMPETITORS_PATH = os.path.join(BASE_DIR, "discovered_competitors.json")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 
 SEED_CHANNELS = [
+    "https://www.youtube.com/@greenbrorants/shorts",
+    "https://www.youtube.com/@DpetrolOP/shorts",
     "https://www.youtube.com/@GeloStories98/shorts",
     "https://www.youtube.com/@KipAndTheo/shorts",
     "https://www.youtube.com/@RubyCuteRoblox/shorts",
@@ -109,9 +111,16 @@ def discover_and_scrape():
     if not isinstance(comp_db, dict):
         comp_db = {}
 
-    # Track high-performing channels automatically
+    # Track ONLY Roblox-relevant high-performing channels automatically (ignore Bluey/LEGO/Netflix/etc.)
+    skip_brands = ("bluey", "netflix", "angry birds", "inside edition", "lego", "cocomelon", "peppa")
     for v in all_videos:
         curl = v.get("channel_url")
+        cname_low = str(v.get("channel") or "").lower()
+        title_low = str(v.get("title") or "").lower()
+        if any(b in cname_low for b in skip_brands):
+            continue
+        if not ("roblox" in cname_low or "blox" in cname_low or "roblox" in title_low or "in this town" in title_low or "in this world" in title_low):
+            continue
         if curl and v.get("views", 0) >= 10000:
             prev = comp_db.get(curl, {})
             comp_db[curl] = {

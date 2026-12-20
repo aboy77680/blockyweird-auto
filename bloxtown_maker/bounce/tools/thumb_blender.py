@@ -49,8 +49,8 @@ if job["engine"] == "cycles":
 else:
     R.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = job["samples"]
-    for attr, val in (("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 3),
-                      ("shadow_step_count", 12), ("use_fast_gi", True)):
+    for attr, val in (("use_raytracing", False), ("use_shadows", True), ("shadow_ray_count", 1),
+                      ("shadow_step_count", 6), ("use_fast_gi", True)):
         try:
             setattr(scene.eevee, attr, val)
         except Exception:

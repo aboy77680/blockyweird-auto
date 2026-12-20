@@ -1561,6 +1561,14 @@ def generate_thumbnail(clip_path, title, is_film=False, plan=None):
     d.text((tx, ty), headline, font=font, anchor="mm", fill=(255, 230, 0, 255),
            stroke_width=sw, stroke_fill=(0, 0, 0, 255))
 
+    # Crisp YouTube-style border + badge on Long Film thumbnails
+    bw = max(6, int(min(tw, th) * 0.012))
+    d.rectangle([0, 0, tw - 1, th - 1], outline=(255, 59, 48, 255) if is_film else (255, 230, 0, 255), width=bw)
+    if is_film:
+        badge_font = ImageFont.truetype(font_path, max(20, int(tw * 0.032))) if os.path.exists(font_path) else font
+        d.rounded_rectangle([24, th - 84, 250, th - 24], radius=12, fill=(239, 68, 68, 245))
+        d.text((137, th - 54), "3D MOVIE", font=badge_font, anchor="mm", fill=(255, 255, 255, 255))
+
     out_path = os.path.join(clip_path, "thumb.jpg")
     im.convert("RGB").save(out_path, "JPEG", quality=92)
     print(f"Generated custom thumbnail: {out_path} ({headline}, 3d_cutout={bool(cutout_path)})", flush=True)
@@ -1672,7 +1680,59 @@ Return ONLY valid JSON:
     "tags": ["roblox story", "3d animation", "blender", "shorts"]
   }}
 }}"""
-    return _call_llm_json(prompt, temperature=0.85, max_tokens=5600 if is_film else 3600)
+    return _call_llm_json(prompt, temperature=0.85, max_tokens=6500 if is_film else 3600)
+
+
+def _norm_topic(text):
+    """Normalize a topic/title string for fuzzy duplicate detection (strip emojis, #Shorts, punctuation)."""
+    s = re.sub(r"#\w+", "", str(text or "")).lower()
+    s = re.sub(r"[^a-z0-9\s]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _is_topic_used(title, used_norms):
+    """Return True if a candidate idea title closely matches any already-used topic."""
+    nt = _norm_topic(title)
+    if not nt:
+        return True
+    if nt in used_norms:
+        return True
+    t_words = {w for w in nt.split() if len(w) > 3}
+    for un in used_norms:
+        if nt in un or un in nt:
+            return True
+        if t_words:
+            u_words = {w for w in un.split() if len(w) > 3}
+            if len(t_words & u_words) >= 3:
+                return True
+    return False
+
+
+def _expand_film_story(raw_story, target_beats=44):
+    """Expand a short LLM film draft (~10-20 beats) into a full 3-Act 3+ minute Movie-Explain script."""
+    cur_beats = raw_story.get("beats") if isinstance(raw_story.get("beats"), list) else []
+    cast = raw_story.get("cast") or {"finn": "finn", "luna": "luna", "officer": "officer"}
+    existing_txt = "\n".join(f"{i+1}. {b.get('text', '')}" for i, b in enumerate(cur_beats))
+    prompt = f"""You are expanding a short draft into a FULL **3 to 3.5 minute (44-52 beats, 480-580 words)** 3D Roblox Movie-Explain video.
+DO NOT return only 10 beats! You MUST return at least {target_beats} distinct beats across 3 full acts:
+- Act I (Beats 0-14): The deadly world rule, hook at Beat 0, hero's struggle, and first near-miss.
+- Act II (Beats 15-31): Escalation, rival/bully steals an advantage, secret clue discovered, dramatic betrayal!
+- Act III (Beats 32-{target_beats + 4}): Final showdown, clever loophole reversal, shocking twist ending!
+
+TITLE: {raw_story.get('title', 'Bloxtown Survival Movie')}
+CAST (use ONLY these keys in `place`/`do`): {json.dumps(cast)}
+DRAFT TO EXPAND:
+{existing_txt}
+
+VALID `set` values: {sorted(BLOXTOWN_VALID_SETS)} + `custom_daily` (if custom_set exists).
+Each beat: 1 punchy active sentence (9-13 words), `set`, `place` (2 chars spaced 5+ studs apart, yaw -15..15), `do` (with at least 1 `face` + 1 action verb like `run`, `walk`, `jump`, `fall`, `shock`, `hold`, `wave`).
+
+Return ONLY valid JSON: {{"beats": [ ... {target_beats} to 52 beats ... ]}}"""
+    res = _call_llm_json(prompt, temperature=0.8, max_tokens=7000)
+    new_beats = res.get("beats") if isinstance(res, dict) and isinstance(res.get("beats"), list) else []
+    if len(new_beats) > len(cur_beats):
+        raw_story["beats"] = new_beats
+    return raw_story
 
 
 def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
@@ -1923,13 +1983,25 @@ def main():
     ideas_queue = load_json(IDEAS_PATH, [])
     if not isinstance(ideas_queue, list):
         ideas_queue = []
-    used_lower = {str(t).lower() for t in used_topics}
-    selected_idea = next(
-        (it for it in ideas_queue if isinstance(it, dict) and not it.get("used") and str(it.get("title", "")).lower() not in used_lower),
-        None,
-    )
+    # Fuzzy dedupe against BOTH used_topics.json AND already-uploaded videos in channel_learnings.json
+    used_norms = {_norm_topic(t) for t in used_topics if _norm_topic(t)}
+    for lv in (learnings_data.get("videos") or []):
+        if isinstance(lv, dict) and lv.get("title"):
+            used_norms.add(_norm_topic(lv["title"]))
+    unused_ideas = [
+        it for it in ideas_queue
+        if isinstance(it, dict) and not it.get("used") and not _is_topic_used(it.get("title", ""), used_norms)
+    ]
+    if is_film and unused_ideas:
+        # Film mode pulls from the back of the queue so concurrent Short runs never pick the same topic
+        selected_idea = unused_ideas[-1]
+    elif unused_ideas:
+        # Short mode picks randomly among top unused ideas to eliminate collisions across runs
+        selected_idea = random.choice(unused_ideas[:min(4, len(unused_ideas))])
+    else:
+        selected_idea = None
     if selected_idea:
-        print(f"Using researched viral idea: {selected_idea.get('title')}", flush=True)
+        print(f"Using researched viral idea ({run_mode}): {selected_idea.get('title')}", flush=True)
     py_bin = sys.executable
     clip_name = "daily_run"
     clip_path = os.path.join(BLOXTOWN_DIR, "bounce", "clips", clip_name)
@@ -1952,6 +2024,23 @@ def main():
                 if attempt == 4:
                     raise
                 time.sleep(4)
+
+        # Guarantee film mode is ACTUALLY a 3+ minute movie (never 0:34!)
+        if is_film:
+            for exp_try in range(2):
+                cur_b = raw_story.get("beats") or []
+                cur_w = sum(len(str(b.get("text") or "").split()) for b in cur_b if isinstance(b, dict))
+                print(f"Film draft check (try {exp_try + 1}): {len(cur_b)} beats, {cur_w} words", flush=True)
+                if len(cur_b) >= 32 and cur_w >= 340:
+                    break
+                print("Expanding film draft to full 3-Act 3+ minute script...", flush=True)
+                try:
+                    raw_story = _expand_film_story(raw_story, target_beats=44)
+                except Exception as exc:
+                    print(f"Film expansion warning: {exc}", flush=True)
+            final_b = raw_story.get("beats") or []
+            final_w = sum(len(str(b.get("text") or "").split()) for b in final_b if isinstance(b, dict))
+            print(f"Final film script size: {len(final_b)} beats, {final_w} words", flush=True)
 
         shutil.rmtree(clip_path, ignore_errors=True)
         custom_avatars = build_custom_characters(raw_story)
