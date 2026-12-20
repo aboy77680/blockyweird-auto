@@ -1491,6 +1491,25 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             if not has_hook_move:
                 do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 4.0, "height": 9.0, "at": 0.05})
 
+        # Ensure expressive face swap on every beat (drives Blender face decals + meme SFX)
+        if not any(d.get("do") == "face" for d in do_out):
+            low = txt.lower()
+            if any(k in low for k in ("scream", "explode", "boom", "banned", "trap", "jail", "busted", "shock", "chaos")):
+                auto_face = "shock"
+            elif any(k in low for k in ("angry", "furious", "mad", "officer", "principal", "penalty", "stop")):
+                auto_face = "furious"
+            elif any(k in low for k in ("laugh", "haha", "funny", "joke", "prank")):
+                auto_face = "laugh"
+            elif any(k in low for k in ("smug", "steal", "cheat", "win", "easy")):
+                auto_face = "smug"
+            elif any(k in low for k in ("cry", "lost", "fail", "sad", "puddle", "dropped")):
+                auto_face = "cry"
+            elif any(k in low for k in ("worried", "nervous", "oops", "uh")):
+                auto_face = "worried"
+            else:
+                auto_face = "grin" if bi % 2 == 0 else "shock"
+            do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "face", "face": auto_face, "at": "w0"})
+
         b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": [0, 0]}
         if isinstance(b.get("props"), list):
             props_clean = []
@@ -1535,7 +1554,7 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     "move": sh.get("move") if sh.get("move") in {"push", "pull", "orbit", "hold"} else "push",
                 }
                 shots_clean.append(sh_obj)
-            if shots_clean:
+            if len(shots_clean) >= 2:
                 b_out["shots"] = shots_clean
         if isinstance(b.get("sfx"), list):
             sfx_clean = []

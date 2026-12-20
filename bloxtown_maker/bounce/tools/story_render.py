@@ -115,23 +115,47 @@ else:
     for s, d in pairs:
         shutil.copyfile(s, d)
 sfx.sort(key=lambda e: e[0])
+if not any(e[0] < 0.25 and e[1] in ("vine_boom", "boing", "whoosh", "thud") for e in sfx):
+    sfx.insert(0, [0.05, "vine_boom", 0.55])
 json.dump(sfx, open(os.path.join(clip, "sfx.json"), "w"))
 json.dump(amb, open(os.path.join(clip, "amb.json"), "w"))
 
-# ------------------------------------------------------------------ 3. word captions (one word at a time, lowercase)
+# ------------------------------------------------------------------ 3. kinetic viral captions (2-word chunks, active yellow/red pop)
 tm = json.load(open(os.path.join(clip, "timings.json")))
 words, times = tm["words"], tm["times"]
 cp = os.path.join(clip, "captions.json")       # a dub (tools/dub.py): staging keeps the source words, captions
 if os.path.exists(cp):                         # show the spoken language
     c = json.load(open(cp, encoding="utf8"))
     words, times = c["words"], c["times"]
-caps = []
+POWER_WORDS = {
+    "BOOM", "RUN", "JAIL", "STOP", "NO", "DROP", "DROPPED", "EXPLODE", "NEVER",
+    "CRASH", "CAUGHT", "BANNED", "POLICE", "TRAP", "TRAPPED", "DIED", "DEAD",
+    "CHAOS", "FIRE", "FLY", "FLOATING", "FLEW", "SLIPPED", "PANIC", "BROKE",
+    "RULE", "RULES", "CURSE", "STEAL", "STOLE", "FAIL", "FAILED", "LOST",
+    "LOSE", "SCREAM", "SCREAMED", "SMASH", "SLAM", "PENALTY", "BUSTED",
+}
+clean_items = []
 for k, w in enumerate(words):
     t0 = times[k][0]
     t1 = times[k + 1][0] if k + 1 < len(words) else tm["duration"]
-    text = w.strip('".,!?;:¿¡').lower()
+    raw_w = str(w).strip()
+    ended_sent = raw_w.endswith((".", "!", "?"))
+    text = raw_w.strip('".,!?;:¿¡').upper()
     if text:
-        caps.append([t0, t1, text, "word"])
+        clean_items.append((t0, t1, text, ended_sent))
+
+caps = []
+idx_w = 0
+while idx_w < len(clean_items):
+    # Group 2 short/medium words together unless sentence ends or word is very long
+    chunk = [clean_items[idx_w]]
+    if (not clean_items[idx_w][3] and idx_w + 1 < len(clean_items)
+            and len(clean_items[idx_w][2]) + len(clean_items[idx_w + 1][2]) <= 15):
+        chunk.append(clean_items[idx_w + 1])
+    chunk_text = " ".join(c[2] for c in chunk)
+    for local_i, (wt0, wt1, wtxt, _) in enumerate(chunk):
+        caps.append([wt0, wt1, chunk_text, "kinetic", local_i, wtxt in POWER_WORDS])
+    idx_w += len(chunk)
 data = dict(fps=FPS, captions=caps, effects=[])
 post.captions(fdir, data)
 

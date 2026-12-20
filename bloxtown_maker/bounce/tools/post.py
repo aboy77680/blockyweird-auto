@@ -44,6 +44,12 @@ STYLES = {
 WORD_FONTS = [(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), (700, 100))] + TITLE_FONTS
 STYLES["word"] = dict(fonts=WORD_FONTS, cap=34.0 / 540, base=0.61, pitch=56 / 960, stroke=5.0 / 540, track=0.0,
                       wrap=0.9, color=(255, 255, 255), pop=True)
+KINETIC_FONTS = [
+    (os.path.join(ROOT, "assets", "fonts", "Montserrat-900.ttf"), None),
+    (os.path.join(ROOT, "assets", "fonts", "Montserrat-800.ttf"), None),
+] + WORD_FONTS
+STYLES["kinetic"] = dict(fonts=KINETIC_FONTS, cap=30.0 / 540, base=0.63, pitch=50 / 960, stroke=5.5 / 540, track=0.0,
+                         wrap=0.88, color=(255, 255, 255), pop=True)
 _font_cache = {}
 
 
@@ -140,11 +146,76 @@ def _render(img, items, color, shadow=True):
                     d.text((x + cx, y), ch, font=font, anchor="ls", fill=color + (255,))
 
 
+def _draw_kinetic(img, text, t, t0, active_idx, is_power=False):
+    """Draw 1-3 word CapCut/Shorts viral chunk with active word popped & highlighted."""
+    W, H = img.size
+    st = STYLES["kinetic"]
+    words = [w for w in text.split(" ") if w]
+    if not words:
+        return
+    k = max(0.0, (t - t0) * 30.0)
+    if k < 2.0:
+        act_scale = 0.85 + 0.35 * (k / 2.0)
+    elif k < 4.0:
+        act_scale = 1.20 - 0.06 * ((k - 2.0) / 2.0)
+    else:
+        act_scale = 1.14
+    cap_base = st["cap"] * W
+    f_norm = _font("kinetic", round(cap_base * 4) / 4)
+    f_act = _font("kinetic", round(cap_base * act_scale * 4) / 4)
+    sw_norm = max(2, int(round(st["stroke"] * W)))
+    sw_act = max(2, int(round(st["stroke"] * W * act_scale)))
+    space_w = f_norm.getlength(" ") * 0.95
+    widths = [
+        (f_act if idx == active_idx else f_norm).getlength(w)
+        for idx, w in enumerate(words)
+    ]
+    total_w = sum(widths) + space_w * max(0, len(words) - 1)
+    # If chunk is too wide for 88% of frame, shrink proportionally
+    if total_w > W * 0.88:
+        shrink = (W * 0.88) / max(1.0, total_w)
+        f_norm = _font("kinetic", max(10, round(cap_base * shrink * 4) / 4))
+        f_act = _font("kinetic", max(10, round(cap_base * act_scale * shrink * 4) / 4))
+        space_w = f_norm.getlength(" ") * 0.95
+        widths = [
+            (f_act if idx == active_idx else f_norm).getlength(w)
+            for idx, w in enumerate(words)
+        ]
+        total_w = sum(widths) + space_w * max(0, len(words) - 1)
+    y = st["base"] * H
+    x = (W - total_w) / 2.0
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    cx = x
+    placements = []
+    for idx, w in enumerate(words):
+        is_act = (idx == active_idx)
+        f = f_act if is_act else f_norm
+        sw = sw_act if is_act else sw_norm
+        col = ((255, 59, 48) if is_power else (255, 230, 0)) if is_act else (255, 255, 255)
+        placements.append((w, cx, y, f, sw, col))
+        sd.text((cx + sw * 0.5, y + sw * 1.4), w, font=f, anchor="ls", fill=(0, 0, 0, 150),
+                stroke_width=sw, stroke_fill=(0, 0, 0, 150))
+        cx += widths[idx] + space_w
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(1.5, sw_norm * 1.1))))
+    d = ImageDraw.Draw(img)
+    for w, wx, wy, f, sw, col in placements:
+        d.text((wx, wy), w, font=f, anchor="ls", fill=(0, 0, 0, 255), stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+    for w, wx, wy, f, sw, col in placements:
+        d.text((wx, wy), w, font=f, anchor="ls", fill=col + (255,))
+
+
 def _draw_caps(img, live, t, fps):
-    """live: [(t0, t1, text, style)] -> draws title(s) first, then subs under the last title line."""
+    """live: [(t0, t1, text, style, ...)] -> draws title(s) first, then subs under the last title line."""
     last_title_base = None
-    order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "sub": 3}
-    for t0, t1, text, style in sorted(live, key=lambda c: order.get(c[3], 9)):
+    order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "kinetic": 2, "sub": 3}
+    for cap_item in sorted(live, key=lambda c: order.get(c[3], 9)):
+        t0, t1, text, style = cap_item[:4]
+        if style == "kinetic":
+            active_idx = cap_item[4] if len(cap_item) > 4 else 0
+            is_power = bool(cap_item[5]) if len(cap_item) > 5 else False
+            _draw_kinetic(img, text, t, t0, active_idx, is_power)
+            continue
         style = style if style in STYLES else "title"
         st = STYLES[style]
         scale = 1.0

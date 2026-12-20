@@ -57,8 +57,8 @@ import use as U  # noqa: E402
 
 F = anim.F30
 FPS = 24
-AUTO = [("medium", "chest", 20), ("wide", "chest", -35), ("close", "chest", 10), ("medium", "high", 55),
-        ("medium", "ground", -50), ("wide", "high", 120), ("close", "chest", -25)]
+AUTO = [("medium", "chest", 18), ("close", "chest", -28), ("wide", "chest", 35), ("close", "high", -15),
+        ("medium", "ground", 42), ("close", "chest", 22), ("wide", "high", -40)]
 
 
 def _words(text):
@@ -925,41 +925,42 @@ def _blocked(S, t, others, samples=(0.05, 0.5)):
 
 
 def _auto_shots(S, i, group, falls, walkers, reactions, dur):
-    """Coverage with a cut every <= 2.2 s. Hook beat (i == 0): punchy push + follow from frame 1."""
+    """Fast Shorts coverage with a cut every <= 1.45 s. Hook beat (i == 0): punchy push + follow from frame 1."""
     cuts = [0.0]
     for t, a in falls:                       # a low kick shot 0.35 s before every impact
         cuts.append(max(0.0, t - 0.35))
     for t, a in reactions:
         cuts.append(max(0.0, t - 0.05))
-    cuts = sorted(set(round(c, 2) for c in cuts if c < dur - 0.4))
+    cuts = sorted(set(round(c, 2) for c in cuts if c < dur - 0.35))
     filled = []
     for k, c in enumerate(cuts):
         nxt = cuts[k + 1] if k + 1 < len(cuts) else dur
         filled.append(c)
-        while nxt - filled[-1] > 2.2:
-            filled.append(filled[-1] + min(2.0, (nxt - filled[-1]) / 2))
+        while nxt - filled[-1] > 1.45:
+            filled.append(filled[-1] + min(1.30, (nxt - filled[-1]) / 2))
     out = []
     for c in filled:
-        if not out or c - out[-1] > 0.45:
+        if not out or c - out[-1] > 0.40:
             out.append(c)
     for k, c in enumerate(out):
         fall = next(((t, a) for t, a in falls if c <= t < c + 1.0), None)
         walker = next((a for t, a in walkers if t <= c + 0.3), None)
         if fall:
-            sh = C.shot(S, c, fall[1], size="wide", height="ground", az=50 if k % 2 else -50, move="hold",
+            sh = C.shot(S, c, fall[1], size="wide", height="ground", az=45 if k % 2 else -45, move="hold",
                         pose_t=fall[0] + 0.3)
             C.kick(sh, fall[0])
             continue
         size, height, az = AUTO[(i * 3 + k) % len(AUTO)]
-        subj = walker or (group if len(group) > 1 and size != "close" else (group[0] if group else None))
+        subj = walker or (group if len(group) > 1 and size != "close" else (group[k % len(group)] if group else None))
         if subj is None:
             continue
         hook = i == 0 and k == 0
+        mv = "orbit" if (k % 3 == 2 and not hook) else "push"
         sh = C.shot(S, c, subj, size="medium" if hook else size, height=height, az=az,
-                    move="push", amount=0.45 if hook else 0.25, follow=bool(walker))
+                    move=mv, amount=0.50 if hook else 0.30, follow=bool(walker))
         r = next((t for t, a in reactions if c <= t < c + 1.0), None)
         if r is not None:
-            C.punch(sh, r, 0.13)
+            C.punch(sh, r, 0.16)
 
 
 # ------------------------------------------------------------------ module interface for story_render / run.py

@@ -79,7 +79,49 @@ def segment(bake, base, set_name, prev_set=None):
             fx.append([T, "step_" + surf, round(0.35 * g * e.get("heavy", 1.0), 3)])
             fx.append([T, "hit_soft_light", round(0.35 * g * e.get("heavy", 1.0), 3)])
     if prev_set is not None and _place(prev_set) != _place(set_name):
-        fx.append([round(base, 3), "whoosh", 0.2])
+        fx.append([round(base, 3), "whoosh", 0.35])
+    # Dense viral Shorts SFX layer: punchy whoosh/pop on camera cuts + meme hits on face reactions
+    fps = bake["fps"]
+    frames = bake.get("frames") or []
+    last_cut = None
+    last_cut_sfx_t = -10.0
+    last_faces = {}
+    last_face_sfx_t = -10.0
+    FACE_SFX = {
+        "shock": ("vine_boom", 0.65),
+        "scream": ("vine_boom", 0.72),
+        "terror": ("vine_boom", 0.68),
+        "furious": ("vine_boom", 0.62),
+        "angry": ("ui_error", 0.45),
+        "evil": ("vine_boom", 0.58),
+        "dizzy": ("ui_scratch", 0.50),
+        "sus": ("ui_question", 0.48),
+        "worried": ("ui_question", 0.42),
+        "cry": ("sad", 0.45),
+        "sob": ("sad", 0.48),
+        "smug": ("ui_pop", 0.42),
+        "laugh": ("ui_pop", 0.45),
+        "grin": ("ui_pop", 0.38),
+    }
+    for fi, fr in enumerate(frames):
+        t = fi / fps
+        T = round(base + t, 3)
+        cut_id = fr.get("cut")
+        if last_cut is not None and cut_id != last_cut and (t - last_cut_sfx_t) >= 0.85:
+            fx.append([T, "whoosh" if (fi % 2 == 0) else "ui_pop", 0.24])
+            last_cut_sfx_t = t
+        last_cut = cut_id
+        for aname, ast in (fr.get("actors") or {}).items():
+            if not ast or not ast.get("vis", True):
+                continue
+            fn = ast.get("face")
+            prev_fn = last_faces.get(aname)
+            if fn and fn != prev_fn and fn in FACE_SFX and (t - last_face_sfx_t) >= 0.80:
+                sname, sgain = FACE_SFX[fn]
+                fx.append([T, sname, sgain])
+                last_face_sfx_t = t
+            if fn:
+                last_faces[aname] = fn
     info = setinfo.get(set_name)
     amb = None
     if info.get("ambience"):
