@@ -1491,8 +1491,8 @@ def generate_bloxtown_story(used_topics, run_mode="short", researched_idea=None,
     """Stage 1: Write original comedy script + Bloxtown plan.json beats."""
     is_film = (run_mode == "film")
     used_list = "\n".join(f"- {t}" for t in used_topics[-25:])
-    beat_target = "42-50" if is_film else "10-13"
-    word_target = "460-560" if is_film else "90-120"
+    beat_target = "46-54" if is_film else "10-13"
+    word_target = "500-600" if is_film else "90-120"
     archetypes = [
         "DEADLY TIMER / SURVIVAL RULE (In Time / Squid Game Movie-Explain style): Everyone has a secret timer or survival rule. Underdog hero fights to survive while a greedy rival cheats, ending with an ironic twist where the rival's own greed destroys them!",
         "LOCKED BUNKER / ESCAPE TRAP (Escape Room Movie-Explain style): Players are trapped in a mysterious vault/building with 3 escalating tests. One greedy player betrays the hero to steal the prize, only to walk straight into the final trap!",
@@ -1526,7 +1526,7 @@ TODAY'S STORY ARCHETYPE:
 {chosen}{idea_block}{learnings_block}
 
 STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
-- Write {beat_target} beats totaling {word_target} words ({'~180-210' if is_film else '~30-42'} seconds — tight, funny, satisfying pacing with zero boring filler!). Each beat `text` = 1 punchy, active sentence (7-11 words).
+- Write {beat_target} beats totaling {word_target} words ({'~200-230' if is_film else '~30-42'} seconds — tight, funny, satisfying pacing with zero boring filler!). Each beat `text` = 1 punchy, active sentence (7-11 words).
 - BEAT 0 (FIRST 2 SECONDS — STOP THE SCROLL): Beat 0 `text` MUST be <= 8 words with immediate stakes, danger, or an absurd bet (NEVER start with "In this town" or "One day"!). Stage a HUGE action right at `"at": 0.05` (`jump`, `fall`, or `run`).
 - RULE OF 3 ESCALATION:
   * Beats 0-1: Immediate chaos / stakes!
@@ -1843,7 +1843,7 @@ def main():
         idea_sec = 42
         if isinstance(selected_idea, dict) and selected_idea.get("target_sec"):
             idea_sec = max(28, min(45, int(_to_float(selected_idea.get("target_sec"), 42))))
-        target_sec = "195" if is_film else str(idea_sec)
+        target_sec = "210" if is_film else str(idea_sec)
         run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
         # Self-check loop (fixes picture_words / overlap / hook issues automatically)
