@@ -1727,12 +1727,12 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         for idx_p, (who, coords) in enumerate(place_in.items()):
             if who not in cast_out or not isinstance(coords, list) or len(coords) < 2:
                 continue
-            x = round(_to_float(coords[0], -4.5 + idx_p * 4.5), 2)
-            y = round(max(-1.0, min(1.0, _to_float(coords[1], 0.0))), 2)
-            yaw = round(max(-25.0, min(25.0, _to_float(coords[2], 0.0) if len(coords) >= 3 else 0.0)), 1)
+            x = round(_to_float(coords[0], -5.0 + idx_p * 5.0), 2)
+            y = round(max(-0.8, min(0.8, _to_float(coords[1], 0.0))), 2)
+            yaw = round(max(-15.0, min(15.0, _to_float(coords[2], 0.0) if len(coords) >= 3 else 0.0)), 1)
             for px in used_xs:
-                if abs(x - px) < 4.5:
-                    x = px + 4.5
+                if abs(x - px) < 5.0:
+                    x = px + 5.0
             used_xs.append(x)
             place_out[who] = [x, y, yaw]
         if not place_out:
@@ -1765,10 +1765,13 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 item["face"] = d.get("face") if d.get("face") in valid_faces else "happy"
             elif verb in {"walk", "run", "scurry"}:
                 to_v = d.get("to")
-                if isinstance(to_v, list) and len(to_v) >= 2:
-                    item["to"] = [round(_to_float(to_v[0], 2.0), 2), round(_to_float(to_v[1], 0.0), 2)]
-                else:
-                    item["to"] = [2.5, 0.0]
+                tx = round(_to_float(to_v[0], 2.0), 2) if isinstance(to_v, list) and len(to_v) >= 2 else 2.5
+                ty = round(max(-0.8, min(0.8, _to_float(to_v[1], 0.0))), 2) if isinstance(to_v, list) and len(to_v) >= 2 else 0.0
+                # Keep walker >= 4.0 studs clear of other placed characters so bodies never overlap
+                for ow, oc in place_out.items():
+                    if ow != who and abs(tx - oc[0]) < 4.0 and abs(ty - oc[1]) < 2.2:
+                        tx = round(oc[0] - 4.0 if place_out[who][0] <= oc[0] else oc[0] + 4.0, 2)
+                item["to"] = [tx, ty]
             elif verb == "jump":
                 item["dx"] = round(_to_float(d.get("dx"), 2.0), 2)
                 item["height"] = round(max(2.0, min(14.0, _to_float(d.get("height"), 6.0))), 2)
@@ -1804,7 +1807,7 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "face", "face": auto_face, "at": "w0"})
 
         life_sets = {"park", "school_front", "school_hall", "cafeteria", "mall", "playground", "beach", "driveway"}
-        life_val = [3, 1] if set_name in life_sets else [0, 0]
+        life_val = [1, 1] if set_name in life_sets else [0, 0]
         b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": life_val}
         signs_clean = []
         if isinstance(b.get("signs"), list):
@@ -1857,13 +1860,6 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     if pr.get("name"):
                         p_obj["name"] = str(pr["name"])[:24]
                     props_clean.append(p_obj)
-                elif isinstance(pr.get("pos"), list) and len(pr["pos"]) >= 3 and isinstance(pr.get("size"), list) and len(pr["size"]) >= 3:
-                    props_clean.append({
-                        "pos": [round(_to_float(pr["pos"][0], 0.0), 2), round(_to_float(pr["pos"][1], -4.5), 2), round(max(0.0, _to_float(pr["pos"][2], 0.0)), 2)],
-                        "size": [round(max(0.3, min(8.0, _to_float(pr["size"][0], 1.5))), 2), round(max(0.3, min(8.0, _to_float(pr["size"][1], 1.5))), 2), round(max(0.3, min(8.0, _to_float(pr["size"][2], 1.5))), 2)],
-                        "color": _hex_or(pr.get("color"), "#f59e0b"),
-                        "name": str(pr.get("name") or "prop")[:20],
-                    })
             if props_clean:
                 b_out["props"] = props_clean
         if isinstance(b.get("shots"), list):
@@ -1881,7 +1877,7 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     "on": on,
                     "size": sh.get("size") if sh.get("size") in {"close", "medium", "wide"} else "medium",
                     "height": sh.get("height") if sh.get("height") in {"ground", "chest", "high"} else "chest",
-                    "az": round(max(-65.0, min(65.0, _to_float(sh.get("az"), 15.0))), 1),
+                    "az": round(max(-35.0, min(35.0, _to_float(sh.get("az"), 15.0))), 1),
                     "move": sh.get("move") if sh.get("move") in {"push", "pull", "orbit", "hold"} else "push",
                 }
                 shots_clean.append(sh_obj)

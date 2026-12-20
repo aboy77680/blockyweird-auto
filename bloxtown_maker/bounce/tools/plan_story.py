@@ -57,8 +57,8 @@ import use as U  # noqa: E402
 
 F = anim.F30
 FPS = 24
-AUTO = [("medium", "chest", 18), ("close", "chest", -28), ("wide", "chest", 35), ("close", "high", -15),
-        ("medium", "ground", 42), ("close", "chest", 22), ("wide", "high", -40)]
+AUTO = [("medium", "chest", 16), ("close", "chest", -22), ("wide", "chest", 28), ("close", "high", -12),
+        ("medium", "ground", 32), ("close", "chest", 18), ("wide", "high", -30)]
 
 
 def _words(text):
@@ -899,20 +899,25 @@ def build_beat(plan, i):
             subj_list = subj if isinstance(subj, list) else [subj]
             others = [x for x in actors.values() if x not in subj_list]
             c = None
-            base_az = sh.get("az", 0)
-            for daz in (0, 45, -45, 90, -90, 135, -135):      # auto-rotate until no cast member blocks the lens
+            base_az = max(-35.0, min(35.0, float(sh.get("az", 0) or 0)))
+            subj_is_moving = any(a in subj_list for _, a in walkers)
+            use_follow = bool(sh.get("follow", False) or subj_is_moving)
+            pose_t_val = at(sh["pose_at"]) if "pose_at" in sh else (min(dur - 0.1, t + 0.35) if subj_is_moving else None)
+            for daz in (0, 18, -18, 32, -32):      # stay in front 3/4 arc so faces are always visible & unblocked
+                cand_az = max(-45.0, min(45.0, base_az + daz))
                 c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
-                           az=base_az + daz, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
-                           follow=sh.get("follow", False), pose_t=at(sh["pose_at"]) if "pose_at" in sh else None,
+                           az=cand_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
+                           follow=use_follow, pose_t=pose_t_val,
                            world_az=sh.get("world_az", False))
                 if not others or not _blocked(S, t, others):
                     break
                 S.cuts.pop()
                 c = None
             if c is None:
-                c = C.shot(S, t, subj, size=sh.get("size", "medium"), height=sh.get("height", "chest"),
-                           az=base_az, move=sh.get("move", "push"), amount=sh.get("amount", 0.25),
-                           follow=sh.get("follow", False), world_az=sh.get("world_az", False))
+                c = C.shot(S, t, subj, size="wide" if sh.get("size") == "close" else sh.get("size", "medium"),
+                           height=sh.get("height", "chest"), az=0.0, move=sh.get("move", "push"),
+                           amount=sh.get("amount", 0.25), follow=use_follow,
+                           world_az=sh.get("world_az", False))
             if "kick" in sh:
                 C.kick(c, at(sh["kick"]))
             if "punch" in sh:
@@ -969,11 +974,13 @@ def _auto_shots(S, i, group, falls, walkers, reactions, dur):
         fall = next(((t, a) for t, a in falls if c <= t < c + 1.0), None)
         walker = next((a for t, a in walkers if t <= c + 0.3), None)
         if fall:
-            sh = C.shot(S, c, fall[1], size="wide", height="ground", az=45 if k % 2 else -45, move="hold",
+            sh = C.shot(S, c, fall[1], size="wide", height="ground", az=32 if k % 2 else -32, move="hold",
                         pose_t=fall[0] + 0.3)
             C.kick(sh, fall[0])
             continue
         size, height, az = AUTO[(i * 3 + k) % len(AUTO)]
+        if walker and size == "close":
+            size = "medium"
         subj = walker or (group if len(group) > 1 and size != "close" else (group[k % len(group)] if group else None))
         if subj is None:
             continue
