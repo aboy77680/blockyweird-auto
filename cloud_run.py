@@ -1141,12 +1141,39 @@ def _hex_or(val, default):
     return val if isinstance(val, str) and re.match(r"^#[0-9a-fA-F]{6}$", val) else default
 
 
+def _auto_custom_spec(raw_story):
+    """Synthesize a story-matched custom character spec when LLM omits custom_characters."""
+    blob = f"{raw_story.get('title', '')} {raw_story.get('logline', '')}".lower()
+    themes = [
+        (("bee", "honey", "sneeze"), "buzz_kid", "bee magnet kid", "#EAB892", "stripes", "#facc15", "#111827", "bolt", "#111827", "joggers", "#1f2937", "#facc15", "#eab308"),
+        (("pizza", "cookie", "food", "chef", "cafe"), "chef_rex", "chaotic food rival", "#F5CDB0", "jacket", "#ef4444", "#ffffff", "star", "#facc15", "jeans", "#1e3a8a", "#ef4444", "#78350f"),
+        (("soda", "gum", "bubble", "float", "candy"), "fizz_kai", "soda float rebel", "#C68A5E", "varsity", "#06b6d4", "#ec4899", "bolt", "#fef08a", "joggers", "#0f172a", "#22d3ee", "#ec4899"),
+        (("stone", "statue", "curse", "magic", "wizard"), "rune_leo", "cursed prankster", "#E0AC86", "hoodie", "#7c3aed", "#4c1d95", "star", "#facc15", "cargo", "#334155", "#a855f7", "#38bdf8"),
+        (("police", "cop", "jail", "prison", "officer", "swat"), "warden_x", "strict chief", "#8D5A3B", "suit", "#1e293b", "#f8fafc", "star", "#facc15", "slacks", "#0f172a", "#111827", "#1e293b"),
+        (("time", "rewind", "trip", "loop", "glitch"), "chrono_v", "time glitch kid", "#F2C6A8", "zip_hoodie", "#2563eb", "#22d3ee", "bolt", "#facc15", "joggers", "#111827", "#38bdf8", "#3b82f6"),
+    ]
+    for keys, nm, role, skin, ts, tc, tt, lg, lc, bs, bc, sh, hc in themes:
+        if any(k in blob for k in keys):
+            return {
+                "name": nm, "role": role, "skin": skin,
+                "top": {"style": ts, "color": tc, "trim": tt, "stripe_color": tt, "inner": tt, "logo": lg, "logo_color": lc},
+                "bottom": {"style": bs, "color": bc, "shoes": sh},
+                "hair_color": hc,
+            }
+    return {
+        "name": "blox_ace", "role": "story wildcard", "skin": "#EAB892",
+        "top": {"style": "varsity", "color": "#f97316", "trim": "#1e293b", "logo": "bolt", "logo_color": "#facc15"},
+        "bottom": {"style": "joggers", "color": "#111827", "shoes": "#f97316"},
+        "hair_color": "#1e293b",
+    }
+
+
 def build_custom_characters(raw_story):
-    """Build 1-2 bespoke Roblox-style characters for this story via bloxtown_maker/tools/my_cast.py."""
+    """Build 1-2 bespoke Roblox-style characters visually matched to this story via my_cast.py."""
     built = set()
     specs = raw_story.get("custom_characters")
     if not isinstance(specs, list) or not specs:
-        return built
+        specs = [_auto_custom_spec(raw_story)]
 
     tools_dir = os.path.join(BLOXTOWN_DIR, "tools")
     if tools_dir not in sys.path:
@@ -1157,8 +1184,8 @@ def build_custom_characters(raw_story):
         print(f"Custom character builder import warning: {exc}", flush=True)
         return built
 
-    valid_tops = {"hoodie", "varsity", "raglan", "sweater", "flannel", "polo", "tee"}
-    valid_bottoms = {"joggers", "jeans", "cargo", "skirt"}
+    valid_tops = {"hoodie", "varsity", "raglan", "sweater", "flannel", "polo", "tee", "suit", "vest", "jacket", "zip_hoodie", "stripes"}
+    valid_bottoms = {"joggers", "jeans", "cargo", "skirt", "slacks", "shorts"}
     valid_logos = {"bolt", "heart", "circle", "star", "plain"}
 
     for item in specs[:2]:
@@ -1173,17 +1200,28 @@ def build_custom_characters(raw_story):
         if hair_id not in BLOXTOWN_HAIR_IDS:
             hair_id = random.choice(BLOXTOWN_HAIR_IDS)
         hair_col = _hex_or(item.get("hair_color"), "#2b1d12")
+        tstyle = top_in.get("style") if top_in.get("style") in valid_tops else "hoodie"
+        tcol = _hex_or(top_in.get("color"), "#2563eb")
+        ttrim = _hex_or(top_in.get("trim"), "#1e40af")
+        raw_logo = str(top_in.get("logo") or "bolt")
+        logo = raw_logo if (raw_logo in valid_logos or raw_logo.startswith(("text:", "number:"))) else "bolt"
+        top_dict = {
+            "style": tstyle,
+            "color": tcol,
+            "trim": ttrim,
+            "logo": logo,
+            "logo_color": _hex_or(top_in.get("logo_color"), "#facc15"),
+        }
+        if tstyle in {"stripes", "sweater", "flannel"}:
+            top_dict["stripe_color"] = _hex_or(top_in.get("stripe_color"), ttrim)
+        if tstyle in {"suit", "vest", "jacket"}:
+            top_dict["inner"] = _hex_or(top_in.get("inner"), "#f8fafc")
+            top_dict["tie"] = _hex_or(top_in.get("tie"), "#dc2626")
         design = {
             "role": str(item.get("role") or "custom character")[:40],
-            "height": round(max(0.85, min(1.18, _to_float(item.get("height"), 1.0))), 2),
+            "height": round(max(0.85, min(1.25, _to_float(item.get("height"), 1.0))), 2),
             "skin": _hex_or(item.get("skin"), "#EAB892"),
-            "top": {
-                "style": top_in.get("style") if top_in.get("style") in valid_tops else "hoodie",
-                "color": _hex_or(top_in.get("color"), "#2563eb"),
-                "trim": _hex_or(top_in.get("trim"), "#1e40af"),
-                "logo": top_in.get("logo") if top_in.get("logo") in valid_logos else "bolt",
-                "logo_color": _hex_or(top_in.get("logo_color"), "#facc15"),
-            },
+            "top": top_dict,
             "bottom": {
                 "style": bot_in.get("style") if bot_in.get("style") in valid_bottoms else "joggers",
                 "color": _hex_or(bot_in.get("color"), "#1f2937"),
@@ -1194,6 +1232,7 @@ def build_custom_characters(raw_story):
         try:
             my_cast.build(cname, design)
             built.add(cname)
+            print(f"Built story-matched custom character: {cname} ({tstyle})", flush=True)
         except Exception as exc:
             print(f"Custom character {cname} build warning (non-fatal): {exc}", flush=True)
     return built
@@ -1391,7 +1430,7 @@ TECHNICAL ENGINE RULES:
 2. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
 3. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
 4. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
-5. CUSTOM CHARACTERS (`custom_characters`): Optionally create 1-2 NEW unique characters tailored to this story (in addition to {sorted(BLOXTOWN_AVATARS)}). Give each a lowercase `name` (e.g. `"chef_kai"`), `skin` hex, `top` (`style`: `hoodie`|`varsity`|`raglan`|`sweater`|`flannel`|`polo`|`tee`, `color`, `trim`, `logo`: `bolt`|`heart`|`circle`|`star`|`plain`, `logo_color`), `bottom` (`style`: `joggers`|`jeans`|`cargo`|`skirt`, `color`, `shoes`), and `hair_color` hex!
+5. CUSTOM CHARACTERS (`custom_characters` — REQUIRED): ALWAYS create 1-2 NEW unique characters visually matching this script's theme/role (e.g. `"pizza_chef"` for pizza, `"buzz_kid"` for bees, `"warden_x"` for jail/police) and USE them in `cast` and `beats`! Give each a lowercase `name`, `role`, `skin` hex, `top` (`style`: `hoodie`|`varsity`|`raglan`|`sweater`|`flannel`|`polo`|`tee`|`suit`|`vest`|`jacket`|`zip_hoodie`|`stripes`, `color`, `trim`, `logo`: `bolt`|`heart`|`circle`|`star`|`plain`, `logo_color`), `bottom` (`style`: `joggers`|`jeans`|`cargo`|`skirt`|`slacks`|`shorts`, `color`, `shoes`), and `hair_color` hex!
 6. CUSTOM BLENDER SET (`custom_set` — REQUIRED): Design a unique bespoke 3D Blender set (`custom_daily`) tailored to this story's theme with `theme`, `indoor` (true/false), `look` (`"day"`|`"dusk"`|`"night"`|`"interior"`), `floor_c1`, `floor_c2`, `wall_color`, `accent_color`, `sign_text`, and 4-6 background `structures` (`pos`: `[x, -8.5, z]`, `size`: `[w, d, h]`, `color`, `emit`: true/false). ALWAYS use `"set": "custom_daily"` on Beats 0-2 (and mix other sets like `park`, `mall`, `school_hall`, `police_station`, `beach`, `rooftop` for later escalation beats so every video has fresh backgrounds!).
 7. PROPS & CAMERA SHOTS PER BEAT:
    - Add `"props"` on beats using valid props ({sorted(list(BLOXTOWN_PROPS)[:22])}) OR colored 3D boxes `{{"pos": [x, y, z_bottom], "size": [w, d, h], "color": "#hex", "name": "box"}}`!
@@ -1459,6 +1498,9 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             cast_out[ck] = ck
     if not cast_out:
         cast_out = {"finn": "finn", "luna": "luna", "officer": "officer"}
+    for cname in sorted(custom_avatars or set()):
+        if cname not in cast_out.values():
+            cast_out[cname] = cname
     default_who = next(iter(cast_out.keys()))
 
     valid_verbs = {
@@ -1619,6 +1661,14 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             for idx_b in (0, 1, min(len(beats_out) - 1, 4)):
                 if idx_b < len(beats_out):
                     beats_out[idx_b]["set"] = custom_set_name
+
+    if custom_avatars and beats_out:
+        for cname in sorted(custom_avatars):
+            if not any(cname in b.get("place", {}) for b in beats_out):
+                for idx_b in range(min(3, len(beats_out))):
+                    pl = beats_out[idx_b]["place"]
+                    next_x = round(max([v[0] for v in pl.values()] or [-4.5]) + 4.5, 2)
+                    pl[cname] = [next_x, 0.0, -10.0]
 
     return {"cast": cast_out, "beats": beats_out}
 
