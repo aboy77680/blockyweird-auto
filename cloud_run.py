@@ -1622,7 +1622,9 @@ TECHNICAL ENGINE RULES:
 4. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
 5. CUSTOM CHARACTERS (`custom_characters` — REQUIRED): ALWAYS create 1-2 NEW unique characters visually matching this script's theme/role (e.g. `"pizza_chef"` for pizza, `"buzz_kid"` for bees, `"warden_x"` for jail/police) and USE them in `cast` and `beats`! Give each a lowercase `name`, `role`, `skin` hex, `top` (`style`: `hoodie`|`varsity`|`raglan`|`sweater`|`flannel`|`polo`|`tee`|`suit`|`vest`|`jacket`|`zip_hoodie`|`stripes`, `color`, `trim`, `logo`: `bolt`|`heart`|`circle`|`star`|`plain`, `logo_color`), `bottom` (`style`: `joggers`|`jeans`|`cargo`|`skirt`|`slacks`|`shorts`, `color`, `shoes`), and `hair_color` hex!
 6. CUSTOM BLENDER SET (`custom_set` — REQUIRED): Design a unique bespoke 3D Blender set (`custom_daily`) tailored to this story's theme with `theme`, `indoor` (true/false), `look` (`"day"`|`"dusk"`|`"night"`|`"interior"`), `floor_c1`, `floor_c2`, `wall_color`, `accent_color`, `sign_text`, and 4-6 background `structures` (`pos`: `[x, -8.5, z]`, `size`: `[w, d, h]`, `color`, `emit`: true/false). ALWAYS use `"set": "custom_daily"` on Beats 0-2 (and mix other sets like `park`, `mall`, `school_hall`, `police_station`, `beach`, `rooftop` for later escalation beats so every video has fresh backgrounds!).
-7. PROPS & CAMERA SHOTS PER BEAT:
+7. PROPS, OVERHEAD 3D SIGNS & CAMERA SHOTS PER BEAT:
+   - ALWAYS place 2-3 interacting characters in `"place"` on EVERY beat (never just 1 lonely character!).
+   - Add `"signs"` for overhead 3D floating timers/labels above characters' heads when the story has timers, counters, rules, or scores: `[{{"text": "10 SEC", "over": "finn", "show": "w0", "color": "#ef4444", "size": 1.0}}]`!
    - Add `"props"` on beats using valid props ({sorted(list(BLOXTOWN_PROPS)[:22])}) OR colored 3D boxes `{{"pos": [x, y, z_bottom], "size": [w, d, h], "color": "#hex", "name": "box"}}`!
    - Add `"shots"` on dramatic beats for dynamic cinematography: `[{{"at": 0.0, "on": "finn", "size": "close"|"medium"|"wide", "height": "ground"|"chest"|"high", "az": 25, "move": "push"|"pull"|"orbit"|"hold"}}]`!
 8. `yaw = 0` faces the camera! ALWAYS keep `place` yaws between `-25` and `25` (e.g. `[-5, 0, -15]` and `[5, 0, 15]`) and space characters at least 4.5 studs apart on X (same `y = 0`) so they never overlap or block the lens!
@@ -1735,6 +1737,12 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             place_out[who] = [x, y, yaw]
         if not place_out:
             place_out[default_who] = [-3.0, 0.0, 0.0]
+        # Ensure at least 2 characters are staged together on every beat (never a lonely 1-char shot)
+        if len(place_out) < 2 and len(cast_out) >= 2:
+            second_who = next((ck for ck in cast_out if ck not in place_out), None)
+            if second_who:
+                max_x = max(v[0] for v in place_out.values())
+                place_out[second_who] = [round(max_x + 5.0, 2), 0.0, -15.0]
 
         do_out = []
         for d in (b.get("do") if isinstance(b.get("do"), list) else []):
@@ -1795,7 +1803,45 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 auto_face = "grin" if bi % 2 == 0 else "shock"
             do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "face", "face": auto_face, "at": "w0"})
 
-        b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": [0, 0]}
+        life_sets = {"park", "school_front", "school_hall", "cafeteria", "mall", "playground", "beach", "driveway"}
+        life_val = [3, 1] if set_name in life_sets else [0, 0]
+        b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": life_val}
+        signs_clean = []
+        if isinstance(b.get("signs"), list):
+            for sg in b["signs"][:2]:
+                if not isinstance(sg, dict) or not sg.get("text"):
+                    continue
+                sg_obj = {
+                    "text": re.sub(r"[^\x20-\x7E]", "", str(sg["text"])).strip()[:16],
+                    "show": sg.get("show", "w0") if isinstance(sg.get("show"), (int, float, str)) else "w0",
+                    "color": _hex_or(sg.get("color"), "#facc15"),
+                    "size": round(max(0.6, min(1.5, _to_float(sg.get("size"), 1.0))), 2),
+                }
+                if sg.get("over") in place_out:
+                    sg_obj["over"] = sg["over"]
+                else:
+                    sg_obj["over"] = next(iter(place_out.keys()))
+                if sg_obj["text"]:
+                    signs_clean.append(sg_obj)
+        # Auto-inject overhead 3D timer / status badge if beat mentions timer/seconds/lie/silence/test
+        if not signs_clean:
+            low_t = txt.lower()
+            cast_keys = list(place_out.keys())
+            hero_k = cast_keys[0]
+            rival_k = cast_keys[1] if len(cast_keys) > 1 else hero_k
+            if any(k in low_t for k in ("second", "timer", "countdown", "10 ", "time", "zero", "immortal")):
+                rem = max(0, 10 - bi)
+                signs_clean.append({"text": "00s!" if "zero" in low_t else f"{rem:02d} SEC", "over": hero_k, "show": "w0", "color": "#ef4444" if rem <= 3 or "zero" in low_t else "#22d3ee", "size": 1.0})
+                if rival_k != hero_k:
+                    signs_clean.append({"text": "00s!" if "zero" in low_t and bi >= 6 else "999 HRS", "over": rival_k, "show": "w0", "color": "#ef4444" if "zero" in low_t and bi >= 6 else "#facc15", "size": 0.95})
+            elif any(k in low_t for k in ("lie", "lies", "lying")):
+                signs_clean.append({"text": "LIE DETECTED", "over": hero_k, "show": "w1", "color": "#ef4444", "size": 0.95})
+            elif any(k in low_t for k in ("silent", "sound", "loud", "quiet")):
+                signs_clean.append({"text": "NO SOUND!" if "silent" in low_t or "quiet" in low_t else "TOO LOUD!", "over": hero_k, "show": "w0", "color": "#ef4444", "size": 0.95})
+            elif any(k in low_t for k in ("test", "quiz", "fail", "passed", "cheat")):
+                signs_clean.append({"text": "PASSED" if "pass" in low_t else "TEST ACTIVE", "over": hero_k, "show": "w0", "color": "#22c55e" if "pass" in low_t else "#facc15", "size": 0.95})
+        if signs_clean:
+            b_out["signs"] = signs_clean
         if isinstance(b.get("props"), list):
             props_clean = []
             for pr in b["props"][:4]:
