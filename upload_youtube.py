@@ -75,6 +75,24 @@ def upload_video(video_path, title, description, tags, category_id="24", privacy
             print(f"Custom thumbnail uploaded for {video_id}!", flush=True)
         except Exception as exc:
             print(f"Thumbnail upload warning (non-fatal): {exc}", flush=True)
+    # Best-effort engagement comment (succeeds if token includes youtube.force-ssl scope)
+    try:
+        youtube.commentThreads().insert(
+            part="snippet",
+            body={
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {
+                        "snippet": {
+                            "textOriginal": "Which twist shocked you the most? Comment below! 👇🔥"
+                        }
+                    },
+                }
+            },
+        ).execute()
+        print(f"Engagement comment posted on {video_id}!", flush=True)
+    except Exception as exc:
+        print(f"Auto-comment skipped (scope/permission non-fatal): {exc}", flush=True)
     return video_id
 
 

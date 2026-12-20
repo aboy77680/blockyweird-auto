@@ -205,12 +205,35 @@ def _draw_kinetic(img, text, t, t0, active_idx, is_power=False):
         d.text((wx, wy), w, font=f, anchor="ls", fill=col + (255,))
 
 
+def _draw_chapter(img, text, t, t0, t1):
+    """Draw a sleek Movie-Explain chapter badge near the top of the frame."""
+    W, H = img.size
+    font = _font("kinetic", round(W * 0.036 * 4) / 4)
+    txt = str(text).upper().strip()
+    tw = font.getlength(txt)
+    pad_x = max(18, int(W * 0.03))
+    pad_y = max(10, int(H * 0.014))
+    bh = font.size + pad_y * 2
+    bw = tw + pad_x * 2
+    x0 = (W - bw) / 2.0
+    y0 = H * 0.075
+    ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    od.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], radius=max(8, int(bh * 0.28)),
+                         fill=(15, 23, 42, 215), outline=(255, 230, 0, 240), width=max(2, int(W * 0.004)))
+    od.text((W / 2.0, y0 + bh * 0.56), txt, font=font, anchor="mm", fill=(255, 230, 0, 255))
+    img.alpha_composite(ov)
+
+
 def _draw_caps(img, live, t, fps):
     """live: [(t0, t1, text, style, ...)] -> draws title(s) first, then subs under the last title line."""
     last_title_base = None
-    order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "kinetic": 2, "sub": 3}
+    order = {"title": 0, "chapter": 0, "big": 1, "voice": 2, "scream": 2, "kinetic": 2, "sub": 3}
     for cap_item in sorted(live, key=lambda c: order.get(c[3], 9)):
         t0, t1, text, style = cap_item[:4]
+        if style == "chapter":
+            _draw_chapter(img, text, t, t0, t1)
+            continue
         if style == "kinetic":
             active_idx = cap_item[4] if len(cap_item) > 4 else 0
             is_power = bool(cap_item[5]) if len(cap_item) > 5 else False
@@ -250,20 +273,66 @@ def _flash_alpha(effects, t):
     return (a if a >= 0.02 else 0.0), col
 
 
+def _apply_vfx(img, effects, t, fn):
+    """Apply dramatic Movie-Explain VFX: red_alert pulse, glitch RGB slices, and impact camera shake."""
+    active = [e for e in effects if e.get("t", 0.0) <= t + 1e-6 <= e.get("t", 0.0) + e.get("dur", 0.4)]
+    if not active:
+        return img
+    W, H = img.size
+    arr = np.array(img)
+    for e in active:
+        kind = e.get("kind")
+        dt = max(0.0, t - e.get("t", 0.0))
+        dur = max(0.05, e.get("dur", 0.4))
+        u = min(1.0, dt / dur)
+        if kind == "shake":
+            amp = int(round((1.0 - u) * e.get("amp", 10)))
+            if amp > 0:
+                dx = int(round(math.sin(fn * 2.7) * amp))
+                dy = int(round(math.cos(fn * 3.3) * amp))
+                arr = np.roll(arr, shift=(dy, dx), axis=(0, 1))
+        elif kind == "glitch":
+            shift = max(6, int(W * 0.025 * (1.0 - u)))
+            arr[:, :, 0] = np.roll(arr[:, :, 0], shift, axis=1)
+            arr[:, :, 2] = np.roll(arr[:, :, 2], -shift, axis=1)
+            band_y = int((fn * 73) % max(1, H - H // 6))
+            arr[band_y:band_y + H // 8] = np.roll(arr[band_y:band_y + H // 8], shift * 2, axis=1)
+        elif kind == "red_alert":
+            pulse = 0.45 + 0.55 * abs(math.sin(dt * 10.0))
+            border = max(12, int(min(W, H) * 0.055))
+            red = np.zeros_like(arr)
+            red[:, :, 0] = 235
+            red[:, :, 3] = 255
+            mask = np.zeros((H, W, 1), dtype=np.float32)
+            mask[:border, :] = 1.0
+            mask[-border:, :] = 1.0
+            mask[:, :border] = 1.0
+            mask[:, -border:] = 1.0
+            alpha = 0.42 * pulse
+            arr = (arr * (1.0 - mask * alpha) + red * (mask * alpha)).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(arr, mode="RGBA")
+
+
 def captions(fdir, data):
-    """Burn flash effects and captions into the rendered frames (in place)."""
+    """Burn flash/red_alert/glitch/shake VFX and captions into the rendered frames (in place)."""
     caps = data.get("captions") or []
-    flashes = [e for e in (data.get("effects") or []) if e.get("kind") == "flash"]
-    if not caps and not flashes:
+    effects = data.get("effects") or []
+    flashes = [e for e in effects if e.get("kind") == "flash"]
+    vfx = [e for e in effects if e.get("kind") in ("red_alert", "glitch", "shake")]
+    if not caps and not flashes and not vfx:
         return
     fps = data["fps"]
     for f in sorted(glob.glob(os.path.join(fdir, "*.png"))):
-        t = (int(os.path.basename(f)[:-4]) - 1) / fps
+        fn = int(os.path.basename(f)[:-4])
+        t = (fn - 1) / fps
         live = [c for c in caps if c[0] <= t + 1e-6 < c[1]]
         fa, fcol = _flash_alpha(flashes, t)
-        if not live and fa <= 0:
+        has_vfx = any(e.get("t", 0.0) <= t + 1e-6 <= e.get("t", 0.0) + e.get("dur", 0.4) for e in vfx)
+        if not live and fa <= 0 and not has_vfx:
             continue
         img = Image.open(f).convert("RGBA")
+        if has_vfx:
+            img = _apply_vfx(img, vfx, t, fn)
         if fa > 0:
             img = Image.blend(img, Image.new("RGBA", img.size, fcol + (255,)), min(1.0, fa))
         if live:

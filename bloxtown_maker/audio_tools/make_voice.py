@@ -65,13 +65,60 @@ def kokoro_download():
             os.replace(dst + ".part", dst)
 
 
+def _pick_beat_voice(beat, default_voice):
+    """Pick character/tone-matched Kokoro voice per beat for dynamic multi-voice storytelling."""
+    if isinstance(beat, dict) and beat.get("voice"):
+        return str(beat["voice"]).strip()
+    txt = str((beat or {}).get("text") or "").lower()
+    if any(k in txt for k in ("luna", "sadie", "poppy", "hazel", "aria", "mom", "she ", "her ")):
+        return "af_bella"
+    if any(k in txt for k in ("mayor", "principal", "officer", "warden", "boss", "villain", "blake", "bully", "cheater", "rival")):
+        return "am_michael"
+    return default_voice
+
+
 def kokoro(text, voice, speed, out_dir):
     import numpy as np
     import soundfile as sf
     from kokoro_onnx import Kokoro
     kokoro_download()
     tts = Kokoro(os.path.join(KOKORO_DIR, "kokoro-v1.0.onnx"), os.path.join(KOKORO_DIR, "voices-v1.0.bin"))
-    samples, sr = tts.create(text, voice=voice, speed=float(speed), lang="en-us")
+    clip_dir = os.path.dirname(os.path.abspath(out_dir))
+    plan_path = os.path.join(clip_dir, "plan.json")
+    beats = []
+    if os.path.exists(plan_path):
+        try:
+            beats = json.load(open(plan_path, encoding="utf-8")).get("beats") or []
+        except Exception:
+            beats = []
+
+    if beats and all(isinstance(b, dict) and b.get("text") for b in beats):
+        chunks = []
+        sr_out = 24000
+        used_voices = set()
+        for idx, b in enumerate(beats):
+            btxt = str(b["text"]).strip()
+            if not btxt:
+                continue
+            bv = _pick_beat_voice(b, voice)
+            try:
+                smp, sr_out = tts.create(btxt, voice=bv, speed=float(speed), lang="en-us")
+            except Exception:
+                bv = voice
+                smp, sr_out = tts.create(btxt, voice=bv, speed=float(speed), lang="en-us")
+            used_voices.add(bv)
+            chunks.append(np.asarray(smp, dtype=np.float32))
+            if idx + 1 < len(beats):
+                chunks.append(np.zeros(int(sr_out * 0.06), dtype=np.float32))
+        if chunks:
+            samples = np.concatenate(chunks)
+            sr = sr_out
+            print(f"multi-voice kokoro synthesis: {sorted(used_voices)} across {len(beats)} beats", flush=True)
+        else:
+            samples, sr = tts.create(text, voice=voice, speed=float(speed), lang="en-us")
+    else:
+        samples, sr = tts.create(text, voice=voice, speed=float(speed), lang="en-us")
+
     path = os.path.join(out_dir, "vo_raw.wav")
     sf.write(path, np.asarray(samples, dtype=np.float32), sr)
     return path

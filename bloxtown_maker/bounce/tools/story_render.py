@@ -89,7 +89,7 @@ os.makedirs(fdir, exist_ok=True)
 for f in glob.glob(os.path.join(fdir, "*.png")):
     os.remove(f)
 import foley  # noqa: E402
-sfx, pairs, amb = [], [], []
+sfx, pairs, amb, vfx_events = [], [], [], []
 prev_set = None
 for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
     f0, f1 = story.frames_of(t0, t1)
@@ -108,6 +108,8 @@ for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
     for e in bake.get("effects", []):
         if e["kind"] == "sfx":
             sfx.append([round(base + e["t"], 3), e["name"], e.get("gain", 1.0), e.get("dur")])
+        elif e["kind"] == "flash":
+            vfx_events.append(dict(e, t=round(base + e["t"], 3)))
 if args.grade != "none":
     import grade
     grade.grade_files(pairs, args.grade)
@@ -156,7 +158,33 @@ while idx_w < len(clean_items):
     for local_i, (wt0, wt1, wtxt, _) in enumerate(chunk):
         caps.append([wt0, wt1, chunk_text, "kinetic", local_i, wtxt in POWER_WORDS])
     idx_w += len(chunk)
-data = dict(fps=FPS, captions=caps, effects=[])
+# Auto-detect dramatic Movie-Explain VFX (red_alert, glitch, shake, flash) + film chapter cards
+plan_p = os.path.join(clip, "plan.json")
+if os.path.exists(plan_p):
+    try:
+        plan_beats = json.load(open(plan_p, encoding="utf8")).get("beats") or []
+    except Exception:
+        plan_beats = []
+    for i, (name, t0, t1, set_name, fn) in enumerate(story.SEGMENTS):
+        if i >= len(plan_beats):
+            continue
+        btxt = str(plan_beats[i].get("text") or "").lower()
+        seg_t0 = story.frames_of(t0, t1)[0] / FPS
+        if any(k in btxt for k in ("siren", "midnight", "alarm", "police", "jail", "bunker", "lock", "trapped", "zero")):
+            vfx_events.append({"kind": "red_alert", "t": round(seg_t0 + 0.05, 3), "dur": min(1.4, max(0.5, t1 - t0))})
+        if any(k in btxt for k in ("glitch", "rewind", "loop", "vanish", "disappear", "time", "telep")):
+            vfx_events.append({"kind": "glitch", "t": round(seg_t0 + 0.1, 3), "dur": 0.28})
+        if any(k in btxt for k in ("boom", "crash", "slam", "explode", "shock", "betray", "cheat", "trap")):
+            vfx_events.append({"kind": "shake", "t": round(seg_t0 + 0.15, 3), "dur": 0.35, "amp": 10})
+            vfx_events.append({"kind": "flash", "t": round(seg_t0 + 0.15, 3), "color": "#ffffff", "half": 2.0, "peak": 0.65, "frames": 8})
+
+if tm["duration"] >= 90.0:
+    d_tot = tm["duration"]
+    caps.append([0.1, 2.3, "ACT I: THE RULE", "chapter"])
+    caps.append([round(d_tot * 0.35, 2), round(d_tot * 0.35 + 2.2, 2), "ACT II: THE BETRAYAL", "chapter"])
+    caps.append([round(d_tot * 0.72, 2), round(d_tot * 0.72 + 2.2, 2), "ACT III: THE FINAL TWIST", "chapter"])
+
+data = dict(fps=FPS, captions=caps, effects=vfx_events)
 post.captions(fdir, data)
 
 # ------------------------------------------------------------------ 4. audio + encode

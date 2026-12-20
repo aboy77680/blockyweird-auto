@@ -1410,6 +1410,19 @@ def update_channel_learnings(new_video=None, refresh_stats=True):
                 pass
     ranked = sorted(videos, key=lambda x: int(x.get("views") or 0), reverse=True)
     winners = [v for v in ranked if int(v.get("views") or 0) > 0][:5]
+    now_dt = datetime.now(timezone.utc)
+    weak = []
+    for v in reversed(ranked):
+        if int(v.get("views") or 0) >= 300:
+            continue
+        up = v.get("uploaded_at")
+        try:
+            if up and (now_dt - datetime.fromisoformat(str(up).replace("Z", "+00:00"))).total_seconds() < 86400:
+                continue
+        except Exception:
+            pass
+        if v.get("title"):
+            weak.append({"title": v.get("title"), "hook": v.get("hook", ""), "views": v.get("views", 0)})
     data["videos"] = videos[-40:]
     data["winning_patterns"] = [
         {
@@ -1421,24 +1434,66 @@ def update_channel_learnings(new_video=None, refresh_stats=True):
         }
         for w in winners
     ]
-    data["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data["weak_patterns"] = weak[:5]
+    data["updated_at"] = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     save_json(LEARNINGS_PATH, data)
     return data
 
 
 def format_channel_learnings(learnings_data):
-    """Format top-performing own-channel videos into a concise prompt guidance block."""
+    """Format top-performing and weak own-channel patterns into a prompt guidance block."""
     winners = (learnings_data or {}).get("winning_patterns") or []
-    if not winners:
+    weak = (learnings_data or {}).get("weak_patterns") or []
+    if not winners and not weak:
         return ""
-    lines = ["\nOUR OWN CHANNEL TOP-PERFORMING VIDEOS (SELF-LEARNING — REPEAT THESE WINNING PATTERNS):"]
-    for w in winners[:4]:
-        lines.append(f"- {w.get('views', 0)} views | Title: {w.get('title')} | Hook: {w.get('hook', '')}")
+    lines = []
+    if winners:
+        lines.append("\nOUR OWN CHANNEL TOP-PERFORMING VIDEOS (SELF-LEARNING — REPEAT THESE WINNING PATTERNS):")
+        for w in winners[:4]:
+            lines.append(f"- {w.get('views', 0)} views | Title: {w.get('title')} | Hook: {w.get('hook', '')}")
+    if weak:
+        lines.append("\nLOW-PERFORMING TITLES/HOOKS TO AVOID (A/B LEARNED — DO NOT REPEAT):")
+        for w in weak[:4]:
+            lines.append(f"- {w.get('views', 0)} views | Avoid style: {w.get('title')} | Hook: {w.get('hook', '')}")
     return "\n".join(lines) + "\n"
 
 
-def generate_thumbnail(clip_path, title, is_film=False):
-    """Render a high-CTR custom thumbnail from the best action frame + bold viral text."""
+def _render_3d_thumb_cutout(clip_path, avatar_name, pose_name="shock"):
+    """Render a transparent high-res 3D character cutout PNG via thumb_blender.py (EEVEE, fast)."""
+    tools_dir = os.path.join(BLOXTOWN_DIR, "bounce", "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import thumb as th  # noqa: E402
+    preset = th.CHARS.get(pose_name, th.CHARS["shock"])
+    spec = {"hero": dict(preset, avatar=avatar_name)}
+    baked, joint_order = th.bake(spec)
+    out_dir = os.path.join(clip_path, "thumb_3d")
+    os.makedirs(out_dir, exist_ok=True)
+    job = {
+        "out": out_dir,
+        "res": 720,
+        "samples": 8,
+        "engine": "eevee",
+        "joint_order": joint_order,
+        "chars": {"hero": baked["hero"]},
+        "views": ["close", "full"],
+    }
+    jp = os.path.join(out_dir, "_job.json")
+    save_json(jp, job)
+    cmd = [th.blender_exe(), "-b", "--python", os.path.join(tools_dir, "thumb_blender.py"), "--", jp]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if proc.returncode == 0 and "THUMBS DONE" in proc.stdout:
+        close_png = os.path.join(out_dir, "hero_close.png")
+        full_png = os.path.join(out_dir, "hero_full.png")
+        if os.path.exists(close_png):
+            return close_png
+        if os.path.exists(full_png):
+            return full_png
+    return None
+
+
+def generate_thumbnail(clip_path, title, is_film=False, plan=None):
+    """Render a high-CTR custom thumbnail with 3D posed character cutout + bold viral headline."""
     import glob as _glob
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
     frames = sorted(_glob.glob(os.path.join(clip_path, "frames", "*.png")))
@@ -1449,9 +1504,34 @@ def generate_thumbnail(clip_path, title, is_film=False):
     tw, th = (1280, 720) if is_film else (720, 1280)
     if im.size != (tw, th):
         im = im.resize((tw, th), Image.Resampling.LANCZOS)
-    im = ImageEnhance.Contrast(im).enhance(1.16)
-    im = ImageEnhance.Color(im).enhance(1.20)
-    im = im.convert("RGBA")
+    im = ImageEnhance.Contrast(im).enhance(1.18)
+    im = ImageEnhance.Color(im).enhance(1.24)
+
+    # Best-effort 3D multi-pose character foreground cutout (shock/smug) over slightly blurred scene
+    cutout_path = None
+    cast_vals = list(((plan or {}).get("cast") or {}).values())
+    hero_av = next((v for v in cast_vals if v not in BLOXTOWN_AVATARS), cast_vals[0] if cast_vals else "finn")
+    try:
+        cutout_path = _render_3d_thumb_cutout(clip_path, hero_av, pose_name="shock")
+    except (Exception, SystemExit) as exc:
+        print(f"3D thumbnail cutout skipped (using action frame): {exc}", flush=True)
+
+    if cutout_path and os.path.exists(cutout_path):
+        im = im.filter(ImageFilter.GaussianBlur(radius=3.0)).convert("RGBA")
+        fg = Image.open(cutout_path).convert("RGBA")
+        target_h = int(th * (0.94 if is_film else 0.65))
+        scale = target_h / max(1, fg.height)
+        fg = fg.resize((max(1, int(fg.width * scale)), target_h), Image.Resampling.LANCZOS)
+        # Drop shadow behind 3D character cutout for instant YouTube CTR pop
+        sh = Image.new("RGBA", fg.size, (0, 0, 0, 0))
+        sh.paste((0, 0, 0, 190), (0, 0), fg.split()[3])
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=8))
+        px = int(tw * (0.56 if is_film else 0.50) - fg.width / 2)
+        py = th - fg.height
+        im.alpha_composite(sh, (px + 10, py + 10))
+        im.alpha_composite(fg, (px, py))
+    else:
+        im = im.convert("RGBA")
 
     clean_title = re.sub(r"#\w+", "", str(title or "")).strip()
     clean_title = re.sub(r"[^\x20-\x7E]", "", clean_title).strip().upper()
@@ -1465,25 +1545,25 @@ def generate_thumbnail(clip_path, title, is_film=False):
     except Exception:
         font = ImageFont.load_default()
 
-    # Subtle top gradient scrim so headline pops
+    # Top gradient scrim so headline pops
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
-    band_h = int(th * 0.22)
+    band_h = int(th * 0.24)
     for y in range(band_h):
-        alpha = int(170 * (1.0 - y / max(1, band_h)))
+        alpha = int(185 * (1.0 - y / max(1, band_h)))
         od.line([(0, y), (tw, y)], fill=(0, 0, 0, alpha))
     im = Image.alpha_composite(im, ov)
 
     d = ImageDraw.Draw(im)
     sw = max(4, int(tw * 0.01))
-    tx = tw / 2.0
-    ty = int(th * (0.11 if is_film else 0.13))
+    tx = int(tw * (0.36 if (is_film and cutout_path) else 0.50))
+    ty = int(th * (0.14 if is_film else 0.13))
     d.text((tx, ty), headline, font=font, anchor="mm", fill=(255, 230, 0, 255),
            stroke_width=sw, stroke_fill=(0, 0, 0, 255))
 
     out_path = os.path.join(clip_path, "thumb.jpg")
     im.convert("RGB").save(out_path, "JPEG", quality=92)
-    print(f"Generated custom thumbnail: {out_path} ({headline})", flush=True)
+    print(f"Generated custom thumbnail: {out_path} ({headline}, 3d_cutout={bool(cutout_path)})", flush=True)
     return out_path
 
 
@@ -1938,7 +2018,7 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
 
         thumb_path = None
         try:
-            thumb_path = generate_thumbnail(clip_path, title, is_film=is_film)
+            thumb_path = generate_thumbnail(clip_path, title, is_film=is_film, plan=plan)
         except Exception as exc:
             print(f"Thumbnail generation warning (non-fatal): {exc}", flush=True)
 
