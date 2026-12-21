@@ -19,46 +19,6 @@
     "used": true
   },
   {
-    "title": "Trapped Inside A Zero-Rule Town 🌑 #Shorts",
-    "target_sec": 42,
-    "hook": "At midnight, every single law in town disappears!",
-    "concept": "When the red siren sounds, the rich bully locks the hero outside in the dark street. The hero uses a clever trap in the alley and lures the bully into the police_station vault.",
-    "twist": "The siren ends right as the bully breaks into the vault, locking him in jail forever.",
-    "inspired_by_pattern": "The Purge movie-explain survival plot with smart reversal",
-    "added_at": "2026-12-20T06:06:00Z",
-    "used": false
-  },
-  {
-    "title": "One Sound And You Disappear! 🤫 #Shorts",
-    "target_sec": 40,
-    "hook": "Make one loud sound and you vanish forever!",
-    "concept": "A silent curse hits the city. Two survivors tiptoe through the empty mall while a loud rival laughs and vanishes. At the exit gate, a phone alarm starts ringing in the hero's pocket.",
-    "twist": "The hero tosses the ringing phone into the bully's backpack just before it chimes.",
-    "inspired_by_pattern": "A Quiet Place movie-explain tension with last-second twist",
-    "added_at": "2026-12-20T06:06:00Z",
-    "used": false
-  },
-  {
-    "title": "The Red Door Nobody Survived 🚪 #Shorts",
-    "target_sec": 42,
-    "hook": "Everyone who enters the red bunker never returns!",
-    "concept": "Three players enter a secret underground vault for a million-dollar prize. One player betrays the others to take the briefcase, then races to the rooftop exit.",
-    "twist": "The briefcase was empty—the real exit key was left behind with the player he betrayed.",
-    "inspired_by_pattern": "Escape Room movie-explain betrayal and shocking twist",
-    "added_at": "2026-12-20T06:06:00Z",
-    "used": false
-  },
-  {
-    "title": "Only The Poor Kid Passed The Test 💀 #Shorts",
-    "target_sec": 40,
-    "hook": "Fail this secret test and lose everything you own!",
-    "concept": "A mysterious billionaire traps everyone in a neon arena for one survival quiz. Rich rivals cheat using phones, while a quiet kid watches the walls for hidden clues.",
-    "twist": "The quiz was rigged to eliminate cheaters—only the quiet kid walks out with the crown.",
-    "inspired_by_pattern": "Squid Game / Exam movie-explain underdog victory",
-    "added_at": "2026-12-20T06:06:00Z",
-    "used": false
-  },
-  {
     "title": "Whispering Spills Every Soda Drink 🥤 #Shorts",
     "target_sec": 34,
     "hook": "Never whisper near a fresh soda!",
@@ -296,6 +256,66 @@
     "twist": "He crashes directly into a high-security jail cell below, permanently pinned to the floor by his stolen loot.",
     "inspired_by_pattern": "Visual physics absurdity combined with instant comedic consequences.",
     "added_at": "2026-12-20T21:10:49Z",
+    "used": false
+  },
+  {
+    "title": "Whistling Makes Your Target Disappear 🤫 #Shorts",
+    "target_sec": 38,
+    "hook": "In this town, never whistle after dark!",
+    "concept": "Inside the school_hall, whistling makes whatever object you look at instantly vanish. Bacon Hair whistles to erase his homework, then accidentally whistles away a police_station guard, but escalating panics cause him to lose control.",
+    "twist": "He tries whistling at his phone alarm to silence it, accidentally erasing the rooftop floor beneath his feet.",
+    "inspired_by_pattern": "Combines A Quiet Place auditory suspense with an escalating rule-of-3 visual deletion curve.",
+    "added_at": "2026-12-21T04:16:32Z",
+    "used": false
+  },
+  {
+    "title": "Your Phone Battery Controls Your Life 🔋 #Shorts",
+    "target_sec": 40,
+    "hook": "His phone battery dropped to one percent!",
+    "concept": "In a futuristic mall, a citizen's remaining lifespan equals their phone battery percentage. Bacon Hair trades his last pizza_slice for a portable charger, reaching 99% before getting chased up to the rooftop.",
+    "twist": "He trips and drops his phone off the ledge, watching it hit 0% as his avatar turns into floating pixels.",
+    "inspired_by_pattern": "Leverages In Time high-stakes countdown mechanics paired with relatable phone battery anxiety.",
+    "added_at": "2026-12-21T04:16:32Z",
+    "used": false
+  },
+  {
+    "title": "Taking Photos Swaps Your Prison Sentences 📸 #Shorts",
+    "target_sec": 42,
+    "hook": "Taking photos of prisoners swaps your sentence!",
+    "concept": "In the police_station jail, taking a picture of an inmate with a camera swaps your location with theirs. Bacon Hair accidentally snaps a photo of a dangerous burglar and gets locked in a jail cell while the burglar steals his soda.",
+    "twist": "Bacon Hair tricks the guard into taking a selfie with him, locking the guard inside while he walks free.",
+    "inspired_by_pattern": "Uses Squid Game psychological mind games with rapid visual swap humor.",
+    "added_at": "2026-12-21T04:16:32Z",
+    "used": false
+  },
+  {
+    "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
+    "target_sec": 39,
+    "hook": "Never step on another person's shadow!",
+    "concept": "Walking through the park, stepping on someone's shadow steals their current inventory item. Bacon Hair steps on a rich player's shadow to steal a cookie, then a cop's shadow to steal jail keys.",
+    "twist": "A stray dog steps on Bacon Hair's shadow, turning Bacon Hair into the dog's pet companion.",
+    "inspired_by_pattern": "Exploits high-stakes survival rules with a comedic physical karma dynamic.",
+    "added_at": "2026-12-21T04:16:32Z",
+    "used": false
+  },
+  {
+    "title": "Opening Red Boxes Spawns Mystery Traps 🎁 #Shorts",
+    "target_sec": 41,
+    "hook": "Every red box holds a terrifying choice!",
+    "concept": "Trapped in the school_hall survival game, players must pick sealed red mystery boxes. Box one gives Bacon Hair a pizza_slice, box two drops homework traps, and box three forces him to sacrifice his partner.",
+    "twist": "He opens the final escape box expecting victory, only to drop back into the starting cell.",
+    "inspired_by_pattern": "Capitalizes on Escape Room mystery traps and rapid decision-making tension.",
+    "added_at": "2026-12-21T04:16:32Z",
+    "used": false
+  },
+  {
+    "title": "Holding Cameras Freezes Everyone In Place 📷 #Shorts",
+    "target_sec": 37,
+    "hook": "Holding this camera freezes time for everyone!",
+    "concept": "Looking through a camera view freezes all surrounding citizens on the rooftop. Bacon Hair uses the glitch to grab a cookie from a bully and outrun police officers.",
+    "twist": "He tries wiping smudge marks off the lens, accidentally snapping a photo that freezes himself forever.",
+    "inspired_by_pattern": "Taps into time-freeze sci-fi tropes with clear visual escalation and ironic backfire.",
+    "added_at": "2026-12-21T04:16:32Z",
     "used": false
   }
 ]
