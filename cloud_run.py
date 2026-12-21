@@ -1251,11 +1251,11 @@ def build_custom_blender_set(raw_story):
     # Story-matched cinematic Movie-Explain 3D palettes & lighting moods
     story_blob = f"{raw_story.get('title', '')} {raw_story.get('logline', '')} {cs.get('theme', '')}".lower()
     if any(k in story_blob for k in ("bunker", "door", "vault", "trap", "jail", "prison")):
-        pal = {"indoor": True, "look": "interior", "f1": "#1e293b", "f2": "#334155", "wall": "#0f172a", "acc": "#ef4444", "tree": "#475569"}
+        pal = {"indoor": True, "look": "movie_dark", "f1": "#1e293b", "f2": "#334155", "wall": "#0f172a", "acc": "#ef4444", "tree": "#475569"}
     elif any(k in story_blob for k in ("midnight", "purge", "night", "dark", "shadow", "sound", "silent", "siren")):
         pal = {"indoor": False, "look": "night", "f1": "#0f172a", "f2": "#1e293b", "wall": "#111827", "acc": "#f43f5e", "tree": "#312e81"}
     elif any(k in story_blob for k in ("timer", "test", "arena", "game", "quiz", "million", "neon", "glitch")):
-        pal = {"indoor": True, "look": "interior", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"}
+        pal = {"indoor": True, "look": "movie_neon", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"}
     elif any(k in story_blob for k in ("rooftop", "escape", "fire", "lava", "sunset", "city")):
         pal = {"indoor": False, "look": "dusk", "f1": "#fde68a", "f2": "#fca5a5", "wall": "#334155", "acc": "#f97316", "tree": "#ea580c"}
     else:
@@ -1266,9 +1266,8 @@ def build_custom_blender_set(raw_story):
     wall_col = _hex_or(cs.get("wall_color"), pal["wall"])
     accent_col = _hex_or(cs.get("accent_color"), pal["acc"])
     tree_col = pal["tree"]
-    look_name = cs.get("look") if cs.get("look") in {"day", "dusk", "night", "interior", "hall", "room"} else (
-        ("interior" if pal["look"] not in {"interior", "hall", "room"} else pal["look"]) if indoor else pal["look"]
-    )
+    valid_looks = {"day", "dusk", "night", "interior", "hall", "room", "movie_dark", "movie_neon"}
+    look_name = cs.get("look") if cs.get("look") in valid_looks else pal["look"]
     raw_sign = cs.get("sign_text") or raw_story.get("title") or "BLOXTOWN"
     sign_text = re.sub(r"[^a-zA-Z0-9 !?'\-]", "", str(raw_sign)).strip()[:18] or "BLOXTOWN"
 
@@ -1365,6 +1364,25 @@ def build_custom_blender_set(raw_story):
         '    B.box((0.0, -9.05, 6.8), (max(8.9, len(' + repr(sign_text) + ') * 0.75 + 0.4), 0.35, 2.3), acc_m)',
         '    B.build()',
         f'    K.text({sign_text!r}, (0.0, -8.7, 6.8), 1.05, "#ffffff", rot=FACE_PY)',
+        '    # Practical 3-point colored lighting so characters match the background mood even in preview EEVEE',
+        '    import bpy as _bpy',
+        f'    _acc_hex = {accent_col!r}.lstrip("#")',
+        '    _acc_rgb = tuple(int(_acc_hex[i:i+2], 16) / 255.0 for i in (0, 2, 4))',
+        '    def _add_light(name, ltype, loc, color, energy, size=4.0, rot=(0, 0, 0)):',
+        '        ld = _bpy.data.lights.new(name, type=ltype)',
+        '        ld.color = color',
+        '        ld.energy = energy',
+        '        if ltype == "AREA":',
+        '            ld.size = size',
+        '        lo = _bpy.data.objects.new(name, ld)',
+        '        _bpy.context.scene.collection.objects.link(lo)',
+        '        lo.location = loc',
+        '        lo.rotation_euler = rot',
+        '        return lo',
+        '    _add_light("cd_key", "AREA", (0.0, 6.5, 8.5), (1.0, 0.96, 0.92), 260.0 if ' + repr(indoor) + ' else 180.0, size=6.0, rot=(math.radians(52), 0, math.radians(180)))',
+        '    _add_light("cd_rim_l", "POINT", (-8.5, -5.5, 6.5), _acc_rgb, 420.0)',
+        '    _add_light("cd_rim_r", "POINT", (8.5, -5.5, 6.5), _acc_rgb, 420.0)',
+        '    _add_light("cd_fill", "POINT", (0.0, 4.0, 3.2), (0.85, 0.90, 1.0), 120.0)',
     ]
     with open(os.path.join(setlib_dir, f"{set_id}.py"), "w", encoding="utf-8") as f:
         f.write("\n".join(py_lines) + "\n")
