@@ -1300,19 +1300,20 @@ def build_custom_blender_set(raw_story):
         ]
 
     py_lines = [
-        '"""Auto-generated rich bespoke Blender set for this story."""',
+        '"""Auto-generated rich textured bespoke Blender set for this story."""',
         "import math",
         "import sets_school as K",
-        "from sets import Batch, mat, emit_mat, plane, cutaway",
+        "from sets import Batch, mat, emit_mat, tex_mat, plane, cutaway",
         "",
         "FACE_PY = (math.radians(90), 0, math.radians(180))",
         "",
         "def build(rng, lk):",
-        f'    plane("cd_floor", -70, -70, 70, 70, 0.0, K.checker_mat("cd_floor", {floor1!r}, {floor2!r}, 3.0))',
-        f'    wall_m = mat("cd_wall", {wall_col!r}, 0.8)',
-        f'    acc_m = mat("cd_acc", {accent_col!r}, 0.5)',
-        f'    win_m = emit_mat("cd_win", "#fef08a", 1.8)',
-        f'    trim_m = mat("cd_trim", "#1e293b", 0.55)',
+        f'    floor_kind = "concrete" if {indoor!r} else "asphalt"',
+        f'    plane("cd_floor", -70, -70, 70, 70, 0.0, tex_mat("cd_floor", floor_kind, tile=10.0, tint={floor1!r}, tint_mix=0.55, rough=0.65, normal=0.85))',
+        f'    wall_m = tex_mat("cd_wall", "concrete", tile=8.0, tint={wall_col!r}, tint_mix=0.72, rough=0.82, normal=0.9)',
+        f'    acc_m = mat("cd_acc", {accent_col!r}, 0.42)',
+        f'    win_m = emit_mat("cd_win", "#fef08a", 2.0)',
+        f'    trim_m = tex_mat("cd_trim", "concrete", tile=6.0, tint="#1e293b", tint_mix=0.78, rough=0.55, normal=0.7)',
     ]
     if indoor:
         py_lines += [

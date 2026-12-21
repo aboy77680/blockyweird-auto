@@ -66,14 +66,9 @@ def kokoro_download():
 
 
 def _pick_beat_voice(beat, default_voice):
-    """Pick character/tone-matched Kokoro voice per beat for dynamic multi-voice storytelling."""
+    """Film-studio consistent narrator voice (use explicit beat['voice'] override if provided)."""
     if isinstance(beat, dict) and beat.get("voice"):
         return str(beat["voice"]).strip()
-    txt = str((beat or {}).get("text") or "").lower()
-    if any(k in txt for k in ("luna", "sadie", "poppy", "hazel", "aria", "mom", "she ", "her ")):
-        return "af_bella"
-    if any(k in txt for k in ("mayor", "principal", "officer", "warden", "boss", "villain", "blake", "bully", "cheater", "rival")):
-        return "am_michael"
     return default_voice
 
 
