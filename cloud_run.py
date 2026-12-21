@@ -1731,11 +1731,23 @@ def _is_topic_used(title, used_norms):
     return False
 
 
+def _extract_beat_text(b):
+    """Extract spoken narration text from a beat dict, handling alternate LLM key names."""
+    if not isinstance(b, dict):
+        return ""
+    for k in ("text", "narration", "line", "sentence", "voiceover", "dialogue", "script"):
+        val = b.get(k)
+        if isinstance(val, str) and val.strip():
+            return re.sub(r"\s+", " ", val).strip()
+    return ""
+
+
 def _expand_film_story(raw_story, target_beats=44):
     """Expand a short LLM film draft (~10-20 beats) into a full 3-Act 3+ minute Movie-Explain script."""
     cur_beats = raw_story.get("beats") if isinstance(raw_story.get("beats"), list) else []
+    cur_words = sum(len(_extract_beat_text(b).split()) for b in cur_beats)
     cast = raw_story.get("cast") or {"finn": "finn", "luna": "luna", "officer": "officer"}
-    existing_txt = "\n".join(f"{i+1}. {b.get('text', '')}" for i, b in enumerate(cur_beats))
+    existing_txt = "\n".join(f"{i+1}. {_extract_beat_text(b)}" for i, b in enumerate(cur_beats) if _extract_beat_text(b))
     prompt = f"""You are expanding a short draft into a FULL **3 to 3.5 minute (44-52 beats, 480-580 words)** 3D Roblox Movie-Explain video.
 DO NOT return only 10 beats! You MUST return at least {target_beats} distinct beats across 3 full acts:
 - Act I (Beats 0-14): The deadly world rule, hook at Beat 0, hero's struggle, and first near-miss.
@@ -1748,13 +1760,33 @@ DRAFT TO EXPAND:
 {existing_txt}
 
 VALID `set` values: {sorted(BLOXTOWN_VALID_SETS)} + `custom_daily` (if custom_set exists).
-Each beat: 1 punchy active sentence (9-13 words), `set`, `place` (2 chars spaced 5+ studs apart, yaw -15..15), `do` (with at least 1 `face` + 1 action verb like `run`, `walk`, `jump`, `fall`, `shock`, `hold`, `wave`).
+CRITICAL: EVERY beat object MUST have the exact key `"text"` (9-13 word punchy spoken sentence), plus `"set"`, `"place"` (2 chars spaced 5+ studs apart, yaw -15..15), and `"do"` (at least 1 `face` + 1 action verb like `run`, `walk`, `jump`, `fall`, `shock`, `hold`, `wave`).
 
-Return ONLY valid JSON: {{"beats": [ ... {target_beats} to 52 beats ... ]}}"""
+Return ONLY valid JSON matching this EXACT schema:
+{{
+  "beats": [
+    {{
+      "text": "Every photo taken with this camera freezes people solid.",
+      "set": "custom_daily",
+      "place": {{"finn": [-3.0, 0.0, 0], "luna": [3.0, 0.0, -10]}},
+      "do": [{{"who": "finn", "do": "face", "face": "shock", "at": 0}}, {{"who": "finn", "do": "jump", "dx": 2.5, "height": 6.0, "at": 0.05}}]
+    }}
+  ]
+}}"""
     res = _call_llm_json(prompt, temperature=0.8, max_tokens=7000)
-    new_beats = res.get("beats") if isinstance(res, dict) and isinstance(res.get("beats"), list) else []
-    if len(new_beats) > len(cur_beats):
+    raw_new = res.get("beats") if isinstance(res, dict) and isinstance(res.get("beats"), list) else []
+    new_beats = []
+    for b in raw_new:
+        txt = _extract_beat_text(b)
+        if txt:
+            b_copy = dict(b)
+            b_copy["text"] = txt
+            new_beats.append(b_copy)
+    new_words = sum(len(b["text"].split()) for b in new_beats)
+    if len(new_beats) > len(cur_beats) and new_words > cur_words:
         raw_story["beats"] = new_beats
+    else:
+        print(f"Film expansion ignored (returned {len(new_beats)} valid beats, {new_words} words vs current {len(cur_beats)}/{cur_words})", flush=True)
     return raw_story
 
 
@@ -1799,7 +1831,7 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
     for bi, b in enumerate(raw.get("beats") or []):
         if not isinstance(b, dict):
             continue
-        txt = re.sub(r"\s+", " ", str(b.get("text") or "")).strip()
+        txt = _extract_beat_text(b)
         if not txt:
             continue
         set_name = b.get("set") if b.get("set") in allowed_sets else (custom_set_name or "park")
@@ -2071,7 +2103,9 @@ def main():
         custom_avatars = build_custom_characters(raw_story)
         custom_set_name = build_custom_blender_set(raw_story)
         plan = sanitize_bloxtown_plan(raw_story, custom_avatars=custom_avatars, custom_set_name=custom_set_name)
-        script_txt = " ".join(b["text"] for b in plan["beats"])
+        script_txt = " ".join(b["text"] for b in plan["beats"]).strip()
+        if not script_txt:
+            raise ValueError("Generated plan has 0 spoken script words after sanitization")
 
         run_cmd([py_bin, "make_video.py", "new", clip_name, "--text", script_txt], cwd=BLOXTOWN_DIR)
         save_json(os.path.join(clip_path, "plan.json"), plan)
