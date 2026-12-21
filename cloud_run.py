@@ -1317,20 +1317,24 @@ def build_custom_blender_set(raw_story):
     if indoor:
         py_lines += [
             '    for nm, c, sz, p, n in [',
-            '        ("cd_back", (0, -11.5, 6.5), (36.0, 0.6, 13.0), (0, -11.0, 0), (0, 1, 0)),',
-            '        ("cd_front", (0, 11.5, 6.5), (36.0, 0.6, 13.0), (0, 11.0, 0), (0, -1, 0)),',
-            '        ("cd_left", (18.0, 0, 6.5), (0.6, 23.0, 13.0), (17.5, 0, 0), (-1, 0, 0)),',
-            '        ("cd_right", (-18.0, 0, 6.5), (0.6, 23.0, 13.0), (-17.5, 0, 0), (1, 0, 0)),',
+            '        ("cd_back", (0, -11.5, 9.0), (40.0, 0.8, 18.0), (0, -11.0, 0), (0, 1, 0)),',
+            '        ("cd_front", (0, 11.5, 9.0), (40.0, 0.8, 18.0), (0, 11.0, 0), (0, -1, 0)),',
+            '        ("cd_left", (20.0, 0, 9.0), (0.8, 24.0, 18.0), (19.5, 0, 0), (-1, 0, 0)),',
+            '        ("cd_right", (-20.0, 0, 9.0), (0.8, 24.0, 18.0), (-19.5, 0, 0), (1, 0, 0)),',
+            '        ("cd_ceil", (0, 0, 18.0), (41.0, 24.0, 0.8), (0, 0, 17.5), (0, 0, -1)),',
             '    ]:',
             '        B = Batch(nm)',
             '        B.box(c, sz, wall_m)',
             '        cutaway(B.build(), p, n)',
-            '    # Indoor architectural pillars + neon strips',
+            '    # Indoor architectural pillars + recessed brick/panel trim + glowing ceiling beams',
             '    BI = Batch("cd_indoor_detail")',
-            '    for px in (-14.0, -7.0, 7.0, 14.0):',
-            '        BI.box((px, -10.8, 6.0), (1.2, 0.9, 12.0), trim_m)',
-            '        BI.box((px, -10.3, 6.0), (0.25, 0.15, 10.5), win_m)',
-            '    BI.box((0.0, -10.9, 11.2), (32.0, 0.4, 0.5), acc_m)',
+            '    for px in (-16.0, -10.0, -4.0, 4.0, 10.0, 16.0):',
+            '        BI.box((px, -10.8, 8.5), (1.3, 1.0, 17.0), trim_m)',
+            '        BI.box((px, -10.25, 8.5), (0.28, 0.16, 15.0), win_m)',
+            '    for hz in (3.0, 7.5, 12.0, 16.5):',
+            '        BI.box((0.0, -10.95, hz), (38.0, 0.35, 0.45), trim_m)',
+            '    BI.box((0.0, -10.9, 15.0), (36.0, 0.45, 0.55), acc_m)',
+            '    BI.box((0.0, -4.0, 17.3), (28.0, 0.7, 0.4), acc_m)',
             '    BI.build()',
         ]
     else:
@@ -1858,12 +1862,14 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             do_out.append(item)
 
         if bi == 0:
+            # Never start Beat 0 with a face-down fall that clips the camera lens; use an epic standing/jump hook!
+            do_out = [d for d in do_out if d.get("do") not in {"fall", "drop", "fall_back", "lie"}]
             has_hook_move = any(
-                d.get("do") in {"jump", "run", "fall", "drop", "slide"} and d.get("at") in {0, 0.0, 0.05, "w0"}
+                d.get("do") in {"jump", "run", "slide"} and d.get("at") in {0, 0.0, 0.05, "w0"}
                 for d in do_out
             )
             if not has_hook_move:
-                do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 4.0, "height": 9.0, "at": 0.05})
+                do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 2.5, "height": 7.0, "at": 0.05})
 
         # Ensure expressive face swap on every beat (drives Blender face decals + meme SFX)
         if not any(d.get("do") == "face" for d in do_out):
