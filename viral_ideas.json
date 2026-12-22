@@ -29,36 +29,6 @@
     "used": true
   },
   {
-    "title": "In This Town, Sleep Means Prison 🛌 #Shorts",
-    "target_sec": 44,
-    "hook": "Close your eyes, wake up in jail.",
-    "concept": "Sleep is strictly illegal in this town, monitored by automated eye-tracking cameras throughout the school hall. Alex has been awake for 72 hours, using camera flash bursts to shock his eyes open during an exam. When a bully steals his camera to force him to blink, Alex deliberately short-circuits th",
-    "twist": "The intense strobe light forces every student and teacher to reflexively squeeze their eyes shut, landing the entire school in jail.",
-    "inspired_by_pattern": "High-concept endurance test with escalating chaos and mass consequence.",
-    "added_at": "2026-12-20T16:56:30Z",
-    "used": false
-  },
-  {
-    "title": "Every Lie Drops Your Room Temperature ❄️ #Shorts",
-    "target_sec": 36,
-    "hook": "One lie drops the room to freezing.",
-    "concept": "In a futuristic city, telling a lie drops the ambient room temperature around you by twenty degrees instantly. Alex is interrogated in the police station about a stolen keycard, lying repeatedly to protect his brother until frost covers the walls and security systems freeze over. He strategically es",
-    "twist": "He escapes into the warm outdoors, but when he tells the truth about his successful escape, the sudden heat spike gives him heatstroke.",
-    "inspired_by_pattern": "Environmental survival mechanism tied to verbal choices and tactical freeze-physics.",
-    "added_at": "2026-12-20T16:56:30Z",
-    "used": false
-  },
-  {
-    "title": "In This Town, Running Reverses Time ⏳ #Shorts",
-    "target_sec": 39,
-    "hook": "Run fast enough, yesterday comes back.",
-    "concept": "Running backward in this town physically rewinds local time, while running forward ages you rapidly. Alex gets ambushed on the park rooftop by corrupt security officers trying to frame him. He sprints backward across the ledge to rewind time by two minutes, dodging laser traps and anticipating guard",
-    "twist": "He sprints backward too fast and rewinds time past the building's construction, falling through empty air into the past.",
-    "inspired_by_pattern": "Time-manipulation survival mechanics combined with parkour rooftop thrillers.",
-    "added_at": "2026-12-20T16:56:30Z",
-    "used": false
-  },
-  {
     "title": "Your Phone Battery Picks Your Sentence 📱 #Shorts",
     "target_sec": 38,
     "hook": "Your phone battery percentage is your jail sentence.",
@@ -77,16 +47,6 @@
     "inspired_by_pattern": "Movie-explain high-stakes environmental rule with clever survival loophole play.",
     "added_at": "2026-12-20T21:10:49Z",
     "used": true
-  },
-  {
-    "title": "The Camera Flash Erases Your Past 📸 #Shorts",
-    "target_sec": 42,
-    "hook": "One photo snapshot erases your entire identity.",
-    "concept": "A rogue officer uses a flash camera to erase citizen records and turn them into untraceable prisoners. He corners a kid on the rooftop set, but the kid raises a shiny pizza slice tray to reflect the blinding flash.",
-    "twist": "The bright lens glare hits the officer, erasing his own identity card and causing his own squad to arrest him as an illegal trespasser.",
-    "inspired_by_pattern": "Sci-Fi thriller gadget rule with dramatic reverse payoff.",
-    "added_at": "2026-12-20T21:10:49Z",
-    "used": false
   },
   {
     "title": "Whistling Makes Your Target Disappear 🤫 #Shorts",
@@ -326,6 +286,66 @@
     "twist": "While blindly stepping backward to freedom, he crashes headfirst into the Chief of Police who was standing right behind him.",
     "inspired_by_pattern": "Stealth gaming tropes with a fast-paced rule escalation deliver instant humor and curiosity.",
     "added_at": "2026-12-22T13:37:27Z",
+    "used": false
+  },
+  {
+    "title": "Your Heartbeat Controls The City 💓 #Shorts",
+    "target_sec": 38,
+    "hook": "Keep your pulse below eighty or explode.",
+    "concept": "Finn wakes up with a digital chest monitor synced to his pulse rate in a dystopian park. Spikes in his adrenaline trigger localized blackout traps across the city, forcing him to avoid bullies and panic.",
+    "twist": "He drinks a cold soda to drop his heart rate, only to discover his bully's phone was broadcasting artificial pulse spikes the entire time.",
+    "inspired_by_pattern": "High-stakes survival timer mechanic paired with real-time physical stakes.",
+    "added_at": "2026-12-22T22:48:55Z",
+    "used": false
+  },
+  {
+    "title": "Every Shadow You Touch Steals Time 👥 #Shorts",
+    "target_sec": 42,
+    "hook": "Step on a shadow, lose one year.",
+    "concept": "In the crowded school hall, stepping on any shadow drains your lifespan directly into the shadow's owner. Finn parkours across lockers and desks to reach the exit without touching a single shadow.",
+    "twist": "He leaps onto the shadow of a statue thinking it has no owner, only to instantly age into stone himself.",
+    "inspired_by_pattern": "Floor-is-lava suspense rule with movie-recap visual tension.",
+    "added_at": "2026-12-22T22:48:55Z",
+    "used": false
+  },
+  {
+    "title": "This Camera Erases Evil Citizens 📸 #Shorts",
+    "target_sec": 40,
+    "hook": "Snap a bully, delete their life.",
+    "concept": "Finn discovers an abandoned camera at the police station that instantly vaporizes anyone caught committing a crime on lens. He uses it to eliminate city criminals and clear out the hallway bullies.",
+    "twist": "While taking a proud victory selfie in front of the jail mirror, the flash goes off and deletes his own reflection.",
+    "inspired_by_pattern": "Death Note deletion thriller trope with swift ironic karma.",
+    "added_at": "2026-12-22T22:48:55Z",
+    "used": false
+  },
+  {
+    "title": "The Last Person Alive Wins Everything 🏆 #Shorts",
+    "target_sec": 44,
+    "hook": "When the bell rings, eliminate everyone.",
+    "concept": "A futuristic laser grid locks down the school hall, trapping students in an escape game where only one survivor can exit before the countdown hits zero.",
+    "twist": "Finn tricks the biggest bully into stepping through the exit door first, only for the system to declare the winner must stay locked inside forever.",
+    "inspired_by_pattern": "Squid Game room-escape survival elimination loop.",
+    "added_at": "2026-12-22T22:48:55Z",
+    "used": false
+  },
+  {
+    "title": "Your Homework Grade Controls Gravity 📝 #Shorts",
+    "target_sec": 39,
+    "hook": "Fail this test and fall upward.",
+    "concept": "In a corrupt futuristic high school, receiving an F inverts your personal gravity, launching failing students into the sky. Finn gets an F and has to cling to heavy radiator hand props to avoid floating away.",
+    "twist": "He forcefully swaps his failing homework paper with the principal's file, sending the principal flying into the clouds instead.",
+    "inspired_by_pattern": "Sci-fi high school dystopian rule with clever loophole payback.",
+    "added_at": "2026-12-22T22:48:55Z",
+    "used": false
+  },
+  {
+    "title": "Holding Soda Makes You Invisible 🥤 #Shorts",
+    "target_sec": 37,
+    "hook": "One sip and nobody sees you.",
+    "concept": "A rogue lab soda can turns the holder completely invisible as long as they do not spill a drop. Finn sneaks past strict guards in the police station to break out his innocent father.",
+    "twist": "His father triumphantly grabs the soda and takes a huge gulp, burping loudly right in front of the chief of police.",
+    "inspired_by_pattern": "High-stakes stealth heist recap with immediate comedy payoff.",
+    "added_at": "2026-12-22T22:48:55Z",
     "used": false
   }
 ]
