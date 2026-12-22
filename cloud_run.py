@@ -1276,14 +1276,19 @@ def build_custom_blender_set(raw_story):
     # Story-matched cinematic Movie-Explain 3D palettes & lighting moods
     story_blob = f"{raw_story.get('title', '')} {raw_story.get('logline', '')} {cs.get('theme', '')}".lower()
     if any(k in story_blob for k in ("bunker", "door", "vault", "trap", "jail", "prison")):
+        theme_key = "bunker"
         pal = {"indoor": True, "look": "movie_dark", "f1": "#1e293b", "f2": "#334155", "wall": "#0f172a", "acc": "#ef4444", "tree": "#475569"}
     elif any(k in story_blob for k in ("midnight", "purge", "night", "dark", "shadow", "sound", "silent", "siren")):
+        theme_key = "city"
         pal = {"indoor": False, "look": "night", "f1": "#0f172a", "f2": "#1e293b", "wall": "#111827", "acc": "#f43f5e", "tree": "#312e81"}
     elif any(k in story_blob for k in ("timer", "test", "arena", "game", "quiz", "million", "neon", "glitch")):
+        theme_key = "neon"
         pal = {"indoor": True, "look": "movie_neon", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"}
     elif any(k in story_blob for k in ("rooftop", "escape", "fire", "lava", "sunset", "city")):
+        theme_key = "dusk"
         pal = {"indoor": False, "look": "dusk", "f1": "#fde68a", "f2": "#fca5a5", "wall": "#334155", "acc": "#f97316", "tree": "#ea580c"}
     else:
+        theme_key = "default"
         pal = {"indoor": False, "look": "night", "f1": "#1e1b4b", "f2": "#312e81", "wall": "#0f172a", "acc": "#22d3ee", "tree": "#6366f1"}
     indoor = bool(cs["indoor"]) if "indoor" in cs else pal["indoor"]
     floor1 = _hex_or(cs.get("floor_c1"), pal["f1"])
@@ -1324,6 +1329,16 @@ def build_custom_blender_set(raw_story):
             (5.5, -9.2, 1.5, 2.2, 1.8, 3.0, wall_col, 0.0, True),
         ]
 
+    wall_kind, floor_kind = "concrete", ("concrete" if indoor else "asphalt")
+    try:
+        tools_dir = os.path.join(BLOXTOWN_DIR, "tools")
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import polyhaven_fetch  # noqa: E402
+        wall_kind, floor_kind = polyhaven_fetch.get_theme_textures(theme_key, indoor=indoor)
+    except Exception as exc:
+        print(f"Poly Haven integration warning (using built-in textures): {exc}", flush=True)
+
     py_lines = [
         '"""Auto-generated rich textured bespoke Blender set for this story."""',
         "import math",
@@ -1333,12 +1348,11 @@ def build_custom_blender_set(raw_story):
         "FACE_PY = (math.radians(90), 0, math.radians(180))",
         "",
         "def build(rng, lk):",
-        f'    floor_kind = "concrete" if {indoor!r} else "asphalt"',
-        f'    plane("cd_floor", -70, -70, 70, 70, 0.0, tex_mat("cd_floor", floor_kind, tile=10.0, tint={floor1!r}, tint_mix=0.55, rough=0.65, normal=0.85))',
-        f'    wall_m = tex_mat("cd_wall", "concrete", tile=8.0, tint={wall_col!r}, tint_mix=0.72, rough=0.82, normal=0.9)',
+        f'    plane("cd_floor", -70, -70, 70, 70, 0.0, tex_mat("cd_floor", {floor_kind!r}, tile=10.0, tint={floor1!r}, tint_mix=0.45, rough=0.65, normal=0.9))',
+        f'    wall_m = tex_mat("cd_wall", {wall_kind!r}, tile=8.0, tint={wall_col!r}, tint_mix=0.55, rough=0.80, normal=0.95)',
         f'    acc_m = mat("cd_acc", {accent_col!r}, 0.42)',
         f'    win_m = emit_mat("cd_win", "#fef08a", 2.0)',
-        f'    trim_m = tex_mat("cd_trim", "concrete", tile=6.0, tint="#1e293b", tint_mix=0.78, rough=0.55, normal=0.7)',
+        f'    trim_m = tex_mat("cd_trim", {wall_kind!r}, tile=6.0, tint="#1e293b", tint_mix=0.72, rough=0.55, normal=0.75)',
     ]
     if indoor:
         py_lines += [
