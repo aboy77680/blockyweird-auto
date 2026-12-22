@@ -1404,11 +1404,7 @@ def build_custom_blender_set(raw_story):
         m_expr = f'emit_mat("cd_em_{idx}", {col!r}, 2.0)' if emit else f'mat("cd_m_{idx}", {col!r}, 0.55)'
         py_lines.append(f'    B.box(({px}, {py}, {pz}), ({sx}, {sy}, {sz_h}), {m_expr}, {yaw})')
     sign_z = 9.2 if indoor else 7.6
-    sign_w = max(9.5, round(len(sign_text) * 1.0 + 2.2, 2))
-    py_lines += [
-        f'    B.box((0.0, -9.4, {sign_z}), ({sign_w}, 0.5, 2.2), trim_m)',
-        f'    B.box((0.0, -9.55, {sign_z}), ({round(sign_w + 0.6, 2)}, 0.35, 2.6), acc_m)',
-    ]
+    # Clean floating white 3D title text only (no black backing box or red outline)
     # Procedural multi-part 3D Story Hero Prefab matched to the story's theme (zero-cost Blender kitbashing)
     if any(k in story_blob for k in ("door", "bunker", "vault", "cell", "prison", "jail")):
         py_lines += [
