@@ -1548,85 +1548,120 @@ def _render_3d_thumb_cutout(clip_path, avatar_name, pose_name="shock"):
 
 
 def generate_thumbnail(clip_path, title, is_film=False, plan=None):
-    """Render a high-CTR custom thumbnail with 3D posed character cutout + bold viral headline."""
+    """Render a unified BlockyWeird Movie-Poster thumbnail template (clean raw frame + 3D cutout + 2-line title + brand pill)."""
     import glob as _glob
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
-    frames = sorted(_glob.glob(os.path.join(clip_path, "frames", "*.png")))
+    # Prefer raw uncaptioned Blender frames from segs/ so random subtitle words never appear behind the thumbnail headline
+    raw_frames = sorted(_glob.glob(os.path.join(clip_path, "segs", "0", "frames", "*.png")))
+    raw_frames += sorted(_glob.glob(os.path.join(clip_path, "segs", "1", "frames", "*.png")))
+    frames = raw_frames or sorted(_glob.glob(os.path.join(clip_path, "frames", "*.png")))
     if not frames:
         return None
-    pick_idx = min(len(frames) - 1, max(0, int(len(frames) * 0.22)))
+    pick_idx = min(len(frames) - 1, max(0, int(len(frames) * 0.35)))
     im = Image.open(frames[pick_idx]).convert("RGB")
     tw, th = (1280, 720) if is_film else (720, 1280)
     if im.size != (tw, th):
         im = im.resize((tw, th), Image.Resampling.LANCZOS)
-    im = ImageEnhance.Contrast(im).enhance(1.18)
-    im = ImageEnhance.Color(im).enhance(1.24)
+    im = ImageEnhance.Contrast(im).enhance(1.20)
+    im = ImageEnhance.Color(im).enhance(1.26)
 
-    # Best-effort 3D multi-pose character foreground cutout (shock/smug) over slightly blurred scene
+    # Best-effort 3D multi-pose character foreground cutout (shock pose) over softly blurred scene
     cutout_path = None
     cast_vals = list(((plan or {}).get("cast") or {}).values())
     hero_av = next((v for v in cast_vals if v not in BLOXTOWN_AVATARS), cast_vals[0] if cast_vals else "finn")
     try:
         cutout_path = _render_3d_thumb_cutout(clip_path, hero_av, pose_name="shock")
     except (Exception, SystemExit) as exc:
-        print(f"3D thumbnail cutout skipped (using action frame): {exc}", flush=True)
+        print(f"3D thumbnail cutout skipped (using raw scene frame): {exc}", flush=True)
 
     if cutout_path and os.path.exists(cutout_path):
-        im = im.filter(ImageFilter.GaussianBlur(radius=3.0)).convert("RGBA")
+        im = im.filter(ImageFilter.GaussianBlur(radius=3.5)).convert("RGBA")
         fg = Image.open(cutout_path).convert("RGBA")
-        target_h = int(th * (0.94 if is_film else 0.65))
+        target_h = int(th * (0.94 if is_film else 0.62))
         scale = target_h / max(1, fg.height)
         fg = fg.resize((max(1, int(fg.width * scale)), target_h), Image.Resampling.LANCZOS)
-        # Drop shadow behind 3D character cutout for instant YouTube CTR pop
         sh = Image.new("RGBA", fg.size, (0, 0, 0, 0))
-        sh.paste((0, 0, 0, 190), (0, 0), fg.split()[3])
-        sh = sh.filter(ImageFilter.GaussianBlur(radius=8))
-        px = int(tw * (0.56 if is_film else 0.50) - fg.width / 2)
+        sh.paste((0, 0, 0, 200), (0, 0), fg.split()[3])
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=9))
+        px = int(tw * (0.72 if is_film else 0.50) - fg.width / 2)
         py = th - fg.height
         im.alpha_composite(sh, (px + 10, py + 10))
         im.alpha_composite(fg, (px, py))
     else:
         im = im.convert("RGBA")
 
-    clean_title = re.sub(r"#\w+", "", str(title or "")).strip()
-    clean_title = re.sub(r"[^\x20-\x7E]", "", clean_title).strip().upper()
-    words = [w for w in clean_title.split() if w][:4]
-    headline = " ".join(words) or "WATCH THIS!"
-
-    font_path = os.path.join(BLOXTOWN_DIR, "assets", "fonts", "Montserrat-900.ttf")
-    fsize = int(tw * (0.075 if is_film else 0.105))
-    try:
-        font = ImageFont.truetype(font_path, fsize) if os.path.exists(font_path) else ImageFont.load_default()
-    except Exception:
-        font = ImageFont.load_default()
-
-    # Top gradient scrim so headline pops
+    # Unified dark cinematic top + bottom gradient scrims
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
-    band_h = int(th * 0.24)
-    for y in range(band_h):
-        alpha = int(185 * (1.0 - y / max(1, band_h)))
-        od.line([(0, y), (tw, y)], fill=(0, 0, 0, alpha))
+    top_h = int(th * (0.36 if not is_film else 0.30))
+    for y in range(top_h):
+        a = int(205 * (1.0 - y / max(1, top_h)) ** 1.2)
+        od.line([(0, y), (tw, y)], fill=(8, 12, 24, a))
+    bot_h = int(th * 0.24)
+    for y in range(bot_h):
+        a = int(190 * (y / max(1, bot_h)) ** 1.4)
+        od.line([(0, th - bot_h + y), (tw, th - bot_h + y)], fill=(8, 12, 24, a))
     im = Image.alpha_composite(im, ov)
 
-    d = ImageDraw.Draw(im)
-    sw = max(4, int(tw * 0.01))
-    tx = int(tw * (0.36 if (is_film and cutout_path) else 0.50))
-    ty = int(th * (0.14 if is_film else 0.13))
-    d.text((tx, ty), headline, font=font, anchor="mm", fill=(255, 230, 0, 255),
-           stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+    # Split title into 2 punchy balanced lines (WHITE top + ELECTRIC YELLOW bottom)
+    clean_title = re.sub(r"#\w+", "", str(title or "")).split("|")[0].strip()
+    clean_title = re.sub(r"[^\x20-\x7E]", "", clean_title).strip().upper()
+    words = [w for w in clean_title.split() if w][:6] or ["WATCH", "THIS", "NOW!"]
+    if len(words) <= 2:
+        line1, line2 = words[0], " ".join(words[1:])
+    else:
+        mid = max(1, len(words) // 2)
+        line1 = " ".join(words[:mid])
+        line2 = " ".join(words[mid:])
 
-    # Crisp YouTube-style border + badge on Long Film thumbnails
-    bw = max(6, int(min(tw, th) * 0.012))
-    d.rectangle([0, 0, tw - 1, th - 1], outline=(255, 59, 48, 255) if is_film else (255, 230, 0, 255), width=bw)
-    if is_film:
-        badge_font = ImageFont.truetype(font_path, max(20, int(tw * 0.032))) if os.path.exists(font_path) else font
-        d.rounded_rectangle([24, th - 84, 250, th - 24], radius=12, fill=(239, 68, 68, 245))
-        d.text((137, th - 54), "3D MOVIE", font=badge_font, anchor="mm", fill=(255, 255, 255, 255))
+    font_path = os.path.join(BLOXTOWN_DIR, "assets", "fonts", "Montserrat-900.ttf")
+    max_text_w = tw * (0.58 if (is_film and cutout_path) else 0.86)
+    fsize = int(tw * (0.072 if is_film else 0.112))
+    while fsize > 24:
+        try:
+            font = ImageFont.truetype(font_path, fsize) if os.path.exists(font_path) else ImageFont.load_default()
+        except Exception:
+            font = ImageFont.load_default()
+            break
+        if font.getlength(line1) <= max_text_w and (not line2 or font.getlength(line2) <= max_text_w):
+            break
+        fsize -= 3
+
+    d = ImageDraw.Draw(im)
+    # Consistent brand pill badge at top-left / top-center
+    badge_txt = "BLOXTOWN  •  3D MOVIE" if is_film else "BLOXTOWN STORY"
+    bsize = max(18, int(tw * (0.024 if is_film else 0.042)))
+    try:
+        bfont = ImageFont.truetype(font_path, bsize) if os.path.exists(font_path) else font
+    except Exception:
+        bfont = font
+    btw = int(bfont.getlength(badge_txt)) + 36
+    bth = int(bsize * 1.65)
+    bx0 = int(tw * 0.04) if is_film else int((tw - btw) / 2)
+    by0 = int(th * 0.045)
+    d.rounded_rectangle([bx0, by0, bx0 + btw, by0 + bth], radius=bth // 2,
+                        fill=(229, 9, 20, 245), outline=(255, 255, 255, 220), width=2)
+    d.text((bx0 + btw / 2, by0 + bth / 2 + 1), badge_txt, font=bfont, anchor="mm", fill=(255, 255, 255, 255))
+
+    # Draw 2-line viral headline
+    sw = max(4, int(fsize * 0.11))
+    tx = int(tw * (0.31 if (is_film and cutout_path) else 0.50))
+    ty1 = int(th * (0.42 if is_film else 0.175))
+    lh = int(fsize * 1.15)
+    d.text((tx, ty1), line1, font=font, anchor="mm", fill=(255, 255, 255, 255),
+           stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+    if line2:
+        d.text((tx, ty1 + lh), line2, font=font, anchor="mm", fill=(255, 230, 0, 255),
+               stroke_width=sw, stroke_fill=(0, 0, 0, 255))
+
+    # Signature glowing frame border matching every video on the channel
+    bw = max(8, int(min(tw, th) * 0.014))
+    accent_rgb = (229, 9, 20, 255) if is_film else (255, 214, 10, 255)
+    d.rectangle([0, 0, tw - 1, th - 1], outline=accent_rgb, width=bw)
 
     out_path = os.path.join(clip_path, "thumb.jpg")
-    im.convert("RGB").save(out_path, "JPEG", quality=92)
-    print(f"Generated custom thumbnail: {out_path} ({headline}, 3d_cutout={bool(cutout_path)})", flush=True)
+    im.convert("RGB").save(out_path, "JPEG", quality=93)
+    print(f"Generated BlockyWeird template thumbnail: {out_path} ({line1} / {line2}, 3d_cutout={bool(cutout_path)})", flush=True)
     return out_path
 
 
