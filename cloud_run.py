@@ -134,11 +134,13 @@ def _extract_json_text(raw):
 
 def _get_gemini_models(api_key):
     preferred = [
+        "gemini-2.5-pro",
         "gemini-3.5-flash",
-        "gemini-3.5-flash-lite",
         "gemini-3.8-flash",
+        "gemini-2.5-flash",
         "gemini-flash-latest",
         "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite",
         "gemini-3.1-flash-lite",
     ]
     skip_sub = ("tts", "image", "lyria", "transcribe", "robotics", "computer-use", "nano-banana")
@@ -158,19 +160,20 @@ def _get_gemini_models(api_key):
             and not any(s in m["name"].lower() for s in skip_sub)
         ]
         if live:
-            ordered = [m for m in preferred if m in live] + [m for m in live if m not in preferred]
-            return ordered[:6]
+            strong = [m for m in preferred if m in live and "lite" not in m] + [m for m in live if m not in preferred and "lite" not in m]
+            lite = [m for m in preferred if m in live and "lite" in m] + [m for m in live if m not in preferred and "lite" in m]
+            return (strong + lite)[:8]
     except Exception as e:
         print(f"Gemini /models lookup warning: {e}", flush=True)
-    return ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"]
+    return ["gemini-2.5-pro", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"]
 
 
 def _get_groq_models(groq_key):
     preferred = [
-        "qwen/qwen3.8-27b",
-        "qwen/qwen3-32b",
         "llama-3.3-70b-versatile",
         "openai/gpt-oss-120b",
+        "qwen/qwen3-32b",
+        "qwen/qwen3.8-27b",
         "openai/gpt-oss-20b",
     ]
     skip_sub = ("whisper", "guard", "safeguard", "orpheus", "tts", "embed", "allam")
@@ -191,7 +194,7 @@ def _get_groq_models(groq_key):
             return ordered[:6]
     except Exception as e:
         print(f"Groq /models lookup warning: {e}", flush=True)
-    return ["qwen/qwen3.8-27b", "llama-3.3-70b-versatile", "openai/gpt-oss-120b"]
+    return ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "qwen/qwen3-32b"]
 
 
 def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
@@ -200,9 +203,13 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
     if not api_key and not groq_key:
         raise RuntimeError("Missing GEMINI_API_KEY or GROQ_API_KEY env var")
 
-    last_err = None
-    if api_key:
-        for m in _get_gemini_models(api_key):
+    gemini_all = _get_gemini_models(api_key) if api_key else []
+    gemini_strong = [m for m in gemini_all if "lite" not in m]
+    gemini_lite = [m for m in gemini_all if "lite" in m]
+
+    def _try_gemini(models):
+        nonlocal last_err
+        for m in models:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
@@ -216,7 +223,7 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=75) as resp:
+                    with urllib.request.urlopen(req, timeout=110) as resp:
                         data = json.loads(resp.read().decode("utf-8"))
                     raw = data["candidates"][0]["content"]["parts"][0]["text"]
                     parsed = _extract_json_text(raw)
@@ -232,8 +239,20 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
                 except Exception as e:
                     print(f"Gemini model {m} failed: {e}", flush=True)
                     last_err = RuntimeError(f"Gemini model {m} failed: {e}")
+                    if "timed out" in str(e).lower() and g_try == 0:
+                        time.sleep(2)
+                        continue
                     break
+        return None
 
+    last_err = None
+    # Tier 1: Strong Gemini models (Pro / Flash — never drop straight to flash-lite!)
+    if gemini_strong:
+        res = _try_gemini(gemini_strong)
+        if res is not None:
+            return res
+
+    # Tier 2: Strong free Groq models (Llama 3.3 70B / GPT-OSS 120B / Qwen3 32B)
     if groq_key:
         for gm in _get_groq_models(groq_key):
             use_json_mode = True
@@ -287,6 +306,12 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
                     print(f"Groq model {gm} failed: {e}", flush=True)
                     last_err = RuntimeError(f"Groq model {gm} failed: {e}")
                     break
+
+    # Tier 3: Last-resort emergency fallback (Gemini flash-lite)
+    if gemini_lite:
+        res = _try_gemini(gemini_lite)
+        if res is not None:
+            return res
 
     raise last_err
 
