@@ -29,56 +29,6 @@
     "used": true
   },
   {
-    "title": "Taking Photos Erases The Target 📸 #Shorts",
-    "target_sec": 40,
-    "hook": "Whatever this camera captures vanishes forever.",
-    "concept": "A teenager finds a cursed camera in the school hall that disintegrates whatever is photographed into thin air. He erases his failing homework, a locked security gate, and an aggressive guard to reach the rooftop escape hatch.",
-    "twist": "While taking a triumphant victory selfie on the rooftop glass, the flash reflects off the window and targets him.",
-    "inspired_by_pattern": "Death Note mystery mechanic combined with immediate severe consequence escalation.",
-    "added_at": "2026-12-20T11:45:17Z",
-    "used": false
-  },
-  {
-    "title": "Never Stop Walking After Midnight 🚨 #Shorts",
-    "target_sec": 42,
-    "hook": "If your steps hit zero, you disappear.",
-    "concept": "A midnight survival protocol in the mall forces everyone to maintain continuous foot steps or get zapped by overhead lasers. The protagonist drops his phone and has to execute an elaborate moonwalk while leaning down to pick it up.",
-    "twist": "He successfully reaches the safe zone police station, only to step onto a stationary treadmill while high-fiving the guard.",
-    "inspired_by_pattern": "Squid Game non-stop physical constraint with high visual suspense in under 45 seconds.",
-    "added_at": "2026-12-20T11:45:17Z",
-    "used": false
-  },
-  {
-    "title": "The Mirror Copying Your Moves 🪞 #Shorts",
-    "target_sec": 37,
-    "hook": "His reflection just stopped matching him.",
-    "concept": "Locked in an underground jail cell, a prisoner notices his mirror reflection is moving one second ahead of his real body. He uses the reflection's early actions to predict guard movements and steal the exit keycard.",
-    "twist": "When he steps out toward freedom, the reflection winks and locks the heavy security door from inside the mirror.",
-    "inspired_by_pattern": "Escape Room sci-fi mystery tension with an eerie twist ending loop.",
-    "added_at": "2026-12-20T11:45:17Z",
-    "used": false
-  },
-  {
-    "title": "Checking Your Phone Triggers Lasers 📱 #Shorts",
-    "target_sec": 44,
-    "hook": "One notification ringtone destroys the building.",
-    "concept": "Inside a lockdown mall zone, phone sensors detect wireless signals and deploy automated laser turrets. The main character must navigate past guard bots while trying to silence his buzzing phone before his low battery alert triggers.",
-    "twist": "He manages to mute his device, but a incoming call from his partner in the same room rings out loud.",
-    "inspired_by_pattern": "A Quiet Place silent survival tension adapted into a modern tech thriller rule.",
-    "added_at": "2026-12-20T11:45:17Z",
-    "used": false
-  },
-  {
-    "title": "Eating Pizza Grants Zero Gravity 🍕 #Shorts",
-    "target_sec": 39,
-    "hook": "One bite floats you straight upward.",
-    "concept": "In a controlled sci-fi park, taking a bite of a pizza slice disables personal gravity for exactly five seconds. A fugitive uses timed bites to float over tall security walls while evading chasing guards.",
-    "twist": "He takes his final bite at the very top of a skyscraper, leaving him with zero pizza left to cushion his landing.",
-    "inspired_by_pattern": "High-velocity tactical physics glitch thriller inspired by extreme survival chases.",
-    "added_at": "2026-12-20T11:45:17Z",
-    "used": false
-  },
-  {
     "title": "In This Town, Shadows Steal Lives 👤 #Shorts",
     "target_sec": 38,
     "hook": "If your shadow touches theirs, you vanish.",
@@ -316,6 +266,66 @@
     "twist": "The stranger hates cookies and hits 'Dislike,' sending the protagonist flying into space where he sees a sign: 'No Likes In Space.'",
     "inspired_by_pattern": "social media commentary mixed with sci-fi physics",
     "added_at": "2026-12-21T14:27:50Z",
+    "used": false
+  },
+  {
+    "title": "Stepping on Shadows Swaps Your Life 👤 #Shorts",
+    "target_sec": 42,
+    "hook": "In this town, never touch a shadow.",
+    "concept": "Everyone’s shadow is a 'save point.' If you step on someone's shadow, you swap bank accounts and prison sentences instantly. Arthur tries to step on the Mayor’s shadow to get rich.",
+    "twist": "He successfully swaps, only to realize the Mayor was one second away from a life sentence in the Bloxtown Jail.",
+    "inspired_by_pattern": "Uses a physical interaction rule (shadows) to create a high-stakes 'In Time' style social hierarchy.",
+    "added_at": "2026-12-22T00:10:36Z",
+    "used": false
+  },
+  {
+    "title": "Your Volume Level Decides Your Fate 🔇 #Shorts",
+    "target_sec": 38,
+    "hook": "One scream and you lose everything.",
+    "concept": "Every citizen has a floating volume bar. If you exceed 60 decibels, the 'Silence Police' delete your inventory. A bully tries to prank a quiet student with a jump-scare.",
+    "twist": "The student is wearing noise-canceling headphones, but the bully screams in terror at his own reflection, getting himself arrested.",
+    "inspired_by_pattern": "A Quiet Place inspired survival mechanic that utilizes the 'instant karma' trope.",
+    "added_at": "2026-12-22T00:10:36Z",
+    "used": false
+  },
+  {
+    "title": "Breathing Costs One Color a Day 🌈 #Shorts",
+    "target_sec": 40,
+    "hook": "Every breath turns your world grey.",
+    "concept": "In a world where color is oxygen, people buy 'Color Cookies' to keep their vision from going black and white. When you hit 100% grey, you vanish from existence.",
+    "twist": "The protagonist finds a 'Legendary Rainbow Cookie,' but it makes them glow so bright that every 'Grey' person in town starts chasing them.",
+    "inspired_by_pattern": "Visual depletion mechanics (like the lie counter) that create a ticking-clock tension.",
+    "added_at": "2026-12-22T00:10:36Z",
+    "used": false
+  },
+  {
+    "title": "This Phone Predicts Your Next Mistake 📱 #Shorts",
+    "target_sec": 44,
+    "hook": "This app knows exactly how you die.",
+    "concept": "Arthur finds a phone that shows a 5-second preview of the future. He uses it to dodge a falling piano and win the lottery at the mall.",
+    "twist": "The final preview shows him looking at the phone while a safe falls on him; he's so distracted by the prediction that he can't move.",
+    "inspired_by_pattern": "Movie-explain curiosity gap where a 'cheat code' item becomes the cause of the protagonist's demise.",
+    "added_at": "2026-12-22T00:10:36Z",
+    "used": false
+  },
+  {
+    "title": "Your Reflection Is Planning a Murder 🪞 #Shorts",
+    "target_sec": 41,
+    "hook": "Never look in a mirror twice.",
+    "concept": "Reflections in Bloxtown are 10 seconds behind reality. If your reflection catches up to your current movement, it pulls you into the mirror world and takes your place.",
+    "twist": "Arthur thinks he outran his reflection at the school hall, but he realizes his 'mother' at home doesn't have a reflection at all.",
+    "inspired_by_pattern": "High-stakes thriller/sci-fi mystery that uses 'uncanny valley' elements to trigger viewer fear.",
+    "added_at": "2026-12-22T00:10:36Z",
+    "used": false
+  },
+  {
+    "title": "The Most Hated Person Disappears 🗳️ #Shorts",
+    "target_sec": 39,
+    "hook": "Every hour, the town votes someone out.",
+    "concept": "A 'Social Credit' score floats above everyone's head. The person with the lowest score at midnight is deleted. Arthur spends his last dollar buying 'Likes' for himself.",
+    "twist": "He wins the 'Most Liked' award, only to find out the 'Deleted' people were actually sent to a luxury resort, and the 'Liked' must stay in the dystopia.",
+    "inspired_by_pattern": "Black Mirror style societal rule that relies on a clever loophole/betrayal ending.",
+    "added_at": "2026-12-22T00:10:36Z",
     "used": false
   }
 ]
