@@ -1269,7 +1269,7 @@ def build_custom_blender_set(raw_story):
     valid_looks = {"day", "dusk", "night", "interior", "hall", "room", "movie_dark", "movie_neon"}
     look_name = cs.get("look") if cs.get("look") in valid_looks else pal["look"]
     raw_sign = cs.get("sign_text") or raw_story.get("title") or "BLOXTOWN"
-    sign_text = re.sub(r"[^a-zA-Z0-9 !?'\-]", "", str(raw_sign)).strip()[:18] or "BLOXTOWN"
+    sign_text = re.sub(r"[^a-zA-Z0-9 !?'\-]", "", str(raw_sign)).strip()[:14] or "BLOXTOWN"
 
     structs = []
     for idx, st in enumerate((cs.get("structures") if isinstance(cs.get("structures"), list) else [])[:10]):
@@ -1364,11 +1364,13 @@ def build_custom_blender_set(raw_story):
     for idx, (px, py, pz, sx, sy, sz_h, col, yaw, emit) in enumerate(structs):
         m_expr = f'emit_mat("cd_em_{idx}", {col!r}, 2.0)' if emit else f'mat("cd_m_{idx}", {col!r}, 0.55)'
         py_lines.append(f'    B.box(({px}, {py}, {pz}), ({sx}, {sy}, {sz_h}), {m_expr}, {yaw})')
+    sign_z = 9.2 if indoor else 7.6
+    sign_w = max(9.5, round(len(sign_text) * 1.0 + 2.2, 2))
     py_lines += [
-        '    B.box((0.0, -9.0, 6.8), (max(8.5, len(' + repr(sign_text) + ') * 0.75), 0.5, 2.0), trim_m)',
-        '    B.box((0.0, -9.05, 6.8), (max(8.9, len(' + repr(sign_text) + ') * 0.75 + 0.4), 0.35, 2.3), acc_m)',
+        f'    B.box((0.0, -9.4, {sign_z}), ({sign_w}, 0.5, 2.2), trim_m)',
+        f'    B.box((0.0, -9.55, {sign_z}), ({round(sign_w + 0.6, 2)}, 0.35, 2.6), acc_m)',
         '    B.build()',
-        f'    K.text({sign_text!r}, (0.0, -8.7, 6.8), 1.05, "#ffffff", rot=FACE_PY)',
+        f'    K.text({sign_text!r}, (0.0, -9.05, {sign_z}), 0.85, "#ffffff", rot=FACE_PY)',
         '    # Practical 3-point colored lighting so characters match the background mood even in preview EEVEE',
         '    import bpy as _bpy',
         f'    _acc_hex = {accent_col!r}.lstrip("#")',
