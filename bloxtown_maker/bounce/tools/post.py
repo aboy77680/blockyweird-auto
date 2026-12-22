@@ -48,8 +48,8 @@ KINETIC_FONTS = [
     (os.path.join(ROOT, "assets", "fonts", "Montserrat-900.ttf"), None),
     (os.path.join(ROOT, "assets", "fonts", "Montserrat-800.ttf"), None),
 ] + WORD_FONTS
-STYLES["kinetic"] = dict(fonts=KINETIC_FONTS, cap=28.0 / 540, base=0.71, pitch=50 / 960, stroke=5.5 / 540, track=0.0,
-                         wrap=0.88, color=(255, 255, 255), pop=True)
+STYLES["kinetic"] = dict(fonts=KINETIC_FONTS, cap=24.0 / 540, base=0.73, pitch=44 / 960, stroke=4.2 / 540, track=0.0,
+                         wrap=0.86, color=(255, 255, 255), pop=True)
 _font_cache = {}
 
 

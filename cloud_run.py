@@ -1369,6 +1369,36 @@ def build_custom_blender_set(raw_story):
     py_lines += [
         f'    B.box((0.0, -9.4, {sign_z}), ({sign_w}, 0.5, 2.2), trim_m)',
         f'    B.box((0.0, -9.55, {sign_z}), ({round(sign_w + 0.6, 2)}, 0.35, 2.6), acc_m)',
+    ]
+    # Procedural 3D Story Hero Prop matched to the story's exact theme (free Blender geometry)
+    if any(k in story_blob for k in ("door", "bunker", "vault", "cell", "prison", "jail")):
+        py_lines += [
+            '    # Glowing sealed bunker door behind actors',
+            '    B.box((0.0, -10.3, 3.6), (5.4, 0.5, 7.2), trim_m)',
+            '    B.box((0.0, -10.0, 3.6), (4.6, 0.3, 6.4), mat("cd_door", "#1f2937", 0.45))',
+            '    B.box((0.0, -9.85, 3.6), (4.9, 0.15, 0.25), emit_mat("cd_door_glow", "#ef4444", 3.2))',
+            '    B.box((-1.5, -9.8, 3.5), (0.3, 0.25, 1.2), acc_m)',
+            '    B.box((1.5, -9.8, 3.5), (0.3, 0.25, 1.2), acc_m)',
+        ]
+    elif any(k in story_blob for k in ("laser", "alarm", "siren", "sound", "silent", "volume")):
+        py_lines += [
+            '    # Horizontal glowing security laser grid in background',
+            '    laser_m = emit_mat("cd_laser", "#ff2d55", 4.0)',
+            '    for lz in (1.6, 3.2, 4.8):',
+            '        B.box((0.0, -7.8, lz), (18.0, 0.12, 0.12), laser_m)',
+            '    B.box((-9.2, -7.8, 3.2), (0.7, 0.7, 6.4), trim_m)',
+            '    B.box((9.2, -7.8, 3.2), (0.7, 0.7, 6.4), trim_m)',
+        ]
+    elif any(k in story_blob for k in ("mirror", "portal", "rewind", "time", "reflection", "shadow")):
+        py_lines += [
+            '    # Glowing portal / mirror frame centered behind actors',
+            '    port_m = emit_mat("cd_portal", "#22d3ee", 3.4)',
+            '    B.box((-3.2, -9.5, 4.2), (0.5, 0.6, 8.4), port_m)',
+            '    B.box((3.2, -9.5, 4.2), (0.5, 0.6, 8.4), port_m)',
+            '    B.box((0.0, -9.5, 8.2), (6.9, 0.6, 0.5), port_m)',
+            '    B.box((0.0, -9.75, 4.1), (5.9, 0.2, 7.8), emit_mat("cd_mirror_core", "#0ea5e9", 1.1))',
+        ]
+    py_lines += [
         '    B.build()',
         f'    K.text({sign_text!r}, (0.0, -9.05, {sign_z}), 0.85, "#ffffff", rot=FACE_PY)',
         '    # Practical 3-point colored lighting so characters match the background mood even in preview EEVEE',
@@ -1896,15 +1926,40 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 item["item"] = str(d.get("item") or "phone")[:24]
             do_out.append(item)
 
+        # Strict word-to-word held prop matching so whatever the narrator names is actually shown in-hand
+        held_map = (
+            (("camera", "photo", "selfie", "snapshot", "flash"), "camera"),
+            (("phone", "battery", "ringtone", "alarm", "app", "screen"), "phone"),
+            (("pizza", "slice"), "pizza_slice"),
+            (("cookie",), "cookie"),
+            (("soda", "drink"), "soda"),
+            (("homework", "paper", "binder", "exam", "test"), "homework"),
+        )
+        low_txt = txt.lower()
+        already_held = {d.get("item") for d in do_out if d.get("do") in {"hold", "eat"}}
+        for kws, prop_item in held_map:
+            if any(re.search(rf"\b{re.escape(kw)}", low_txt) for kw in kws) and prop_item not in already_held:
+                do_out.append({"who": next(iter(place_out.keys())), "do": "hold", "item": prop_item, "at": "w0"})
+                already_held.add(prop_item)
+                break
+
         if bi == 0:
-            # Never start Beat 0 with a face-down fall that clips the camera lens; use an epic standing/jump hook!
+            # Never start Beat 0 with a face-down fall that clips the camera lens; match action to the narration!
             do_out = [d for d in do_out if d.get("do") not in {"fall", "drop", "fall_back", "lie"}]
-            has_hook_move = any(
-                d.get("do") in {"jump", "run", "slide"} and d.get("at") in {0, 0.0, 0.05, "w0"}
-                for d in do_out
-            )
-            if not has_hook_move:
-                do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "jump", "dx": 2.5, "height": 7.0, "at": 0.05})
+            has_motion = any(d.get("do") in {"jump", "run", "walk", "slide"} for d in do_out)
+            if not has_motion:
+                hero_k = next(iter(place_out.keys()))
+                if any(k in low_txt for k in ("jump", "leap", "launch", "fly", "float", "sky")):
+                    do_out.insert(0, {"who": hero_k, "do": "jump", "dx": 2.5, "height": 7.0, "at": 0.05})
+                elif any(k in low_txt for k in ("run", "sprint", "chase", "escape", "fast", "race")):
+                    hx, hy = place_out[hero_k][0], place_out[hero_k][1]
+                    tx = round(hx + 3.0, 2)
+                    if all(ow == hero_k or abs(tx - oc[0]) >= 3.8 for ow, oc in place_out.items()):
+                        do_out.insert(0, {"who": hero_k, "do": "run", "to": [tx, hy], "at": 0.0})
+                    else:
+                        do_out.insert(0, {"who": hero_k, "do": "shock", "at": 0.05})
+                else:
+                    do_out.insert(0, {"who": hero_k, "do": "shock", "at": 0.05})
 
         # Ensure expressive face swap on every beat (drives Blender face decals + meme SFX)
         if not any(d.get("do") == "face" for d in do_out):
@@ -1945,8 +2000,9 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     sg_obj["over"] = next(iter(place_out.keys()))
                 if sg_obj["text"]:
                     signs_clean.append(sg_obj)
-        # Auto-inject overhead 3D timer / status badge if beat mentions timer/seconds/lie/silence/test
-        if not signs_clean:
+        # Auto-inject overhead 3D timer / status badge (skip on police_station or custom_daily beat 0/1 to avoid double signs)
+        skip_auto_sign = (set_name == "police_station") or (set_name == custom_set_name and bi in (0, 1))
+        if not signs_clean and not skip_auto_sign:
             low_t = txt.lower()
             cast_keys = list(place_out.keys())
             hero_k = cast_keys[0]
