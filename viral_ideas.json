@@ -29,36 +29,6 @@
     "used": true
   },
   {
-    "title": "In This Town, Shadows Steal Lives 👤 #Shorts",
-    "target_sec": 38,
-    "hook": "If your shadow touches theirs, you vanish.",
-    "concept": "In a dystopian town, letting someone else's shadow overlap yours instantly steals your remaining lifespan. Alex gets trapped on a sunny rooftop surrounded by bullies who try to cast their shadows over him. He escalates from hiding behind chimney pipes to using his phone flashlight to erase their sha",
-    "twist": "Alex turns his phone light so bright that it casts his shadow across the entire city block, absorbing everyone's life at once.",
-    "inspired_by_pattern": "Sci-fi survival rule paired with environmental light physics loophole.",
-    "added_at": "2026-12-20T16:56:30Z",
-    "used": false
-  },
-  {
-    "title": "The Town Where Echoes Kill You 🗣️ #Shorts",
-    "target_sec": 42,
-    "hook": "Speak louder than a whisper, you freeze.",
-    "concept": "Anyone speaking above a whisper in public is instantly turned to solid stone by automated town security. Alex is cornered inside the mall by police officers demanding to inspect his backpack, forcing him to communicate strictly using camera flash signals. As the officers surround him, he sneaks a ri",
-    "twist": "The loud ringtone instantly turns the police officer to stone, but Alex sighs in relief too loudly and begins freezing himself.",
-    "inspired_by_pattern": "A Quiet Place thriller tension combined with high-stakes mall escape dynamics.",
-    "added_at": "2026-12-20T16:56:30Z",
-    "used": false
-  },
-  {
-    "title": "Your Birthday Card Picks Your Sentence 🎂 #Shorts",
-    "target_sec": 40,
-    "hook": "At twelve, your card reveals your crime.",
-    "concept": "On your twelfth birthday, a government card assigns you a high-stakes crime you must commit before midnight or be sent to prison forever. Alex draws 'Steal the Mayor's Pizza Slice,' guarded heavily inside the police station. He uses a soda can as a fake explosive, tricks the guards into locking them",
-    "twist": "Taking the slice completes the task, but the card immediately flips over to reveal his next mandatory crime is arresting himself.",
-    "inspired_by_pattern": "Dystopian ritual concept with heist escalation and ironic looping fate.",
-    "added_at": "2026-12-20T16:56:30Z",
-    "used": false
-  },
-  {
     "title": "In This Town, Sleep Means Prison 🛌 #Shorts",
     "target_sec": 44,
     "hook": "Close your eyes, wake up in jail.",
@@ -296,6 +266,66 @@
     "twist": "He wins the 'Most Liked' award, only to find out the 'Deleted' people were actually sent to a luxury resort, and the 'Liked' must stay in the dystopia.",
     "inspired_by_pattern": "Black Mirror style societal rule that relies on a clever loophole/betrayal ending.",
     "added_at": "2026-12-22T00:10:36Z",
+    "used": false
+  },
+  {
+    "title": "Your Grade Decides Your Final Day 📝 #Shorts",
+    "target_sec": 38,
+    "hook": "An F grade means instant execution today!",
+    "concept": "In a futuristic school hall, student lifespans are linked to their test grades. A corrupt student hacks the system to give himself an A+, but accidentally types an F- minus grade by mistake.",
+    "twist": "The system registers an F- as an immediate life expiration, triggering police guards to lock him away instantly.",
+    "inspired_by_pattern": "Combines movie-explain dystopian rules with an ironic karma twist to maximize completion rate.",
+    "added_at": "2026-12-22T13:37:27Z",
+    "used": false
+  },
+  {
+    "title": "Whoever Holds Phone Owns Gravity 📱 #Shorts",
+    "target_sec": 42,
+    "hook": "Dropping this phone turns gravity completely off!",
+    "concept": "During a rooftop chase, holding a glowing phone grants zero-gravity control over everyone nearby. A bully steals the phone to send the protagonist flying into the sky, but accidentally drops it off the edge.",
+    "twist": "With the phone destroyed mid-air, gravity locks permanently in reverse, leaving the bully floating away into space.",
+    "inspired_by_pattern": "Uses visual sci-fi spectacle on a rooftop set to keep viewers hooked till the sudden climax.",
+    "added_at": "2026-12-22T13:37:27Z",
+    "used": false
+  },
+  {
+    "title": "Taking A Bite Teleports You Away 🍕 #Shorts",
+    "target_sec": 40,
+    "hook": "Each bite of pizza teleports your body!",
+    "concept": "An escaped convict in the police station discovers that taking a bite of a pizza slice teleports him 500 meters away from danger. He rapidly eats his way across the city to escape.",
+    "twist": "He takes his final bite to escape to freedom, only to teleport directly inside the head warden's locked holding cell.",
+    "inspired_by_pattern": "High-stakes escape movie pacing paired with absurd mechanics sparks immediate replay value.",
+    "added_at": "2026-12-22T13:37:27Z",
+    "used": false
+  },
+  {
+    "title": "Never Touch The Red Soda Can 🥤 #Shorts",
+    "target_sec": 44,
+    "hook": "Drinking red soda swaps your soul instantly!",
+    "concept": "Inside the crowded mall, a corrupt guard forces a civilian to swap drinks, knowing the red soda forces a soul swap with the nearest person. He plans to steal the civilian's clean criminal record.",
+    "twist": "As he downs the soda, a prison transport van pulls up right behind him, swapping his soul with a wanted fugitive.",
+    "inspired_by_pattern": "Relies on Squid Game style psychological trickery and high-stakes betrayal dynamics.",
+    "added_at": "2026-12-22T13:37:27Z",
+    "used": false
+  },
+  {
+    "title": "Your Cookie Count Equals Your Armor 🍪 #Shorts",
+    "target_sec": 37,
+    "hook": "Carrying five cookies makes you totally invincible!",
+    "concept": "In a rooftop survival challenge, holding cookies creates an indestructible forcefield around players. A rival contestant steals every cookie on the roof to become completely immortal and untargetable.",
+    "twist": "The massive weight of fifty heavy cookies shatters the glass floor beneath him, sending him falling straight into jail.",
+    "inspired_by_pattern": "Escalating game-show tension combined with physical comedy drives high viewer engagement.",
+    "added_at": "2026-12-22T13:37:27Z",
+    "used": false
+  },
+  {
+    "title": "Running Backward Makes You Invisible 🏃 #Shorts",
+    "target_sec": 39,
+    "hook": "Walking backward makes you invisible to guards!",
+    "concept": "A sneaky thief in the police station realizes that walking backward renders him completely invisible to security sensors and guards. He successfully sneaks past three security gates completely unseen.",
+    "twist": "While blindly stepping backward to freedom, he crashes headfirst into the Chief of Police who was standing right behind him.",
+    "inspired_by_pattern": "Stealth gaming tropes with a fast-paced rule escalation deliver instant humor and curiosity.",
+    "added_at": "2026-12-22T13:37:27Z",
     "used": false
   }
 ]
