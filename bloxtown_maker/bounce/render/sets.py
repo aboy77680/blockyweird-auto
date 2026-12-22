@@ -1252,17 +1252,18 @@ def _sign(p, fps):
     """Floating sign (plan "signs"): bold text on a dark rounded panel, facing the +y camera side, pops in."""
     import sets_school
     x, y, z = p["pos"]
-    sz = p.get("size", 1.0)
+    sz = p.get("size", 1.0) * 0.58
     root = bpy.data.objects.new("sign", None)
     bpy.context.scene.collection.objects.link(root)
     txt = str(p["text"])
-    w = max(2.0, 0.85 * len(txt) * sz + 1.0)
-    pan = box("sign_panel", (0, 0, 0), (w, 0.25, 1.7 * sz), emit_mat("sign_panel", "#111827", 1.0), bevel=0.35)
+    w = max(1.8, 0.62 * len(txt) * sz + 0.85)
+    h = 1.35 * sz
+    pan = box("sign_panel", (0, 0, 0), (w, 0.2, h), emit_mat("sign_panel", "#111827", 1.0), bevel=0.22)
     pan.parent = root
-    rim = box("sign_rim", (0, -0.03, 0), (w + 0.3, 0.2, 1.7 * sz + 0.3), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
-              bevel=0.4)
+    rim = box("sign_rim", (0, -0.03, 0), (w + 0.22, 0.16, h + 0.22), emit_mat("sign_rim", p.get("color", "#facc15"), 1.5),
+              bevel=0.26)
     rim.parent = root
-    t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
+    t = sets_school.text(txt, (0, 0.18, -0.06 * sz), 0.82 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)
