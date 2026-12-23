@@ -2229,6 +2229,51 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
     return {"cast": cast_out, "beats": beats_out}
 
 
+def director_review_plan(plan, custom_avatars=None, custom_set_name=None, is_film=False):
+    """Dedicated AI Film Director pass: enforce WHO, WHERE, WHAT, and CAMERA continuity per beat before rendering."""
+    beats = (plan or {}).get("beats") or []
+    if not beats:
+        return plan
+    # Skip full LLM rewrite on huge 45-beat film plans to avoid token truncation; sanitize rules still enforce continuity
+    if is_film and len(beats) > 22:
+        print(f"AI Director Pass: keeping {len(beats)}-beat film intact via rule-based continuity sanitizer.", flush=True)
+        return plan
+    valid_sets = sorted(BLOXTOWN_VALID_SETS | ({custom_set_name} if custom_set_name else set()))
+    prompt = f"""You are a Hollywood 3D Roblox FILM DIRECTOR reviewing this shot-by-shot storyboard BEFORE Blender renders it.
+DO NOT change any beat's `"text"` words or remove any beat! Only fix the staging (`set`, `place`, `do`, `shots`, `props`) so EVERY frame matches what the narrator says:
+
+DIRECTOR CHECKLIST (FIX EVERY BEAT):
+1. WHO: Any character named in `"text"` (e.g. `finn`, `officer`, `luna`, `dante`, `blake`, etc.) MUST be in `"place"` AND clearly framed!
+2. WHERE: Keep location continuity smooth — do NOT teleport back and forth between random sets! Use `custom_daily` on key/establishing beats and keep related consecutive beats in the SAME set.
+3. WHAT: Every `"do"` action MUST match the spoken line literally:
+   - Grounded storytelling! NEVER add random `jump`/`hop` unless `"text"` says jump/leap/fly/float/roof/fall/drop.
+   - Use `walk`, `run`, `point`, `wave`, `shock`, `nod`, `look`, `face`, `hold` (`camera`/`phone`/`pizza_slice`/`cookie`/`soda`/`homework`), `eat`, `fall`, `get_up`.
+   - Keep characters spaced >= 5.0 studs apart on X, yaw strictly between `-15` and `15`.
+4. CAMERA: Add 2 crisp `"shots"` per beat (`at: 0.0` establishing/medium -> `at: 1.1` close-up on the EXACT character named/acting in that line). Stay in front `3/4` arc (`az` between `-35` and `35`).
+
+VALID SETS: {valid_sets}
+CURRENT PLAN:
+{json.dumps(plan, separators=(",", ":"), ensure_ascii=False)}
+
+Return ONLY valid JSON with exact keys `"cast"` and `"beats"`."""
+    try:
+        reviewed = _call_llm_json(prompt, temperature=0.25, max_tokens=4200)
+        new_beats = reviewed.get("beats") if isinstance(reviewed, dict) and isinstance(reviewed.get("beats"), list) else []
+        if len(new_beats) == len(beats):
+            # Preserve exact spoken narration text in case the LLM slightly altered punctuation/words
+            for orig_b, rev_b in zip(beats, new_beats):
+                if isinstance(rev_b, dict):
+                    rev_b["text"] = orig_b["text"]
+            fixed = sanitize_bloxtown_plan(reviewed, custom_avatars=custom_avatars, custom_set_name=custom_set_name)
+            if len(fixed.get("beats") or []) == len(beats):
+                print(f"AI Film Director Pass applied cleanly across {len(beats)} beats!", flush=True)
+                return fixed
+        print(f"AI Director Pass skipped (beat count mismatch: {len(new_beats)} vs {len(beats)})", flush=True)
+    except Exception as exc:
+        print(f"AI Director Pass warning (continuing with sanitized plan): {exc}", flush=True)
+    return plan
+
+
 def main():
     parser = argparse.ArgumentParser(description="BlockyWeird Bloxtown-Story-Maker Pipeline")
     parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
@@ -2313,6 +2358,7 @@ def main():
         custom_avatars = build_custom_characters(raw_story)
         custom_set_name = build_custom_blender_set(raw_story)
         plan = sanitize_bloxtown_plan(raw_story, custom_avatars=custom_avatars, custom_set_name=custom_set_name)
+        plan = director_review_plan(plan, custom_avatars=custom_avatars, custom_set_name=custom_set_name, is_film=is_film)
         script_txt = " ".join(b["text"] for b in plan["beats"]).strip()
         if not script_txt:
             raise ValueError("Generated plan has 0 spoken script words after sanitization")
