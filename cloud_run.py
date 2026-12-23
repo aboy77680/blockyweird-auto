@@ -1829,8 +1829,8 @@ Return ONLY valid JSON:
       "place": {{"finn": [-4, 0.5, 0], "luna": [4, -0.5, -20]}},
       "do": [
         {{"who": "finn", "do": "face", "face": "shock", "at": 0}},
-        {{"who": "finn", "do": "jump", "dx": 4, "height": 9, "at": 0.05}},
-        {{"who": "luna", "do": "shock", "at": "w3"}}
+        {{"who": "finn", "do": "walk", "to": [-1.5, 0.0], "at": 0.05}},
+        {{"who": "luna", "do": "point", "at": "w3"}}
       ],
       "sfx": [["boing", 0.2, 0.7]],
       "life": [3, 1]
@@ -1908,7 +1908,7 @@ Return ONLY valid JSON matching this EXACT schema:
       "text": "Every photo taken with this camera freezes people solid.",
       "set": "custom_daily",
       "place": {{"finn": [-3.0, 0.0, 0], "luna": [3.0, 0.0, -10]}},
-      "do": [{{"who": "finn", "do": "face", "face": "shock", "at": 0}}, {{"who": "finn", "do": "jump", "dx": 2.5, "height": 6.0, "at": 0.05}}]
+      "do": [{{"who": "finn", "do": "face", "face": "shock", "at": 0}}, {{"who": "finn", "do": "walk", "to": [-1.0, 0.0], "at": 0.05}}]
     }}
   ]
 }}"""
@@ -2033,6 +2033,38 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 item["item"] = str(d.get("item") or "phone")[:24]
             do_out.append(item)
 
+        # Eliminate random unmotivated jumps (like real Movie-Explain videos: only jump when text says jump/fly/launch!)
+        low_txt = txt.lower()
+        allow_jump = any(k in low_txt for k in ("jump", "leap", "hop", "bounce", "fly", "flew", "float", "launch", "sky", "roof", "fall", "fell", "drop"))
+        if not allow_jump:
+            cleaned_do = []
+            for d in do_out:
+                if d.get("do") in {"jump", "hop"}:
+                    who_j = d["who"]
+                    hx, hy = place_out[who_j][0], place_out[who_j][1]
+                    others = [oc for ow, oc in place_out.items() if ow != who_j]
+                    if others:
+                        ox = others[0][0]
+                        tx = round(ox - 4.0 if hx <= ox else ox + 4.0, 2)
+                        cleaned_do.append({"who": who_j, "do": "walk", "to": [tx, hy], "at": d.get("at", 0.05)})
+                    else:
+                        cleaned_do.append({"who": who_j, "do": "point", "at": d.get("at", 0.05)})
+                else:
+                    cleaned_do.append(d)
+            do_out = cleaned_do
+
+        # If narration describes stepping/approaching/stealing/shadow interaction, walk actor toward the other character
+        if (any(k in low_txt for k in ("step", "steps", "stepping", "walk", "approach", "steal", "grab", "shadow", "behind", "sneak"))
+                and len(place_out) >= 2
+                and not any(d.get("do") in {"walk", "run", "scurry"} for d in do_out)):
+            cast_ks = list(place_out.keys())
+            mover_k = next((k for k in cast_ks if k.replace("_", " ") in low_txt or k in low_txt), cast_ks[0])
+            target_k = next((k for k in cast_ks if k != mover_k), cast_ks[0])
+            mx, my = place_out[mover_k][0], place_out[mover_k][1]
+            ox = place_out[target_k][0]
+            tx = round(ox - 4.0 if mx <= ox else ox + 4.0, 2)
+            do_out.insert(0, {"who": mover_k, "do": "walk", "to": [tx, my], "at": 0.05})
+
         # Strict word-to-word held prop matching so whatever the narrator names is actually shown in-hand
         held_map = (
             (("camera", "photo", "selfie", "snapshot", "flash"), "camera"),
@@ -2042,7 +2074,6 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             (("soda", "drink"), "soda"),
             (("homework", "paper", "binder", "exam", "test"), "homework"),
         )
-        low_txt = txt.lower()
         already_held = {d.get("item") for d in do_out if d.get("do") in {"hold", "eat"}}
         for kws, prop_item in held_map:
             if any(re.search(rf"\b{re.escape(kw)}", low_txt) for kw in kws) and prop_item not in already_held:
