@@ -49,36 +49,6 @@
     "used": true
   },
   {
-    "title": "Whistling Makes Your Target Disappear 🤫 #Shorts",
-    "target_sec": 38,
-    "hook": "In this town, never whistle after dark!",
-    "concept": "Inside the school_hall, whistling makes whatever object you look at instantly vanish. Bacon Hair whistles to erase his homework, then accidentally whistles away a police_station guard, but escalating panics cause him to lose control.",
-    "twist": "He tries whistling at his phone alarm to silence it, accidentally erasing the rooftop floor beneath his feet.",
-    "inspired_by_pattern": "Combines A Quiet Place auditory suspense with an escalating rule-of-3 visual deletion curve.",
-    "added_at": "2026-12-21T04:16:32Z",
-    "used": false
-  },
-  {
-    "title": "Your Phone Battery Controls Your Life 🔋 #Shorts",
-    "target_sec": 40,
-    "hook": "His phone battery dropped to one percent!",
-    "concept": "In a futuristic mall, a citizen's remaining lifespan equals their phone battery percentage. Bacon Hair trades his last pizza_slice for a portable charger, reaching 99% before getting chased up to the rooftop.",
-    "twist": "He trips and drops his phone off the ledge, watching it hit 0% as his avatar turns into floating pixels.",
-    "inspired_by_pattern": "Leverages In Time high-stakes countdown mechanics paired with relatable phone battery anxiety.",
-    "added_at": "2026-12-21T04:16:32Z",
-    "used": false
-  },
-  {
-    "title": "Taking Photos Swaps Your Prison Sentences 📸 #Shorts",
-    "target_sec": 42,
-    "hook": "Taking photos of prisoners swaps your sentence!",
-    "concept": "In the police_station jail, taking a picture of an inmate with a camera swaps your location with theirs. Bacon Hair accidentally snaps a photo of a dangerous burglar and gets locked in a jail cell while the burglar steals his soda.",
-    "twist": "Bacon Hair tricks the guard into taking a selfie with him, locking the guard inside while he walks free.",
-    "inspired_by_pattern": "Uses Squid Game psychological mind games with rapid visual swap humor.",
-    "added_at": "2026-12-21T04:16:32Z",
-    "used": false
-  },
-  {
     "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
     "target_sec": 39,
     "hook": "Never step on another person's shadow!",
@@ -87,26 +57,6 @@
     "inspired_by_pattern": "Exploits high-stakes survival rules with a comedic physical karma dynamic.",
     "added_at": "2026-12-21T04:16:32Z",
     "used": true
-  },
-  {
-    "title": "Opening Red Boxes Spawns Mystery Traps 🎁 #Shorts",
-    "target_sec": 41,
-    "hook": "Every red box holds a terrifying choice!",
-    "concept": "Trapped in the school_hall survival game, players must pick sealed red mystery boxes. Box one gives Bacon Hair a pizza_slice, box two drops homework traps, and box three forces him to sacrifice his partner.",
-    "twist": "He opens the final escape box expecting victory, only to drop back into the starting cell.",
-    "inspired_by_pattern": "Capitalizes on Escape Room mystery traps and rapid decision-making tension.",
-    "added_at": "2026-12-21T04:16:32Z",
-    "used": false
-  },
-  {
-    "title": "Holding Cameras Freezes Everyone In Place 📷 #Shorts",
-    "target_sec": 37,
-    "hook": "Holding this camera freezes time for everyone!",
-    "concept": "Looking through a camera view freezes all surrounding citizens on the rooftop. Bacon Hair uses the glitch to grab a cookie from a bully and outrun police officers.",
-    "twist": "He tries wiping smudge marks off the lens, accidentally snapping a photo that freezes himself forever.",
-    "inspired_by_pattern": "Taps into time-freeze sci-fi tropes with clear visual escalation and ironic backfire.",
-    "added_at": "2026-12-21T04:16:32Z",
-    "used": false
   },
   {
     "title": "Every Breath Costs One Year 🫁 #Shorts",
@@ -346,6 +296,66 @@
     "twist": "His father triumphantly grabs the soda and takes a huge gulp, burping loudly right in front of the chief of police.",
     "inspired_by_pattern": "High-stakes stealth heist recap with immediate comedy payoff.",
     "added_at": "2026-12-22T22:48:55Z",
+    "used": false
+  },
+  {
+    "title": "Whistling Spawns The Town Sheriff 🤠 #Shorts",
+    "target_sec": 38,
+    "hook": "Don't emit sound above five decibels today!",
+    "concept": "Finn accidentally drops his heavy homework folder in the silent school hall, triggering a citywide noise warning meter. Panicking, his phone suddenly rings at maximum volume, instantly summoning security officers to his exact coordinates.",
+    "twist": "Finn leaps into a jail cell to hide in pitch silence, only for his stomach to rumble loudly inside the vault.",
+    "inspired_by_pattern": "Uses A Quiet Place style sound-sensory stakes within a 38s window for rapid tension build.",
+    "added_at": "2026-12-23T04:58:45Z",
+    "used": false
+  },
+  {
+    "title": "Taking Pictures Swaps Your Location 📸 #Shorts",
+    "target_sec": 42,
+    "hook": "Taking a picture instantly teleports your body!",
+    "concept": "Finn snaps a photo of a school bully to report him, but pressing the shutter instantly teleports Finn inside a locked police station cell. Desperate to escape, he takes a photo of a guard's phone through the bars, accidentally swapping places onto the rooftop.",
+    "twist": "He takes one final snap to reach total safety, landing back directly in front of the enraged bully.",
+    "inspired_by_pattern": "Leverages movie-explain camera mechanics that loop back to the initial conflict.",
+    "added_at": "2026-12-23T04:58:45Z",
+    "used": false
+  },
+  {
+    "title": "Every Lie Dims Your Phone Screen 📱 #Shorts",
+    "target_sec": 37,
+    "hook": "Lying dims your smartphone screen forever!",
+    "concept": "Finn lies to his teacher about his missing assignment, causing his phone screen to dim by 50 percent instantly. Forced to navigate through a dark mall using his phone light, he lies to an officer, blacking out his screen completely.",
+    "twist": "He confesses all his secrets publicly to restore brightness, causing his screen to flash so bright it blinds him.",
+    "inspired_by_pattern": "Applies a high-stakes visual consequence tied to an everyday object for high retention.",
+    "added_at": "2026-12-23T04:58:45Z",
+    "used": false
+  },
+  {
+    "title": "In This Town Trash Equals Cash 💸 #Shorts",
+    "target_sec": 40,
+    "hook": "Throwing away trash instantly generates pure cash!",
+    "concept": "Finn tosses a empty soda can in the park bin and watches a stack of cash pop out out of thin air. Driven by greed, he buys out entire store displays in the mall just to throw away wrappers for continuous payouts.",
+    "twist": "In his frenzy, he throws away his completed homework bag, accidentally deleting his entire high school diploma.",
+    "inspired_by_pattern": "Exploits an instant gratification curse trope optimized for a 40s pacing curve.",
+    "added_at": "2026-12-23T04:58:45Z",
+    "used": false
+  },
+  {
+    "title": "Never Look Direct Into Security Cameras 🎥 #Shorts",
+    "target_sec": 39,
+    "hook": "Looking at security cameras freezes your motion!",
+    "concept": "A town initiative freezes anyone caught staring into security lenses. Finn attempts to navigate through the high-security police station by walking backward with a pizza slice to cover his eyes.",
+    "twist": "He stumbles backward straight into the Chief's office, landing face-to-face with the main security monitor wall.",
+    "inspired_by_pattern": "Combines physical constraint suspense with a fast-paced ironic ending.",
+    "added_at": "2026-12-23T04:58:45Z",
+    "used": false
+  },
+  {
+    "title": "Your Footsteps Create Instant Trapdoors 🕳️ #Shorts",
+    "target_sec": 44,
+    "hook": "Taking ten steps in place spawns trapdoors!",
+    "concept": "A bizarre city law creates trapdoors under anyone who steps on the same floor tile twice. Finn parkours across mall benches, counters, and trash cans to avoid touching the ground while escaping an angry crowd.",
+    "twist": "He makes it to the safety of the rooftop peak, only to realize he is stuck on a single tile with nowhere left to step.",
+    "inspired_by_pattern": "Uses 'The Floor is Lava' style floor-is-hazard mechanics built for standard 3D Roblox sets.",
+    "added_at": "2026-12-23T04:58:45Z",
     "used": false
   }
 ]
