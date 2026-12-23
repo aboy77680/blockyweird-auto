@@ -170,13 +170,13 @@ if os.path.exists(plan_p):
             continue
         btxt = str(plan_beats[i].get("text") or "").lower()
         seg_t0 = story.frames_of(t0, t1)[0] / FPS
-        if any(k in btxt for k in ("siren", "midnight", "alarm", "police", "jail", "bunker", "lock", "trapped", "zero")):
-            vfx_events.append({"kind": "red_alert", "t": round(seg_t0 + 0.05, 3), "dur": min(1.4, max(0.5, t1 - t0))})
-        if any(k in btxt for k in ("glitch", "rewind", "loop", "vanish", "disappear", "time", "telep")):
-            vfx_events.append({"kind": "glitch", "t": round(seg_t0 + 0.1, 3), "dur": 0.28})
-        if any(k in btxt for k in ("boom", "crash", "slam", "explode", "shock", "betray", "cheat", "trap")):
-            vfx_events.append({"kind": "shake", "t": round(seg_t0 + 0.15, 3), "dur": 0.35, "amp": 10})
-            vfx_events.append({"kind": "flash", "t": round(seg_t0 + 0.15, 3), "color": "#ffffff", "half": 2.0, "peak": 0.65, "frames": 8})
+        if any(k in btxt for k in ("siren", "alarm", "midnight", "lockdown")):
+            vfx_events.append({"kind": "red_alert", "t": round(seg_t0 + 0.05, 3), "dur": min(1.0, max(0.4, t1 - t0))})
+        if any(k in btxt for k in ("glitch", "rewind", "teleport", "vanish")):
+            vfx_events.append({"kind": "glitch", "t": round(seg_t0 + 0.1, 3), "dur": 0.22})
+        if any(k in btxt for k in ("boom", "crash", "slam", "explode")):
+            vfx_events.append({"kind": "shake", "t": round(seg_t0 + 0.15, 3), "dur": 0.30, "amp": 8})
+            vfx_events.append({"kind": "flash", "t": round(seg_t0 + 0.15, 3), "color": "#ffffff", "half": 2.0, "peak": 0.45, "frames": 6})
 
 if tm["duration"] >= 90.0:
     d_tot = tm["duration"]

@@ -1256,7 +1256,7 @@ def _sign(p, fps):
     root = bpy.data.objects.new("sign", None)
     bpy.context.scene.collection.objects.link(root)
     txt = str(p["text"])
-    t = sets_school.text(txt, (0, 0.18, -0.06 * sz), 0.85 * sz, "#ffffff", extrude=0.04, emit=2.2)
+    t = sets_school.text(txt, (0, 0.18, -0.06 * sz), 0.78 * sz, "#ffffff", extrude=0.05, emit=0.85)
     t.parent = root
     root.location = (x, y, z)
     s0 = p.get("show", 0.0)

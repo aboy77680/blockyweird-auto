@@ -923,7 +923,7 @@ def build_beat(plan, i):
             if "punch" in sh:
                 C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
     else:
-        _auto_shots(S, i, group, falls, walkers, reactions, dur)
+        _auto_shots(S, i, group, falls, walkers, reactions, dur, b_text=b.get("text", ""), actors_map=actors)
     return S
 
 
@@ -952,8 +952,16 @@ def _blocked(S, t, others, samples=(0.05, 0.5)):
     return False
 
 
-def _auto_shots(S, i, group, falls, walkers, reactions, dur):
-    """Fast Shorts coverage with a cut every <= 1.45 s. Hook beat (i == 0): punchy push + follow from frame 1."""
+def _auto_shots(S, i, group, falls, walkers, reactions, dur, b_text="", actors_map=None):
+    """Fast Shorts coverage with a cut every <= 1.45 s. Focuses on named speaker/subject when mentioned."""
+    named_actor = None
+    if actors_map and b_text:
+        tl = b_text.lower()
+        for nm, act_obj in actors_map.items():
+            parts = [p for p in nm.lower().split("_") if len(p) > 2]
+            if nm.lower() in tl or any(p in tl for p in parts):
+                named_actor = act_obj
+                break
     cuts = [0.0]
     for t, a in falls:                       # a low kick shot 0.35 s before every impact
         cuts.append(max(0.0, t - 0.35))
@@ -981,7 +989,10 @@ def _auto_shots(S, i, group, falls, walkers, reactions, dur):
         size, height, az = AUTO[(i * 3 + k) % len(AUTO)]
         if walker and size == "close":
             size = "medium"
-        subj = walker or (group if len(group) > 1 and size != "close" else (group[k % len(group)] if group else None))
+        subj = walker or (
+            named_actor if (named_actor is not None and size == "close")
+            else (group if len(group) > 1 and size != "close" else (named_actor or (group[k % len(group)] if group else None)))
+        )
         if subj is None:
             continue
         hook = i == 0 and k == 0

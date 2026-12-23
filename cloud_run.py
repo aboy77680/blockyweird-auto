@@ -2090,6 +2090,20 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         life_sets = {"park", "school_front", "school_hall", "cafeteria", "mall", "playground", "beach", "driveway"}
         life_val = [1, 1] if set_name in life_sets else [0, 0]
         b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": life_val}
+        # Match lighting mood across ALL sets in this video (stop Night <-> Sunny Day whiplash!)
+        if custom_set_name and set_name != custom_set_name:
+            cd_meta_path = os.path.join(BLOXTOWN_DIR, "bounce", "render", "setlib", f"{custom_set_name}.json")
+            cd_look = ""
+            if os.path.exists(cd_meta_path):
+                try:
+                    cd_look = str(json.load(open(cd_meta_path, encoding="utf-8")).get("look") or "")
+                except Exception:
+                    cd_look = ""
+            indoor_sets = {"school_hall", "cafeteria", "mall", "doctor_office", "dining_room", "bedroom", "jail"}
+            if cd_look in {"night", "movie_dark", "movie_neon"}:
+                b_out["look"] = "hall_night" if set_name in indoor_sets else "night"
+            elif cd_look == "dusk" and set_name not in indoor_sets:
+                b_out["look"] = "dusk"
         signs_clean = []
         if isinstance(b.get("signs"), list):
             for sg in b["signs"][:2]:

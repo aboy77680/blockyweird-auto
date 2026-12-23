@@ -292,23 +292,23 @@ def _apply_vfx(img, effects, t, fn):
                 dy = int(round(math.cos(fn * 3.3) * amp))
                 arr = np.roll(arr, shift=(dy, dx), axis=(0, 1))
         elif kind == "glitch":
-            shift = max(6, int(W * 0.025 * (1.0 - u)))
+            shift = max(2, int(W * 0.008 * (1.0 - u)))
             arr[:, :, 0] = np.roll(arr[:, :, 0], shift, axis=1)
             arr[:, :, 2] = np.roll(arr[:, :, 2], -shift, axis=1)
-            band_y = int((fn * 73) % max(1, H - H // 6))
-            arr[band_y:band_y + H // 8] = np.roll(arr[band_y:band_y + H // 8], shift * 2, axis=1)
+            band_y = int((fn * 73) % max(1, H - H // 10))
+            arr[band_y:band_y + H // 14] = np.roll(arr[band_y:band_y + H // 14], shift * 2, axis=1)
         elif kind == "red_alert":
             pulse = 0.45 + 0.55 * abs(math.sin(dt * 10.0))
-            border = max(12, int(min(W, H) * 0.055))
+            border = max(8, int(min(W, H) * 0.025))
             red = np.zeros_like(arr)
-            red[:, :, 0] = 235
+            red[:, :, 0] = 225
             red[:, :, 3] = 255
             mask = np.zeros((H, W, 1), dtype=np.float32)
             mask[:border, :] = 1.0
             mask[-border:, :] = 1.0
             mask[:, :border] = 1.0
             mask[:, -border:] = 1.0
-            alpha = 0.42 * pulse
+            alpha = 0.28 * pulse
             arr = (arr * (1.0 - mask * alpha) + red * (mask * alpha)).clip(0, 255).astype(np.uint8)
     return Image.fromarray(arr, mode="RGBA")
 
