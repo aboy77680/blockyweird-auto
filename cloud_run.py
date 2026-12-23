@@ -2480,12 +2480,12 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
         from upload_youtube import upload_video
 
         now_utc = datetime.now(timezone.utc)
-        target_hours = (20,) if is_film else (19, 21, 23)
+        target_slots = ((20, 0),) if is_film else ((19, 0), (21, 15), (23, 20))
         candidates = []
         for day_off in (0, 1):
             base_day = now_utc + timedelta(days=day_off)
-            for utc_hr in target_hours:
-                cand = base_day.replace(hour=utc_hr, minute=0, second=0, microsecond=0)
+            for utc_hr, utc_min in target_slots:
+                cand = base_day.replace(hour=utc_hr, minute=utc_min, second=0, microsecond=0)
                 if cand > now_utc + timedelta(minutes=15):
                     candidates.append(cand)
         publish_at = min(candidates).strftime("%Y-%m-%dT%H:%M:%SZ")
