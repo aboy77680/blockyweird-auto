@@ -1472,7 +1472,6 @@ def build_custom_blender_set(raw_story):
         ]
     py_lines += [
         '    B.build()',
-        f'    K.text({sign_text!r}, (0.0, -9.05, {sign_z}), 0.85, "#ffffff", rot=FACE_PY)',
         '    # Practical 3-point colored lighting so characters match the background mood even in preview EEVEE',
         '    import bpy as _bpy',
         f'    _acc_hex = {accent_col!r}.lstrip("#")',
@@ -1786,7 +1785,9 @@ STORYTELLING RULES (CRITICAL FOR VIRAL RETENTION):
 - ACTIVE & EMOTIONAL WRITING: Never write dry summaries ("Finn tries to walk"). Write vivid cause-and-effect ("Finn sneezed once and launched over the bus!").
 
 TECHNICAL ENGINE RULES:
-1. PICTURE-WORD RULE: Whatever concrete object/place/action a beat's `text` mentions (e.g. `pizza`, `phone`, `homework`, `bed`, `jail`, `beach`, `police`), ONLY write things you actually stage using valid sets, props, or verbs! Do NOT mention unstageable words like "gates", "spots", "handcuffs", "diamond", or "spaceship".
+1. PICTURE-WORD RULE (STRICT VISUAL WHITELIST): Whatever concrete object/place/action a beat's `text` mentions, ONLY write things that actually exist in our 3D engine!
+   - NEVER mention unbuilt objects like `car`, `truck`, `bus`, `helicopter`, `tank`, `gates`, `spots`, `handcuffs`, `diamond`, `spaceship`, `desk`, `rooftop`, or `mirror` unless that exact set/prop is staged.
+   - Instead use stageable props (`camera`, `phone`, `pizza_slice`, `cookie`, `soda`, `homework`, `tray`, `mug`, `ticket`, `remote`, `controller`) and real sets (`school_hall`, `school_front`, `cafeteria`, `mall`, `police_station`, `jail`, `park`, `playground`, `beach`, `bedroom`, `dining_room`, `doctor_office`, `custom_daily`).
 2. Valid `set` values ONLY: {sorted(BLOXTOWN_VALID_SETS)}
 3. Valid `cast` avatar values ONLY: {sorted(BLOXTOWN_AVATARS)} (pick 3-5 distinct characters).
 4. Valid `do` verbs: `walk` (`to: [x, y]`), `run` (`to: [x, y]`), `jump` (`dx`, `height`), `fall`, `get_up`, `sit`, `stand`, `wave`, `shock`, `nod`, `look`, `face` (`face`: `happy`, `grin`, `shock`, `angry`, `sad`, `smug`, `sus`, `laugh`, `love`, `furious`, `worried`), `hold` (`item`: `phone` | `pizza_slice` | `homework` | `cookie` | `soda` | `soccer_ball` | `camera`), `eat` (`item`: `pizza_slice` | `cookie`).
@@ -1974,6 +1975,25 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         if not txt:
             continue
         set_name = b.get("set") if b.get("set") in allowed_sets else (custom_set_name or "park")
+        low_txt = txt.lower()
+        # Hard keyword-to-set lock so spoken location ALWAYS matches the rendered 3D set
+        set_locks = (
+            (("jail", "cell", "prison", "inmate"), "jail"),
+            (("police", "station", "cop ", "cops ", "precinct"), "police_station"),
+            (("locker", "hallway", "school hall", "corridor"), "school_hall"),
+            (("cafeteria", "lunchroom", "lunch room"), "cafeteria"),
+            (("bedroom", "bed ", "pillow", "sleep"), "bedroom"),
+            (("mall", "food court", "storefront", "shopper"), "mall"),
+            (("doctor", "clinic", "hospital"), "doctor_office"),
+            (("beach", "ocean", "sand "), "beach"),
+            (("playground", "slide ", "swing"), "playground"),
+        )
+        for kws, locked_set in set_locks:
+            if locked_set in allowed_sets and any(kw in low_txt for kw in kws):
+                # Keep custom_daily on Beat 0 if it's the hook establishing set
+                if not (bi == 0 and set_name == custom_set_name):
+                    set_name = locked_set
+                break
 
         place_out = {}
         place_in = b.get("place") if isinstance(b.get("place"), dict) else {}
@@ -1981,22 +2001,33 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         for idx_p, (who, coords) in enumerate(place_in.items()):
             if who not in cast_out or not isinstance(coords, list) or len(coords) < 2:
                 continue
-            x = round(_to_float(coords[0], -5.0 + idx_p * 5.0), 2)
+            x = round(_to_float(coords[0], -1.8 + idx_p * 3.5), 2)
             y = round(max(-0.8, min(0.8, _to_float(coords[1], 0.0))), 2)
             yaw = round(max(-15.0, min(15.0, _to_float(coords[2], 0.0) if len(coords) >= 3 else 0.0)), 1)
             for px in used_xs:
-                if abs(x - px) < 5.0:
-                    x = px + 5.0
+                if abs(x - px) < 3.4:
+                    x = round(px + 3.4, 2)
             used_xs.append(x)
             place_out[who] = [x, y, yaw]
         if not place_out:
-            place_out[default_who] = [-3.0, 0.0, 0.0]
-        # Ensure at least 2 characters are staged together on every beat (never a lonely 1-char shot)
+            place_out[default_who] = [-1.7, 0.0, 8.0]
+        # Auto-add ANY character named in the spoken line into `place_out` so WHO always matches the script!
+        for ck in cast_out:
+            parts = [p for p in ck.lower().split("_") if len(p) > 2]
+            if ck not in place_out and (ck.lower() in low_txt or any(re.search(rf"\b{re.escape(p)}\b", low_txt) for p in parts)):
+                next_x = round(max(v[0] for v in place_out.values()) + 3.4, 2)
+                place_out[ck] = [next_x, 0.0, -10.0]
+        # Ensure at least 2 characters are staged together in vertical 9:16 two-shot range
         if len(place_out) < 2 and len(cast_out) >= 2:
             second_who = next((ck for ck in cast_out if ck not in place_out), None)
             if second_who:
                 max_x = max(v[0] for v in place_out.values())
-                place_out[second_who] = [round(max_x + 5.0, 2), 0.0, -15.0]
+                place_out[second_who] = [round(max_x + 3.4, 2), 0.0, -10.0]
+        # Re-center horizontal positions around x=0 so vertical 9:16 frames both characters cleanly
+        if place_out:
+            avg_x = sum(v[0] for v in place_out.values()) / len(place_out)
+            for ck in place_out:
+                place_out[ck][0] = round(place_out[ck][0] - avg_x, 2)
 
         do_out = []
         for d in (b.get("do") if isinstance(b.get("do"), list) else []):
@@ -2113,30 +2144,41 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 else:
                     do_out.insert(0, {"who": hero_k, "do": "shock", "at": 0.05})
 
-        # Ensure expressive face swap on every beat (drives Blender face decals + meme SFX)
+        # Ensure expressive, MOOD-MATCHED face swap on every beat (never smile during theft/alarm/dark/panic!)
+        tension_kws = ("steal", "stole", "chase", "grab", "arrest", "alarm", "siren", "whistle", "disappear", "vanish",
+                       "dark", "night", "trap", "trapped", "scream", "freeze", "frozen", "explode", "boom", "banned",
+                       "jail", "busted", "shock", "chaos", "danger", "dead", "die", "murder", "kill", "zero")
+        is_tension = any(k in low_txt for k in tension_kws)
         if not any(d.get("do") == "face" for d in do_out):
-            low = txt.lower()
-            if any(k in low for k in ("scream", "explode", "boom", "banned", "trap", "jail", "busted", "shock", "chaos")):
-                auto_face = "shock"
-            elif any(k in low for k in ("angry", "furious", "mad", "officer", "principal", "penalty", "stop")):
+            if any(k in low_txt for k in ("angry", "furious", "mad", "officer", "principal", "penalty", "stop", "steal", "stole", "chase")):
                 auto_face = "furious"
-            elif any(k in low for k in ("laugh", "haha", "funny", "joke", "prank")):
+            elif any(k in low_txt for k in ("laugh", "haha", "funny", "joke", "prank")) and not is_tension:
                 auto_face = "laugh"
-            elif any(k in low for k in ("smug", "steal", "cheat", "win", "easy")):
+            elif any(k in low_txt for k in ("smug", "cheat", "win", "easy")) and not is_tension:
                 auto_face = "smug"
-            elif any(k in low for k in ("cry", "lost", "fail", "sad", "puddle", "dropped")):
+            elif any(k in low_txt for k in ("cry", "lost", "fail", "sad", "puddle", "dropped")):
                 auto_face = "cry"
-            elif any(k in low for k in ("worried", "nervous", "oops", "uh")):
+            elif any(k in low_txt for k in ("worried", "nervous", "oops", "uh", "dark", "night")):
                 auto_face = "worried"
+            elif is_tension:
+                auto_face = "shock"
             else:
                 auto_face = "grin" if bi % 2 == 0 else "shock"
             do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "face", "face": auto_face, "at": "w0"})
+        elif is_tension:
+            for d in do_out:
+                if d.get("do") == "face" and d.get("face") in {"grin", "happy", "joy", "love", "blushing"}:
+                    d["face"] = "furious" if any(k in low_txt for k in ("steal", "stole", "chase", "angry", "arrest")) else "shock"
 
         life_sets = {"park", "school_front", "school_hall", "cafeteria", "mall", "playground", "beach", "driveway"}
         life_val = [1, 1] if set_name in life_sets else [0, 0]
         b_out = {"text": txt, "set": set_name, "place": place_out, "do": do_out, "life": life_val}
-        # Match lighting mood across ALL sets in this video (stop Night <-> Sunny Day whiplash!)
-        if custom_set_name and set_name != custom_set_name:
+        # Match lighting mood across ALL sets + force night/dark look whenever the beat text says dark/night/midnight/shadow/alarm
+        indoor_sets = {"school_hall", "cafeteria", "mall", "doctor_office", "dining_room", "bedroom", "jail"}
+        wants_dark = any(k in low_txt for k in ("dark", "night", "midnight", "shadow", "blackout", "siren", "alarm", "lockdown"))
+        if wants_dark and set_name != custom_set_name:
+            b_out["look"] = "hall_night" if set_name in indoor_sets else "night"
+        elif custom_set_name and set_name != custom_set_name:
             cd_meta_path = os.path.join(BLOXTOWN_DIR, "bounce", "render", "setlib", f"{custom_set_name}.json")
             cd_look = ""
             if os.path.exists(cd_meta_path):
@@ -2144,7 +2186,6 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     cd_look = str(json.load(open(cd_meta_path, encoding="utf-8")).get("look") or "")
                 except Exception:
                     cd_look = ""
-            indoor_sets = {"school_hall", "cafeteria", "mall", "doctor_office", "dining_room", "bedroom", "jail"}
             if cd_look in {"night", "movie_dark", "movie_neon"}:
                 b_out["look"] = "hall_night" if set_name in indoor_sets else "night"
             elif cd_look == "dusk" and set_name not in indoor_sets:
@@ -2234,11 +2275,19 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         beats_out.append(b_out)
 
     if custom_set_name and beats_out:
+        # Only assign custom_daily to beats that don't name a specific built location (never overwrite jail/police/mall/hall!)
+        locked_kws = ("jail", "cell", "prison", "police", "station", "precinct", "locker", "hallway",
+                      "school hall", "cafeteria", "bedroom", "mall", "food court", "doctor", "clinic", "beach", "playground")
         cd_count = sum(1 for b in beats_out if b.get("set") == custom_set_name)
-        if cd_count < 3:
-            for idx_b in (0, 1, 2, min(len(beats_out) - 1, 4), len(beats_out) - 1):
-                if 0 <= idx_b < len(beats_out):
-                    beats_out[idx_b]["set"] = custom_set_name
+        for idx_b, b_item in enumerate(beats_out):
+            if cd_count >= 2:
+                break
+            if b_item.get("set") == custom_set_name:
+                continue
+            if idx_b in (0, 1, 2) and not any(kw in b_item.get("text", "").lower() for kw in locked_kws):
+                b_item["set"] = custom_set_name
+                b_item.pop("look", None)
+                cd_count += 1
 
     return {"cast": cast_out, "beats": beats_out}
 

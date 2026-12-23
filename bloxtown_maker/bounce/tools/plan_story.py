@@ -57,8 +57,8 @@ import use as U  # noqa: E402
 
 F = anim.F30
 FPS = 24
-AUTO = [("medium", "chest", 16), ("close", "chest", -22), ("wide", "chest", 28), ("close", "high", -12),
-        ("medium", "ground", 32), ("close", "chest", 18), ("wide", "high", -30)]
+AUTO = [("medium", "chest", 12), ("wide", "chest", -18), ("medium", "chest", -14), ("medium", "high", 18),
+        ("wide", "ground", 22), ("medium", "chest", 16), ("wide", "high", -20)]
 
 
 def _words(text):
