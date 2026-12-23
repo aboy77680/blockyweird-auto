@@ -59,16 +59,6 @@
     "used": true
   },
   {
-    "title": "Stepping on Shadows Swaps Your Life 👤 #Shorts",
-    "target_sec": 42,
-    "hook": "In this town, never touch a shadow.",
-    "concept": "Everyone’s shadow is a 'save point.' If you step on someone's shadow, you swap bank accounts and prison sentences instantly. Arthur tries to step on the Mayor’s shadow to get rich.",
-    "twist": "He successfully swaps, only to realize the Mayor was one second away from a life sentence in the Bloxtown Jail.",
-    "inspired_by_pattern": "Uses a physical interaction rule (shadows) to create a high-stakes 'In Time' style social hierarchy.",
-    "added_at": "2026-12-22T00:10:36Z",
-    "used": false
-  },
-  {
     "title": "Your Volume Level Decides Your Fate 🔇 #Shorts",
     "target_sec": 38,
     "hook": "One scream and you lose everything.",
@@ -77,36 +67,6 @@
     "inspired_by_pattern": "A Quiet Place inspired survival mechanic that utilizes the 'instant karma' trope.",
     "added_at": "2026-12-22T00:10:36Z",
     "used": true
-  },
-  {
-    "title": "Breathing Costs One Color a Day 🌈 #Shorts",
-    "target_sec": 40,
-    "hook": "Every breath turns your world grey.",
-    "concept": "In a world where color is oxygen, people buy 'Color Cookies' to keep their vision from going black and white. When you hit 100% grey, you vanish from existence.",
-    "twist": "The protagonist finds a 'Legendary Rainbow Cookie,' but it makes them glow so bright that every 'Grey' person in town starts chasing them.",
-    "inspired_by_pattern": "Visual depletion mechanics (like the lie counter) that create a ticking-clock tension.",
-    "added_at": "2026-12-22T00:10:36Z",
-    "used": false
-  },
-  {
-    "title": "This Phone Predicts Your Next Mistake 📱 #Shorts",
-    "target_sec": 44,
-    "hook": "This app knows exactly how you die.",
-    "concept": "Arthur finds a phone that shows a 5-second preview of the future. He uses it to dodge a falling piano and win the lottery at the mall.",
-    "twist": "The final preview shows him looking at the phone while a safe falls on him; he's so distracted by the prediction that he can't move.",
-    "inspired_by_pattern": "Movie-explain curiosity gap where a 'cheat code' item becomes the cause of the protagonist's demise.",
-    "added_at": "2026-12-22T00:10:36Z",
-    "used": false
-  },
-  {
-    "title": "Your Reflection Is Planning a Murder 🪞 #Shorts",
-    "target_sec": 41,
-    "hook": "Never look in a mirror twice.",
-    "concept": "Reflections in Bloxtown are 10 seconds behind reality. If your reflection catches up to your current movement, it pulls you into the mirror world and takes your place.",
-    "twist": "Arthur thinks he outran his reflection at the school hall, but he realizes his 'mother' at home doesn't have a reflection at all.",
-    "inspired_by_pattern": "High-stakes thriller/sci-fi mystery that uses 'uncanny valley' elements to trigger viewer fear.",
-    "added_at": "2026-12-22T00:10:36Z",
-    "used": false
   },
   {
     "title": "The Most Hated Person Disappears 🗳️ #Shorts",
@@ -356,6 +316,66 @@
     "twist": "Jax turns on a high-powered spotlight directly above his head, compressing his shadow into an immobile pinprick beneath his boots.",
     "inspired_by_pattern": "Sci-fi anomaly thriller with clever environmental logic defeat.",
     "added_at": "2026-12-23T13:14:12Z",
+    "used": false
+  },
+  {
+    "title": "Wearing Red Makes You Target One 🎯 #Shorts",
+    "target_sec": 42,
+    "hook": "In Bloxtown, wearing red makes you hunted!",
+    "concept": "Bacon Boy accidentally puts on a red hoodie in the school hall, immediately triggering automated tracking lasers. He narrowly dodges two laser strikes by swapping clothes with a bully, but suddenly the sky turns red at sunset.",
+    "twist": "The entire sky turns red, instantly making every single citizen a target.",
+    "inspired_by_pattern": "High-stakes survival rules with clear visual triggers create intense viewer retention.",
+    "added_at": "2026-12-23T22:38:14Z",
+    "used": false
+  },
+  {
+    "title": "Blinking Subtracts One Hour Of Life 👁️ #Shorts",
+    "target_sec": 38,
+    "hook": "Every blink steals an hour of life!",
+    "concept": "Bacon Boy stares at his floating timer with only 10 hours left, taping his eyes open to survive the school day. He uses eyedrops to outlast the top student, but a flying eraser strikes him unexpectedly.",
+    "twist": "The impact forces him to blink five times instantly, dropping his timer to zero.",
+    "inspired_by_pattern": "Physical endurance challenges combined with countdown timers maximize watch time.",
+    "added_at": "2026-12-23T22:38:14Z",
+    "used": false
+  },
+  {
+    "title": "Your Echo Reveals Your Worst Secret 🗣️ #Shorts",
+    "target_sec": 40,
+    "hook": "Shouting inside this hall reveals your secrets!",
+    "concept": "The school hallway echoes back the hidden secrets of anyone who speaks out loud. Bacon Boy tricks the strict mayor into speaking, exposing his secret corruption, but then Bacon Boy accidentally clears his throat.",
+    "twist": "The echo broadcasts to everyone that Bacon Boy was the one who stole the mayor's gold key.",
+    "inspired_by_pattern": "Audio-driven secrets and public exposure create strong drama and curiosity.",
+    "added_at": "2026-12-23T22:38:14Z",
+    "used": false
+  },
+  {
+    "title": "Touching Gold Freezes You In Place 🪙 #Shorts",
+    "target_sec": 44,
+    "hook": "Touch gold and you freeze forever!",
+    "concept": "The mall floor is scattered with floating golden coins that instantly turn anyone who touches them into solid gold statues. Bacon Boy carefully uses a broom to clear a path, until a greedy thief kicks a coin directly under his foot.",
+    "twist": "Bacon Boy freezes mid-jump right as he reaches for his dropped phone.",
+    "inspired_by_pattern": "High-stakes obstacle mechanics combined with ironic greed traps.",
+    "added_at": "2026-12-23T22:38:14Z",
+    "used": false
+  },
+  {
+    "title": "Your Reflection Can Steal Your Body 🪞 #Shorts",
+    "target_sec": 39,
+    "hook": "Never look into mirrors after midnight!",
+    "concept": "At midnight in the mall bathroom, Bacon Boy's mirror reflection starts moving on its own and steps out of the glass. Bacon Boy manages to trap the evil clone using his phone camera reflection, but realizes his screen is reflective too.",
+    "twist": "His reflection reaches out from the phone screen and pulls him inside.",
+    "inspired_by_pattern": "Eerie supernatural rules with suspenseful mirror mechanics drive high comment engagement.",
+    "added_at": "2026-12-23T22:38:14Z",
+    "used": false
+  },
+  {
+    "title": "Your Alarm Plays Your Darkest Crime ⏰ #Shorts",
+    "target_sec": 41,
+    "hook": "At 3 AM your phone broadcasts crimes!",
+    "concept": "At 3:00 AM sharp, every citizen's phone loudly broadcasts a recording of their worst secret crime. Bacon Boy dashes to the police station to smash his phone before the alarm rings, successfully breaking it on the floor.",
+    "twist": "The station's main intercom automatically syncs to his broken phone and plays the audio to every officer.",
+    "inspired_by_pattern": "Ticking clock panic paired with public humiliation creates peak suspense.",
+    "added_at": "2026-12-23T22:38:14Z",
     "used": false
   }
 ]
