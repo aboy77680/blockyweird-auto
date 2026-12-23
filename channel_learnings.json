@@ -39,10 +39,23 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2026-12-23T02:26:08Z"
+    },
+    {
+      "id": "3BYR9l3Pa6U",
+      "title": "The Most Hated Person Disappears 🗳️ #Shorts",
+      "hook": "Every single hour, the lowest rated citizen vanishes!",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2026-12-23T17:04:03Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "Your Phone Battery Picks Your Sentence 📱 #Shorts",
+      "hook": "Your phone battery percentage is your prison sentence!",
+      "views": 0
+    },
     {
       "title": "Every Lie Costs Ten Years ⏳ #Shorts",
       "hook": "Finn's lifetime timer just dropped ten years for lying.",
@@ -54,5 +67,5 @@
       "views": 0
     }
   ],
-  "updated_at": "2026-12-23T02:26:08Z"
+  "updated_at": "2026-12-23T17:04:03Z"
 }
