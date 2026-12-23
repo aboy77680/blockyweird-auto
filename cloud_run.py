@@ -2030,7 +2030,21 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 item["dx"] = round(_to_float(d.get("dx"), 2.0), 2)
                 item["height"] = round(max(2.0, min(14.0, _to_float(d.get("height"), 6.0))), 2)
             elif verb in {"hold", "eat"}:
-                item["item"] = str(d.get("item") or "phone")[:24]
+                raw_item = str(d.get("item") or "phone").strip().lower()[:24]
+                item_alias = {
+                    "lunch": "tray", "food": "pizza_slice", "pizza": "pizza_slice",
+                    "drink": "soda", "cup": "mug", "coffee": "mug", "paper": "homework",
+                    "note": "ticket", "book": "homework", "map": "map_paper", "photo": "camera",
+                }
+                valid_held = {
+                    "camera", "controller", "cookie", "homework", "knife", "mailbag", "map_paper",
+                    "marker", "mug", "oven_mitt", "phone", "pizza_box", "pizza_box_open",
+                    "pizza_slice", "pool_noodle", "remote", "soda", "ticket", "toothbrush", "tray",
+                }
+                mapped = item_alias.get(raw_item, raw_item)
+                if mapped not in valid_held:
+                    mapped = "cookie" if verb == "eat" else "phone"
+                item["item"] = mapped
             do_out.append(item)
 
         # Eliminate random unmotivated jumps (like real Movie-Explain videos: only jump when text says jump/fly/launch!)

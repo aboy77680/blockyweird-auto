@@ -169,7 +169,10 @@ for aname, items in (data.get("held") or {}).items():
     if arm is None:
         continue
     for kind, t0, t1 in items:
-        HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
+        try:
+            HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
+        except Exception as _exc:
+            print(f"held item {kind!r} skipped safely: {_exc}", flush=True)
 
 for aname, rig in rigs.items():
     if any("girth" in fr["actors"].get(aname, {}) for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):
