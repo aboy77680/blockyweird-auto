@@ -59,66 +59,6 @@
     "used": true
   },
   {
-    "title": "Every Breath Costs One Year 🫁 #Shorts",
-    "target_sec": 42,
-    "hook": "In this town, breathing isn't free.",
-    "concept": "A meter above the head shows 'Remaining Breaths.' The protagonist is at 5 breaths left and tries to buy an oxygen tank at the mall, but a thief steals his money. He discovers that holding his breath stops the timer but causes him to turn blue.",
-    "twist": "He finds a 'Free Air' station in the park, but it's a trap—it's a vacuum that sucks out your remaining years to power the city.",
-    "inspired_by_pattern": "dystopian survival rule with high stakes and ironic trap",
-    "added_at": "2026-12-21T14:27:50Z",
-    "used": false
-  },
-  {
-    "title": "Your Height Is Your Wealth 📏 #Shorts",
-    "target_sec": 38,
-    "hook": "The shorter you are, the poorer.",
-    "concept": "In the school_hall, the 'Tall' kids have everything while the 'Short' kids are stuck in the jail. The protagonist is 7 feet tall and donates 'inches' of his height to a crying girl using a special device.",
-    "twist": "The girl was actually a 'Height Vampire' who grows to 10 feet tall and locks him in a tiny cage he can no longer fit into.",
-    "inspired_by_pattern": "social hierarchy and betrayal narrative",
-    "added_at": "2026-12-21T14:27:50Z",
-    "used": false
-  },
-  {
-    "title": "One Sound Means Instant Death 🤫 #Shorts",
-    "target_sec": 44,
-    "hook": "The decibel meter must stay at zero.",
-    "concept": "A 'Sound Police' robot patrols the police_station with a laser. The protagonist has a hiccup fit and must use a soda bottle and a pizza_slice to muffle the sound while hiding behind a desk.",
-    "twist": "He successfully stays silent, but his phone vibrates on the floor—the 'Silent Mode' was actually a prank app that screams at max volume.",
-    "inspired_by_pattern": "A Quiet Place tension with a gadget-based failure",
-    "added_at": "2026-12-21T14:27:50Z",
-    "used": false
-  },
-  {
-    "title": "This Camera Deletes Your Existence 📸 #Shorts",
-    "target_sec": 40,
-    "hook": "Never let him take your photo.",
-    "concept": "A mysterious photographer at the park is 'deleting' people by taking their pictures. The protagonist tries to smash the camera with a homework book, but the photographer teleports to the rooftop.",
-    "twist": "The protagonist grabs the camera and takes a selfie to prove he's brave, forgetting that the flash works like a delete button on the user.",
-    "inspired_by_pattern": "supernatural mystery prop with a self-inflicted irony",
-    "added_at": "2026-12-21T14:27:50Z",
-    "used": false
-  },
-  {
-    "title": "The Floor Is Always Changing 🌋 #Shorts",
-    "target_sec": 36,
-    "hook": "Don't touch the color of the day.",
-    "concept": "A 'Global Rule' board at the mall says 'Today: Blue is Lava.' The protagonist is wearing blue shoes and must hop on one foot across the rooftop to reach a safe zone.",
-    "twist": "The clock hits midnight, the rule changes to 'Oxygen is Lava,' and the character has to jump into the water to survive.",
-    "inspired_by_pattern": "environmental survival rule with a sudden shift",
-    "added_at": "2026-12-21T14:27:50Z",
-    "used": false
-  },
-  {
-    "title": "Your Likes Control Your Gravity 🎈 #Shorts",
-    "target_sec": 39,
-    "hook": "Get a dislike, lose your weight.",
-    "concept": "People walk around with 'Like' counters. 1,000 likes make you heavy and grounded; 0 likes make you float into the sun. The protagonist is down to 1 like and desperately tries to give a cookie to a stranger for a like.",
-    "twist": "The stranger hates cookies and hits 'Dislike,' sending the protagonist flying into space where he sees a sign: 'No Likes In Space.'",
-    "inspired_by_pattern": "social media commentary mixed with sci-fi physics",
-    "added_at": "2026-12-21T14:27:50Z",
-    "used": false
-  },
-  {
     "title": "Stepping on Shadows Swaps Your Life 👤 #Shorts",
     "target_sec": 42,
     "hook": "In this town, never touch a shadow.",
@@ -356,6 +296,66 @@
     "twist": "He makes it to the safety of the rooftop peak, only to realize he is stuck on a single tile with nowhere left to step.",
     "inspired_by_pattern": "Uses 'The Floor is Lava' style floor-is-hazard mechanics built for standard 3D Roblox sets.",
     "added_at": "2026-12-23T04:58:45Z",
+    "used": false
+  },
+  {
+    "title": "Your Phone Battery Is Your Life 🔋 #Shorts",
+    "target_sec": 38,
+    "hook": "My phone battery hit one percent today.",
+    "concept": "In this town, your phone battery percentage equals your remaining lifespan. Jax rushes through the mall looking for a charger, but public outlets drain time from whoever plugs in.",
+    "twist": "Jax plugs into the mayor's private charger, restoring his battery to 100% while reducing the corrupt mayor's phone to zero.",
+    "inspired_by_pattern": "Sci-fi countdown stakes paired with direct resource transfer karma.",
+    "added_at": "2026-12-23T13:14:12Z",
+    "used": false
+  },
+  {
+    "title": "In This Town Whispering Is Illegal 🤫 #Shorts",
+    "target_sec": 42,
+    "hook": "In this city, whispering triggers instant lasers.",
+    "concept": "Drones instantly eliminate anyone who speaks below eighty decibels. Trapped inside the library, Leo must deliver an emergency warning without dropping his voice.",
+    "twist": "Leo screams the secret code through a megaphone at top volume, overloading the audio sensors and crashing every drone in town.",
+    "inspired_by_pattern": "A Quiet Place style sensory-inversion rule with high tension.",
+    "added_at": "2026-12-23T13:14:12Z",
+    "used": false
+  },
+  {
+    "title": "Everyone Has a Price Tag Above 🏷️ #Shorts",
+    "target_sec": 40,
+    "hook": "My overhead price tag just dropped to zero.",
+    "concept": "Floating price tags above citizens dictate their social class, and police arrest anyone marked under ten dollars. Maya watches her value plummet after picking up a stolen cookie.",
+    "twist": "She secretly drops the cookie into the chief of police's pocket, dropping his price tag to zero right in front of his officers.",
+    "inspired_by_pattern": "Death Note / Squid Game social value hierarchy system.",
+    "added_at": "2026-12-23T13:14:12Z",
+    "used": false
+  },
+  {
+    "title": "Every Step Makes You Age Faster ⏳ #Shorts",
+    "target_sec": 44,
+    "hook": "I only have fifty steps left today.",
+    "concept": "Walking inside the school hall ages citizens by one year per step. Max climbs across lockers and desks to escape without taking a single step.",
+    "twist": "He reaches the exit door unscathed, only to find the door lock requires a fifty-step foot pedal to open.",
+    "inspired_by_pattern": "Physical puzzle escape-room dynamic with forced dilemma.",
+    "added_at": "2026-12-23T13:14:12Z",
+    "used": false
+  },
+  {
+    "title": "Taking Photos Erases Your Memories 📸 #Shorts",
+    "target_sec": 36,
+    "hook": "This camera deletes memories of your past.",
+    "concept": "A corrupt bully uses a security camera that deletes one year of memory per flash on his victims. He corners Mark near the police station.",
+    "twist": "Mark holds up his shiny phone screen, reflecting the flash back at the bully and making him forget who he is.",
+    "inspired_by_pattern": "Prop-driven psychological weapon outsmarting.",
+    "added_at": "2026-12-23T13:14:12Z",
+    "used": false
+  },
+  {
+    "title": "Your Shadow Can Move Without You 👤 #Shorts",
+    "target_sec": 39,
+    "hook": "My shadow just walked away from me.",
+    "concept": "At midnight on the rooftop, shadows untether from citizens and attempt to push their owners off the edge. Jax is chased by his own dark silhouette.",
+    "twist": "Jax turns on a high-powered spotlight directly above his head, compressing his shadow into an immobile pinprick beneath his boots.",
+    "inspired_by_pattern": "Sci-fi anomaly thriller with clever environmental logic defeat.",
+    "added_at": "2026-12-23T13:14:12Z",
     "used": false
   }
 ]
