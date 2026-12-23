@@ -150,21 +150,31 @@ def _draw_kinetic(img, text, t, t0, active_idx, is_power=False):
     """Draw 1-3 word CapCut/Shorts viral chunk with active word popped & highlighted."""
     W, H = img.size
     st = STYLES["kinetic"]
+    is_landscape = W > H
     words = [w for w in text.split(" ") if w]
     if not words:
         return
     k = max(0.0, (t - t0) * 30.0)
-    if k < 2.0:
-        act_scale = 0.85 + 0.35 * (k / 2.0)
-    elif k < 4.0:
-        act_scale = 1.20 - 0.06 * ((k - 2.0) / 2.0)
+    if is_landscape:
+        # Subtle cinema bottom subtitles for 16:9 Long Films (never block the scene!)
+        act_scale = 1.06 if k >= 2.0 else (1.0 + 0.06 * (k / 2.0))
+        cap_base = min(st["cap"] * W, H * 0.046)
+        sw_norm = max(2, int(round(cap_base * 0.11)))
+        sw_act = max(2, int(round(cap_base * 0.11 * act_scale)))
+        y_pos = H * 0.90
     else:
-        act_scale = 1.14
-    cap_base = st["cap"] * W
+        if k < 2.0:
+            act_scale = 0.85 + 0.35 * (k / 2.0)
+        elif k < 4.0:
+            act_scale = 1.20 - 0.06 * ((k - 2.0) / 2.0)
+        else:
+            act_scale = 1.14
+        cap_base = st["cap"] * W
+        sw_norm = max(2, int(round(st["stroke"] * W)))
+        sw_act = max(2, int(round(st["stroke"] * W * act_scale)))
+        y_pos = st["base"] * H
     f_norm = _font("kinetic", round(cap_base * 4) / 4)
     f_act = _font("kinetic", round(cap_base * act_scale * 4) / 4)
-    sw_norm = max(2, int(round(st["stroke"] * W)))
-    sw_act = max(2, int(round(st["stroke"] * W * act_scale)))
     space_w = f_norm.getlength(" ") * 0.95
     widths = [
         (f_act if idx == active_idx else f_norm).getlength(w)
@@ -182,7 +192,7 @@ def _draw_kinetic(img, text, t, t0, active_idx, is_power=False):
             for idx, w in enumerate(words)
         ]
         total_w = sum(widths) + space_w * max(0, len(words) - 1)
-    y = st["base"] * H
+    y = y_pos
     x = (W - total_w) / 2.0
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
     sd = ImageDraw.Draw(sh)
