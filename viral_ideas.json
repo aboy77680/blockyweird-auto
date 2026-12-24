@@ -89,56 +89,6 @@
     "used": true
   },
   {
-    "title": "Every Shadow You Touch Steals Time 👥 #Shorts",
-    "target_sec": 42,
-    "hook": "Step on a shadow, lose one year.",
-    "concept": "In the crowded school hall, stepping on any shadow drains your lifespan directly into the shadow's owner. Finn parkours across lockers and desks to reach the exit without touching a single shadow.",
-    "twist": "He leaps onto the shadow of a statue thinking it has no owner, only to instantly age into stone himself.",
-    "inspired_by_pattern": "Floor-is-lava suspense rule with movie-recap visual tension.",
-    "added_at": "2026-12-22T22:48:55Z",
-    "used": false
-  },
-  {
-    "title": "This Camera Erases Evil Citizens 📸 #Shorts",
-    "target_sec": 40,
-    "hook": "Snap a bully, delete their life.",
-    "concept": "Finn discovers an abandoned camera at the police station that instantly vaporizes anyone caught committing a crime on lens. He uses it to eliminate city criminals and clear out the hallway bullies.",
-    "twist": "While taking a proud victory selfie in front of the jail mirror, the flash goes off and deletes his own reflection.",
-    "inspired_by_pattern": "Death Note deletion thriller trope with swift ironic karma.",
-    "added_at": "2026-12-22T22:48:55Z",
-    "used": false
-  },
-  {
-    "title": "The Last Person Alive Wins Everything 🏆 #Shorts",
-    "target_sec": 44,
-    "hook": "When the bell rings, eliminate everyone.",
-    "concept": "A futuristic laser grid locks down the school hall, trapping students in an escape game where only one survivor can exit before the countdown hits zero.",
-    "twist": "Finn tricks the biggest bully into stepping through the exit door first, only for the system to declare the winner must stay locked inside forever.",
-    "inspired_by_pattern": "Squid Game room-escape survival elimination loop.",
-    "added_at": "2026-12-22T22:48:55Z",
-    "used": false
-  },
-  {
-    "title": "Your Homework Grade Controls Gravity 📝 #Shorts",
-    "target_sec": 39,
-    "hook": "Fail this test and fall upward.",
-    "concept": "In a corrupt futuristic high school, receiving an F inverts your personal gravity, launching failing students into the sky. Finn gets an F and has to cling to heavy radiator hand props to avoid floating away.",
-    "twist": "He forcefully swaps his failing homework paper with the principal's file, sending the principal flying into the clouds instead.",
-    "inspired_by_pattern": "Sci-fi high school dystopian rule with clever loophole payback.",
-    "added_at": "2026-12-22T22:48:55Z",
-    "used": false
-  },
-  {
-    "title": "Holding Soda Makes You Invisible 🥤 #Shorts",
-    "target_sec": 37,
-    "hook": "One sip and nobody sees you.",
-    "concept": "A rogue lab soda can turns the holder completely invisible as long as they do not spill a drop. Finn sneaks past strict guards in the police station to break out his innocent father.",
-    "twist": "His father triumphantly grabs the soda and takes a huge gulp, burping loudly right in front of the chief of police.",
-    "inspired_by_pattern": "High-stakes stealth heist recap with immediate comedy payoff.",
-    "added_at": "2026-12-22T22:48:55Z",
-    "used": false
-  },
-  {
     "title": "Whistling Spawns The Town Sheriff 🤠 #Shorts",
     "target_sec": 38,
     "hook": "Don't emit sound above five decibels today!",
@@ -376,6 +326,66 @@
     "twist": "He tries to use his power to save a falling soda, but he accidentally blinks and falls with it.",
     "inspired_by_pattern": "Curiosity gap involving a superhuman trade-off.",
     "added_at": "2026-12-24T05:05:19Z",
+    "used": false
+  },
+  {
+    "title": "Your Rewind Button Erases One Memory ⏪ #Shorts",
+    "target_sec": 38,
+    "hook": "Every time you hit rewind, a memory vanishes.",
+    "concept": "Jax finds a remote that rewinds time 10 seconds, but each click permanently erases a personal memory. He rewinds stepping on a trap in the mall, then rewinds getting caught by police, but notices his mind becoming completely blank.",
+    "twist": "He rewinds his final arrest to escape, but forgets he is a wanted criminal and walks directly back into the chief of police's office.",
+    "inspired_by_pattern": "Uses a consequence-driven item with a permanent threshold loss, keeping viewers locked in to see how far the main character will trade his identity.",
+    "added_at": "2026-12-24T13:22:02Z",
+    "used": false
+  },
+  {
+    "title": "In This Town, Your Voice Leaves Footprints 👣 #Shorts",
+    "target_sec": 40,
+    "hook": "Whatever you speak physically appears beneath your feet.",
+    "concept": "In Bloxtown, spoken words materialize as solid glowing structures under your boots. Jax must escape rooftop guards by whispering tiny single letters to build a stealth path across buildings, but yelling causes massive text blocks to spawn.",
+    "twist": "Jax screams the word 'FREEDOM' to drop onto his getaway car, but the giant heavy letters fall and crush his vehicle.",
+    "inspired_by_pattern": "High-stakes world-rule survival where sound directly alters the 3D physics of the map.",
+    "added_at": "2026-12-24T13:22:02Z",
+    "used": false
+  },
+  {
+    "title": "Every Homework Page You Rip Destroys Reality 📝 #Shorts",
+    "target_sec": 42,
+    "hook": "Ripping this notebook erases whatever is written inside.",
+    "concept": "Jax discovers tearing out a page from his homework notebook completely erases that physical object from the world. He rips the detention wall to escape, then erases a police cruiser chasing him through the park.",
+    "twist": "Trying to clear his criminal record, he tears out a page labeled 'My Entire Story' and immediately disintegrates into thin air.",
+    "inspired_by_pattern": "Leverages the high visual shock value of object deletion combined with a Death Note-style escalation curve.",
+    "added_at": "2026-12-24T13:22:02Z",
+    "used": false
+  },
+  {
+    "title": "Your Pizza Slices Trade Your Body Parts 🍕 #Shorts",
+    "target_sec": 36,
+    "hook": "Eating a slice trades a piece of you.",
+    "concept": "A cursed pizza box grants $1,000 per slice eaten, but turns a random body part into fragile clear glass. Jax eats slice one to buy a super sports car, and slice two to escape jail, turning both arms into crystal.",
+    "twist": "He eats the final slice to buy the city rooftop, but his hands shatter on the glass steering wheel as he takes a sharp corner.",
+    "inspired_by_pattern": "Plays on body-alteration trade-off rules where greedy decisions lead to rapid physical breakdown.",
+    "added_at": "2026-12-24T13:22:02Z",
+    "used": false
+  },
+  {
+    "title": "In This Town, Camera Flashes Freeze Time 📸 #Shorts",
+    "target_sec": 44,
+    "hook": "Taking a photo freezes everyone inside the frame.",
+    "concept": "Jax uses his phone camera flash to freeze officers mid-chase across the school hall and mall. He walks past statues of frozen guards, grabbing loot while time stands completely still inside his viewfinder.",
+    "twist": "He turns the camera around to snap a celebratory selfie, instantly freezing himself forever in front of un-frozen police.",
+    "inspired_by_pattern": "Combines high-tension tactical escape mechanics with an instant-karma loop ending.",
+    "added_at": "2026-12-24T13:22:02Z",
+    "used": false
+  },
+  {
+    "title": "Everyone Lives Inside A Vending Machine 🥤 #Shorts",
+    "target_sec": 39,
+    "hook": "We live inside a giant soda machine.",
+    "concept": "The town lives on shelves stacked inside a mega vending machine, dropped down levels whenever giant coins drop from above. Jax tries to parkour up to row A1 to break out into the real world while dodging falling soda cans.",
+    "twist": "He hits the top exit flap, only to get dispensed straight into the police station holding cell below.",
+    "inspired_by_pattern": "Taps into 'Isolated Micro-Environment' viral Shorts where characters must navigate bizarre spatial constraints.",
+    "added_at": "2026-12-24T13:22:02Z",
     "used": false
   }
 ]
