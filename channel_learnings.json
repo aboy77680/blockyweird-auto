@@ -55,10 +55,28 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2026-12-23T20:54:21Z"
+    },
+    {
+      "id": "9fCa4wDPQMU",
+      "title": "Your Heartbeat Controls The City 💓 #Shorts",
+      "hook": "Keep your pulse under eighty or bunker explodes!",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2026-12-24T11:59:00Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
+      "hook": "Never step on another person shadow!",
+      "views": 0
+    },
+    {
+      "title": "Standing In Shadows Means Instant Arrest 🚨 #Shorts",
+      "hook": "Never step into the dark city shadows!",
+      "views": 0
+    },
     {
       "title": "Your Phone Battery Picks Your Sentence 📱 #Shorts",
       "hook": "Your phone battery percentage is your prison sentence!",
@@ -75,5 +93,5 @@
       "views": 0
     }
   ],
-  "updated_at": "2026-12-23T20:54:21Z"
+  "updated_at": "2026-12-24T11:59:00Z"
 }
