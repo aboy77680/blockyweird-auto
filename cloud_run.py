@@ -1638,12 +1638,11 @@ def _render_3d_thumb_cutout(clip_path, avatar_name, pose_name="shock"):
     baked, joint_order = th.bake(spec)
     out_dir = os.path.join(clip_path, "thumb_3d")
     os.makedirs(out_dir, exist_ok=True)
-    use_gpu_thumb = os.environ.get("BLENDER_GPU_MODE") == "1"
     job = {
         "out": out_dir,
         "res": 720,
-        "samples": 12 if use_gpu_thumb else 8,
-        "engine": "cycles" if use_gpu_thumb else "eevee",
+        "samples": 8,
+        "engine": "eevee",
         "joint_order": joint_order,
         "chars": {"hero": baked["hero"]},
         "views": ["close", "full"],
@@ -2508,17 +2507,10 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
 
-        # Auto-upgrade to Full HD raytraced EEVEE when running on Kaggle T4 GPU (`BLENDER_GPU_MODE=1`)
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
-        use_gpu = os.environ.get("BLENDER_GPU_MODE") == "1"
-        if use_gpu:
-            res_arg = "1280x720" if is_film else "720x1280"
-            samples_arg = "8" if is_film else "8"
-            qual_arg = "final"
-        else:
-            res_arg = "960x540" if is_film else "720x1280"
-            samples_arg = "6" if is_film else "12"
-            qual_arg = "preview"
+        res_arg = "960x540" if is_film else "720x1280"
+        samples_arg = "6" if is_film else "12"
+        qual_arg = "preview"
         run_cmd(
             [py_bin, render_script, clip_path, "--res", res_arg, "--samples", samples_arg, "--quality", qual_arg, "--jobs", "2"],
             cwd=BLOXTOWN_DIR,

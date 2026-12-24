@@ -57,89 +57,7 @@ LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-USE_CYCLES_GPU = os.environ.get("BLENDER_GPU_MODE") == "1" and os.environ.get("BLENDER_USE_EEVEE") != "1"
-
-
-def _setup_cycles_gpu():
-    """Activate NVIDIA OptiX (RT cores) / CUDA GPU for fast stylized Cycles on Tesla T4.
-    Pins each parallel SEG worker to its own GPU when multiple GPUs are present."""
-    scene.render.engine = "CYCLES"
-    cy = scene.cycles
-    cy.device = "GPU"
-    activated = []
-    active_backend = ""
-    try:
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-        for backend in ("OPTIX", "CUDA"):
-            try:
-                prefs.compute_device_type = backend
-                prefs.get_devices()
-                gpu_devs = [d for d in prefs.devices if d.type == backend]
-                if gpu_devs:
-                    seg_env = os.environ.get("SEG", "").strip()
-                    if seg_env.isdigit() and len(gpu_devs) > 1:
-                        pick = int(seg_env) % len(gpu_devs)
-                        target_dev = gpu_devs[pick]
-                        for d in prefs.devices:
-                            d.use = (d is target_dev)
-                        activated = [f"{backend}[gpu{pick}]:{target_dev.name}"]
-                    else:
-                        for d in prefs.devices:
-                            d.use = (d.type == backend)
-                        activated = [f"{backend}:{d.name}" for d in gpu_devs]
-                    active_backend = backend
-                    break
-            except Exception:
-                continue
-    except Exception as exc:
-        print(f"[cycles-gpu] device setup notice: {exc}", flush=True)
-    if not activated:
-        raise RuntimeError(
-            "[cycles-gpu] FATAL: No OPTIX/CUDA GPU detected in Blender! "
-            "Refusing to silently fall back to ultra-slow CPU Cycles."
-        )
-    print(f"[cycles-gpu] Active GPUs: {', '.join(activated)}", flush=True)
-    cy.samples = SAMPLES
-    cy.use_adaptive_sampling = True
-    cy.adaptive_threshold = 0.05
-    cy.max_bounces = 2
-    cy.diffuse_bounces = 1
-    cy.glossy_bounces = 1
-    cy.transmission_bounces = 1
-    cy.transparent_max_bounces = 2
-    cy.volume_bounces = 0
-    cy.sample_clamp_direct = 8.0
-    cy.sample_clamp_indirect = 4.0
-    # Disable Light Tree (emissive signs/haze cause massive slowdown with it in Cycles 4.0)
-    for attr, val in (("use_light_tree", False), ("use_auto_tile", False), ("tile_size", 2048),
-                      ("caustics_reflective", False), ("caustics_refractive", False)):
-        try:
-            setattr(cy, attr, val)
-        except Exception:
-            pass
-    # Prefer OptiX GPU denoiser when OptiX is active (never stall on CPU OIDN per frame)
-    if active_backend == "OPTIX":
-        try:
-            cy.use_denoising = True
-            cy.denoiser = "OPTIX"
-        except Exception:
-            cy.use_denoising = False
-    else:
-        cy.use_denoising = False
-    try:
-        scene.render.use_persistent_data = True
-    except Exception:
-        pass
-    try:
-        scene.render.threads_mode = "AUTO"
-    except Exception:
-        pass
-
-
-if USE_CYCLES_GPU:
-    _setup_cycles_gpu()
-else:
-    scene.render.engine = "BLENDER_EEVEE"
+scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.fps = data["fps"]
@@ -193,9 +111,7 @@ cam.rotation_mode = "QUATERNION"
 SET = bsets.build(SET_NAME, scene, LOOK)
 for p in data.get("props", []):
     bsets.prop(p, data["fps"])
-if not USE_CYCLES_GPU:
-    # Skip per-material ShaderNodeEmission distance haze in Cycles GPU (massive speedup)
-    bsets.finish(LOOK)
+bsets.finish(LOOK)
 
 # ------------------------------------------------------------------ actors
 rigs = {}

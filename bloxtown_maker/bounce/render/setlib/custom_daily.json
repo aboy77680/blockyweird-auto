@@ -1,0 +1,20 @@
+{
+  "use": "custom scene: night",
+  "look": "night",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [
+    -12,
+    -5,
+    12,
+    6
+  ],
+  "lanes": [],
+  "spots": [
+    [
+      0,
+      -6.5,
+      0
+    ]
+  ]
+}
