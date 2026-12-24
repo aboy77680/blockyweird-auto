@@ -1,0 +1,47 @@
+name: BlockyWeird Kaggle T4 GPU Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Video mode to render on Kaggle T4 GPU'
+        required: true
+        default: 'short'
+        type: choice
+        options:
+          - short
+          - film
+
+jobs:
+  trigger-kaggle-gpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Kaggle CLI
+        run: pip install -q kaggle
+
+      - name: Configure Kaggle credentials & push GPU kernel
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          RUN_MODE: ${{ inputs.mode || 'short' }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "ERROR: Missing KAGGLE_USERNAME or KAGGLE_KEY in GitHub Secrets!"
+            exit 1
+          fi
+          mkdir -p ~/.kaggle
+          python -c "import json, os; json.dump({'username': os.environ['KAGGLE_USERNAME'], 'key': os.environ['KAGGLE_KEY']}, open(os.path.expanduser('~/.kaggle/kaggle.json'), 'w'))"
+          chmod 600 ~/.kaggle/kaggle.json
+          python -c "import json, os; p='kaggle_render/kernel-metadata.json'; d=json.load(open(p)); d['id']=os.environ['KAGGLE_USERNAME']+'/blockyweird-gpu-worker'; json.dump(d, open(p,'w'), indent=2)"
+          kaggle kernels push -p kaggle_render
+          echo "Triggered Kaggle T4 GPU worker successfully! Check: https://www.kaggle.com/code/${KAGGLE_USERNAME}/blockyweird-gpu-worker"
