@@ -1470,8 +1470,51 @@ def build_custom_blender_set(raw_story):
             '    B.box((0.95, -9.35, 9.25), (0.85, 0.2, 0.5), eye_m)',
             '    B.box((0.0, -10.7, 10.6), (4.2, 1.0, 0.5), acc_m)',
         ]
+    # Optional Sketchfab CC0/CC-BY low-poly GLB hero prop auto-import (when SKETCHFAB_API_TOKEN is set)
+    sf_glb_path = None
+    try:
+        tools_dir_sf = os.path.join(BLOXTOWN_DIR, "tools")
+        if tools_dir_sf not in sys.path:
+            sys.path.insert(0, tools_dir_sf)
+        import sketchfab_fetch as _sf
+        _sf_kw, _sf_query = _sf.pick_query_for_story(story_blob)
+        sf_glb_path = _sf.fetch_model_glb(_sf_query, cache_name=_sf_kw)
+    except Exception as _sf_exc:
+        print(f"Sketchfab hero prop skipped safely: {_sf_exc}", flush=True)
+
     py_lines += [
         '    B.build()',
+        '    # Optional Sketchfab CC0/CC-BY low-poly GLB hero prop (auto-scaled & grounded)',
+    ]
+    if sf_glb_path:
+        py_lines += [
+            '    try:',
+            '        import bpy as _sf_bpy',
+            '        from mathutils import Vector as _SFV',
+            '        _before = set(_sf_bpy.data.objects)',
+            f'        _sf_bpy.ops.import_scene.gltf(filepath={sf_glb_path!r})',
+            '        _added = [o for o in _sf_bpy.data.objects if o not in _before]',
+            '        _roots = [o for o in _added if o.parent not in _added]',
+            '        _meshes = [o for o in _added if o.type == "MESH"]',
+            '        if _meshes and _roots:',
+            '            _xs, _ys, _zs = [], [], []',
+            '            for _m in _meshes:',
+            '                for _c in _m.bound_box:',
+            '                    _w = _m.matrix_world @ _SFV(_c)',
+            '                    _xs.append(_w.x); _ys.append(_w.y); _zs.append(_w.z)',
+            '            _span = max(max(_xs) - min(_xs), max(_ys) - min(_ys), max(_zs) - min(_zs), 1e-3)',
+            '            _sc = 6.5 / _span',
+            '            _cx = 0.5 * (min(_xs) + max(_xs)); _cy = 0.5 * (min(_ys) + max(_ys)); _minz = min(_zs)',
+            '            _grp = _sf_bpy.data.objects.new("sf_hero_root", None)',
+            '            _sf_bpy.context.scene.collection.objects.link(_grp)',
+            '            for _r in _roots:',
+            '                _r.parent = _grp',
+            '            _grp.scale = (_sc, _sc, _sc)',
+            '            _grp.location = (-_cx * _sc, -9.8 - _cy * _sc, -_minz * _sc)',
+            '    except Exception as _e:',
+            '        print("Sketchfab GLB import skipped:", _e)',
+        ]
+    py_lines += [
         '    # Practical 3-point colored lighting so characters match the background mood even in preview EEVEE',
         '    import bpy as _bpy',
         f'    _acc_hex = {accent_col!r}.lstrip("#")',
