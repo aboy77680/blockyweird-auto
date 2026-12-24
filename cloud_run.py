@@ -1400,9 +1400,8 @@ def build_custom_blender_set(raw_story):
             '    BO.build()',
         ]
     py_lines.append('    B = Batch("cd_props")')
-    for idx, (px, py, pz, sx, sy, sz_h, col, yaw, emit) in enumerate(structs):
-        m_expr = f'emit_mat("cd_em_{idx}", {col!r}, 2.0)' if emit else f'mat("cd_m_{idx}", {col!r}, 0.55)'
-        py_lines.append(f'    B.box(({px}, {py}, {pz}), ({sx}, {sy}, {sz_h}), {m_expr}, {yaw})')
+    # Skip raw solid-color placeholder boxes (they look like flat red/purple/cyan blocks next to actors).
+    # Only keep the architectural shell, Poly Haven PBR textures, Sketchfab GLB hero prop, and kitbashed prefab.
     sign_z = 9.2 if indoor else 7.6
     # Clean floating white 3D title text only (no black backing box or red outline)
     # Procedural multi-part 3D Story Hero Prefab matched to the story's theme (zero-cost Blender kitbashing)
@@ -2318,16 +2317,21 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         beats_out.append(b_out)
 
     if custom_set_name and beats_out:
-        # Only assign custom_daily to beats that don't name a specific built location (never overwrite jail/police/mall/hall!)
+        # Cap custom_daily to at most 2 beats so the Short NEVER gets trapped in one room!
         locked_kws = ("jail", "cell", "prison", "police", "station", "precinct", "locker", "hallway",
                       "school hall", "cafeteria", "bedroom", "mall", "food court", "doctor", "clinic", "beach", "playground")
-        cd_count = sum(1 for b in beats_out if b.get("set") == custom_set_name)
+        rotate_pool = ["school_hall", "mall", "park", "cafeteria", "police_station", "school_front"]
+        cd_indices = [i for i, b in enumerate(beats_out) if b.get("set") == custom_set_name]
+        for extra_i in cd_indices[2:]:
+            rep = rotate_pool[(extra_i // 2) % len(rotate_pool)]
+            beats_out[extra_i]["set"] = rep
+        cd_count = min(2, len(cd_indices))
         for idx_b, b_item in enumerate(beats_out):
             if cd_count >= 2:
                 break
             if b_item.get("set") == custom_set_name:
                 continue
-            if idx_b in (0, 1, 2) and not any(kw in b_item.get("text", "").lower() for kw in locked_kws):
+            if idx_b in (0, 1) and not any(kw in b_item.get("text", "").lower() for kw in locked_kws):
                 b_item["set"] = custom_set_name
                 b_item.pop("look", None)
                 cd_count += 1

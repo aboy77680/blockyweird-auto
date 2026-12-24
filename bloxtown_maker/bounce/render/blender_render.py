@@ -415,12 +415,12 @@ def face_image(fname):
         hd_dir = os.path.join(os.path.dirname(FACES), "faces_hd")
         p_hd = os.path.join(hd_dir, fname + ".png")
         p = os.path.join(FACES, fname + ".png")
-        # Prefer calibrated Bloxtown faces for core names; fall back to real HD Roblox faces
-        # (and allow USE_HD_FACES=1 to prefer the full Roblox HD Faces pack for all emotions).
-        prefer_hd = os.environ.get("USE_HD_FACES") == "1"
-        chosen = (p_hd if (prefer_hd and os.path.exists(p_hd)) else
-                  p if os.path.exists(p) else
-                  p_hd if os.path.exists(p_hd) else None)
+        # Prefer the real Roblox HD Faces pack by default; fall back to calibrated Bloxtown faces
+        # for emotions not yet in faces_hd (set USE_LEGACY_FACES=1 to force old faces).
+        use_legacy = os.environ.get("USE_LEGACY_FACES") == "1"
+        chosen = (p if (use_legacy and os.path.exists(p)) else
+                  p_hd if os.path.exists(p_hd) else
+                  p if os.path.exists(p) else None)
         face_imgs[fname] = bpy.data.images.load(chosen, check_existing=True) if chosen else None
     return face_imgs[fname]
 
