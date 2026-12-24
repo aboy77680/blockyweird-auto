@@ -49,8 +49,27 @@ def main():
     load_kaggle_secrets()
 
     sh("nvidia-smi || true")
-    sh("apt-get update -qq && apt-get install -y -qq ffmpeg blender xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 python3-numpy python3-pil")
+    # System libs only (official Blender tarball below includes precompiled NVIDIA CUDA/OptiX kernels for Tesla T4;
+    # Ubuntu's apt-get blender package is famously missing CUDA kernels and falls back to slow CPU rendering!)
+    sh("apt-get update -qq && apt-get install -y -qq ffmpeg curl xz-utils libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6 python3-numpy python3-pil")
+
+    blender_dir = "/opt/blender"
+    blender_bin = f"{blender_dir}/blender"
+    if not os.path.exists(blender_bin):
+        sh(
+            f"rm -rf {blender_dir} && mkdir -p {blender_dir} && "
+            f"curl -sL https://download.blender.org/release/Blender4.0/blender-4.0.2-linux-x64.tar.xz | "
+            f"tar -xJ --strip-components=1 -C {blender_dir} && "
+            f"ln -sf {blender_bin} /usr/local/bin/blender"
+        )
     sh("blender --version")
+    sh(
+        'blender -b --python-expr "import bpy; p=bpy.context.preferences.addons[\'cycles\'].preferences; '
+        'p.compute_device_type=\'CUDA\'; p.get_devices(); '
+        'devs=[(d.name, d.type) for d in p.devices]; '
+        'print(\'CYCLES_CUDA_DEVS:\', devs); '
+        'import sys; sys.exit(0 if any(t==\'CUDA\' for _,t in devs) else 1)"'
+    )
 
     work_dir = "/kaggle/working/blockyweird-auto"
     gh_tok = os.environ.get("GITHUB_TOKEN", "").strip()

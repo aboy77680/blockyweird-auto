@@ -93,10 +93,11 @@ def _setup_cycles_gpu():
     except Exception as exc:
         print(f"[cycles-gpu] device setup notice: {exc}", flush=True)
     if not activated:
-        print("[cycles-gpu] WARNING: no CUDA/OPTIX GPU found, falling back to CPU Cycles", flush=True)
-        cy.device = "CPU"
-    else:
-        print(f"[cycles-gpu] Active GPUs: {', '.join(activated)}", flush=True)
+        raise RuntimeError(
+            "[cycles-gpu] FATAL: No CUDA/OPTIX GPU detected in Blender! "
+            "Refusing to silently fall back to ultra-slow CPU Cycles."
+        )
+    print(f"[cycles-gpu] Active GPUs: {', '.join(activated)}", flush=True)
     cy.samples = SAMPLES
     cy.use_adaptive_sampling = True
     cy.adaptive_threshold = 0.03
