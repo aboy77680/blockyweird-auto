@@ -89,36 +89,6 @@
     "used": true
   },
   {
-    "title": "Whistling Spawns The Town Sheriff 🤠 #Shorts",
-    "target_sec": 38,
-    "hook": "Don't emit sound above five decibels today!",
-    "concept": "Finn accidentally drops his heavy homework folder in the silent school hall, triggering a citywide noise warning meter. Panicking, his phone suddenly rings at maximum volume, instantly summoning security officers to his exact coordinates.",
-    "twist": "Finn leaps into a jail cell to hide in pitch silence, only for his stomach to rumble loudly inside the vault.",
-    "inspired_by_pattern": "Uses A Quiet Place style sound-sensory stakes within a 38s window for rapid tension build.",
-    "added_at": "2026-12-23T04:58:45Z",
-    "used": false
-  },
-  {
-    "title": "Taking Pictures Swaps Your Location 📸 #Shorts",
-    "target_sec": 42,
-    "hook": "Taking a picture instantly teleports your body!",
-    "concept": "Finn snaps a photo of a school bully to report him, but pressing the shutter instantly teleports Finn inside a locked police station cell. Desperate to escape, he takes a photo of a guard's phone through the bars, accidentally swapping places onto the rooftop.",
-    "twist": "He takes one final snap to reach total safety, landing back directly in front of the enraged bully.",
-    "inspired_by_pattern": "Leverages movie-explain camera mechanics that loop back to the initial conflict.",
-    "added_at": "2026-12-23T04:58:45Z",
-    "used": false
-  },
-  {
-    "title": "Every Lie Dims Your Phone Screen 📱 #Shorts",
-    "target_sec": 37,
-    "hook": "Lying dims your smartphone screen forever!",
-    "concept": "Finn lies to his teacher about his missing assignment, causing his phone screen to dim by 50 percent instantly. Forced to navigate through a dark mall using his phone light, he lies to an officer, blacking out his screen completely.",
-    "twist": "He confesses all his secrets publicly to restore brightness, causing his screen to flash so bright it blinds him.",
-    "inspired_by_pattern": "Applies a high-stakes visual consequence tied to an everyday object for high retention.",
-    "added_at": "2026-12-23T04:58:45Z",
-    "used": false
-  },
-  {
     "title": "In This Town Trash Equals Cash 💸 #Shorts",
     "target_sec": 40,
     "hook": "Throwing away trash instantly generates pure cash!",
@@ -127,16 +97,6 @@
     "inspired_by_pattern": "Exploits an instant gratification curse trope optimized for a 40s pacing curve.",
     "added_at": "2026-12-23T04:58:45Z",
     "used": true
-  },
-  {
-    "title": "Never Look Direct Into Security Cameras 🎥 #Shorts",
-    "target_sec": 39,
-    "hook": "Looking at security cameras freezes your motion!",
-    "concept": "A town initiative freezes anyone caught staring into security lenses. Finn attempts to navigate through the high-security police station by walking backward with a pizza slice to cover his eyes.",
-    "twist": "He stumbles backward straight into the Chief's office, landing face-to-face with the main security monitor wall.",
-    "inspired_by_pattern": "Combines physical constraint suspense with a fast-paced ironic ending.",
-    "added_at": "2026-12-23T04:58:45Z",
-    "used": false
   },
   {
     "title": "Your Footsteps Create Instant Trapdoors 🕳️ #Shorts",
@@ -386,6 +346,66 @@
     "twist": "He hits the top exit flap, only to get dispensed straight into the police station holding cell below.",
     "inspired_by_pattern": "Taps into 'Isolated Micro-Environment' viral Shorts where characters must navigate bizarre spatial constraints.",
     "added_at": "2026-12-24T13:22:02Z",
+    "used": false
+  },
+  {
+    "title": "Your Phone Battery Dictates Your Room Size 📱 #Shorts",
+    "target_sec": 38,
+    "hook": "If battery hits zero, walls crush you!",
+    "concept": "In Bloxtown Jail, your cell floor space matches your phone's battery percentage. A greedy prisoner drains his phone watching videos down to 5%, shrinking his cell to a tight coffin.",
+    "twist": "He steals a guard's high-speed charger, expanding his room so violently that it pinches the guard against the outer hallway wall.",
+    "inspired_by_pattern": "Sci-fi countdown stakes paired with direct environmental consequence.",
+    "added_at": "2026-12-24T22:33:01Z",
+    "used": false
+  },
+  {
+    "title": "Unanswered Homework Erases Students At Midnight 📝 #Shorts",
+    "target_sec": 40,
+    "hook": "Unanswered homework questions erase you tonight!",
+    "concept": "In a dystopian school hall, every blank answer on a test physically erases part of the student's body at midnight. One unprepared student frantically copies answers from the top student's paper.",
+    "twist": "The top student intentionally wrote fake answers, triggering the auto-grader to erase the top student instead for academic dishonesty.",
+    "inspired_by_pattern": "School-setting survival rule with a betrayal karma resolution.",
+    "added_at": "2026-12-24T22:33:01Z",
+    "used": false
+  },
+  {
+    "title": "Eating Pizza Trades Your Oldest Memories 🍕 #Shorts",
+    "target_sec": 42,
+    "hook": "Every slice of pizza erases a memory!",
+    "concept": "Trapped in a sealed underground bunker, eating pizza slices instantly restores health bars but wipes one major life memory per slice. A injured survivor eats three slices to survive a gas trap.",
+    "twist": "He fully heals and reaches the exit keycard door, but completely forgets his partner's passcode and locks them both inside.",
+    "inspired_by_pattern": "High-stakes sacrifice dilemma with irreversible consequences.",
+    "added_at": "2026-12-24T22:33:01Z",
+    "used": false
+  },
+  {
+    "title": "Camera Flashes Stun The Mall Stalker 📸 #Shorts",
+    "target_sec": 37,
+    "hook": "Snap a photo before it catches you!",
+    "concept": "An invincible mechanical stalker haunts the rooftop mall and only moves when unlit. A survivor uses his phone camera flash to stun the chaser for 3 seconds per shot while sprinting toward the escape helicopter.",
+    "twist": "He reaches the final step with 1% battery left, takes the final flash shot, but accidentally had front-facing selfie mode turned on.",
+    "inspired_by_pattern": "Mechanic-driven survival thriller with comedic user-error climax.",
+    "added_at": "2026-12-24T22:33:01Z",
+    "used": false
+  },
+  {
+    "title": "Spilling Soda Reverses City Gravity Instantly 🥤 #Shorts",
+    "target_sec": 39,
+    "hook": "Drop a soda and sky becomes floor!",
+    "concept": "A futuristic city ordinance dictates that spilling soda reverses local gravity for ten seconds. A corrupt officer intentionally drops a can to launch a fleeing suspect into the open sky.",
+    "twist": "The suspect grabs a streetlamp handle while the officer's heavy steel handcuffs fall upward, knocking the officer skyward instead.",
+    "inspired_by_pattern": "Physics-manipulation rule with instant tactical counter-play.",
+    "added_at": "2026-12-24T22:33:01Z",
+    "used": false
+  },
+  {
+    "title": "Eating Cookies Gives Deadly Super Speed 🍪 #Shorts",
+    "target_sec": 41,
+    "hook": "Eat a cookie for extreme super speed!",
+    "concept": "Players in a laser-grid elimination arena discover eating a cookie grants 10x movement speed for 5 seconds. A player hoards three cookies to blitz past all laser obstacles right before the door closes.",
+    "twist": "He eats all three at once to guarantee first place, but moves so fast he overshoots the finish platform straight into the hazard abyss.",
+    "inspired_by_pattern": "Risk-versus-reward mechanic escalating into overconfidence failure.",
+    "added_at": "2026-12-24T22:33:01Z",
     "used": false
   }
 ]
