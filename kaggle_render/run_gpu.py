@@ -11,11 +11,12 @@ import subprocess
 import sys
 
 
-def sh(cmd, cwd=None, env=None):
-    print(f">> {cmd}", flush=True)
+def sh(cmd, cwd=None, env=None, display_cmd=None):
+    shown = display_cmd if display_cmd is not None else cmd
+    print(f">> {shown}", flush=True)
     res = subprocess.run(cmd, shell=True, cwd=cwd, env=env)
     if res.returncode != 0:
-        raise RuntimeError(f"Command failed ({res.returncode}): {cmd}")
+        raise RuntimeError(f"Command failed ({res.returncode}): {shown}")
 
 
 def load_kaggle_secrets():
@@ -61,7 +62,10 @@ def main():
             if gh_tok
             else "https://github.com/aboy77680/blockyweird-auto.git"
         )
-        sh(f"git clone --depth 1 {repo_url} {work_dir}")
+        sh(
+            f"git clone --depth 1 {repo_url} {work_dir}",
+            display_cmd=f"git clone --depth 1 https://github.com/aboy77680/blockyweird-auto.git {work_dir}",
+        )
 
     sh(
         f"{sys.executable} -m pip install -q numpy scipy pillow opencv-python-headless soundfile "

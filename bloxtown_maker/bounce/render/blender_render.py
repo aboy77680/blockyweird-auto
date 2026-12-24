@@ -422,12 +422,19 @@ def face_image(fname):
 
 def build_compositor(lk):
     """Exposure -> bloom (glare) -> to sRGB -> saturation, contrast, lift -> back to linear.
-    Grading in display space matches Roblox ColorCorrection (contrast pivots on mid grey)."""
-    ng = bpy.data.node_groups.new("bounce_comp", "CompositorNodeTree")
-    try:
-        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    except Exception:
-        pass
+    Grading in display space matches Roblox ColorCorrection (contrast pivots on mid grey).
+    Supports both Blender 5.0+ (compositing_node_group) and Blender 4.x (scene.node_tree)."""
+    use_comp_group = hasattr(scene, "compositing_node_group")
+    if use_comp_group:
+        ng = bpy.data.node_groups.new("bounce_comp", "CompositorNodeTree")
+        try:
+            ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        except Exception:
+            pass
+    else:
+        scene.use_nodes = True
+        ng = scene.node_tree
+        ng.nodes.clear()
     N, L = ng.nodes, ng.links.new
     rl = N.new("CompositorNodeRLayers")
     cur = rl.outputs["Image"]
@@ -438,21 +445,36 @@ def build_compositor(lk):
         cur = ex.outputs["Image"]
     if lk.get("bloom"):
         g = N.new("CompositorNodeGlare")
-        g.inputs["Type"].default_value = "Bloom"
-        try:
-            g.inputs["Quality"].default_value = "High" if final else "Medium"
-        except Exception:
-            pass
-        g.inputs["Threshold"].default_value = lk.get("bloom_threshold", 0.9)
-        g.inputs["Smoothness"].default_value = 0.25
-        g.inputs["Strength"].default_value = lk["bloom"]
-        g.inputs["Size"].default_value = lk.get("bloom_size", 0.55)
+        if "Type" in g.inputs:
+            g.inputs["Type"].default_value = "Bloom"
+            try:
+                g.inputs["Quality"].default_value = "High" if final else "Medium"
+            except Exception:
+                pass
+            g.inputs["Threshold"].default_value = lk.get("bloom_threshold", 0.9)
+            g.inputs["Smoothness"].default_value = 0.25
+            g.inputs["Strength"].default_value = lk["bloom"]
+            g.inputs["Size"].default_value = lk.get("bloom_size", 0.55)
+        else:
+            # Blender 4.x Glare node uses direct properties
+            try:
+                g.glare_type = "FOG_GLOW"
+                g.quality = "HIGH" if final else "MEDIUM"
+                g.threshold = lk.get("bloom_threshold", 0.9)
+                g.size = max(1, min(9, int(round(lk.get("bloom_size", 0.55) * 10))))
+                g.mix = max(-1.0, min(1.0, -1.0 + float(lk["bloom"]) * 1.4))
+            except Exception:
+                pass
         L(cur, g.inputs["Image"])
         cur = g.outputs["Image"]
-    to = N.new("CompositorNodeConvertColorSpace")
-    to.from_color_space, to.to_color_space = "Linear Rec.709", "sRGB"
-    L(cur, to.inputs["Image"])
-    cur = to.outputs["Image"]
+    try:
+        to = N.new("CompositorNodeConvertColorSpace")
+        to.from_color_space, to.to_color_space = "Linear Rec.709", "sRGB"
+        L(cur, to.inputs["Image"])
+        cur = to.outputs["Image"]
+        did_colorspace = True
+    except Exception:
+        did_colorspace = False
     if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
         hs = N.new("CompositorNodeHueSat")
         hs.inputs["Saturation"].default_value = lk["sat"]
@@ -465,19 +487,39 @@ def build_compositor(lk):
         cur = bc.outputs["Image"]
     lift = lk.get("lift") or (0, 0, 0)
     if any(abs(v) > 1e-4 for v in lift):
-        mx = N.new("ShaderNodeMix")
-        mx.data_type = "RGBA"
-        mx.blend_type = "ADD"
-        mx.inputs[0].default_value = 1.0
-        L(cur, mx.inputs[6])
-        mx.inputs[7].default_value = (lift[0], lift[1], lift[2], 1.0)
-        cur = mx.outputs[2]
-    back = N.new("CompositorNodeConvertColorSpace")
-    back.from_color_space, back.to_color_space = "sRGB", "Linear Rec.709"
-    L(cur, back.inputs["Image"])
-    out = N.new("NodeGroupOutput")
-    L(back.outputs["Image"], out.inputs[0])
-    scene.compositing_node_group = ng
+        try:
+            if use_comp_group:
+                mx = N.new("ShaderNodeMix")
+                mx.data_type = "RGBA"
+                mx.blend_type = "ADD"
+                mx.inputs[0].default_value = 1.0
+                L(cur, mx.inputs[6])
+                mx.inputs[7].default_value = (lift[0], lift[1], lift[2], 1.0)
+                cur = mx.outputs[2]
+            else:
+                mx = N.new("CompositorNodeMixRGB")
+                mx.blend_type = "ADD"
+                mx.inputs[0].default_value = 1.0
+                L(cur, mx.inputs[1])
+                mx.inputs[2].default_value = (lift[0], lift[1], lift[2], 1.0)
+                cur = mx.outputs[0]
+        except Exception:
+            pass
+    if did_colorspace:
+        try:
+            back = N.new("CompositorNodeConvertColorSpace")
+            back.from_color_space, back.to_color_space = "sRGB", "Linear Rec.709"
+            L(cur, back.inputs["Image"])
+            cur = back.outputs["Image"]
+        except Exception:
+            pass
+    if use_comp_group:
+        out = N.new("NodeGroupOutput")
+        L(cur, out.inputs[0])
+        scene.compositing_node_group = ng
+    else:
+        out = N.new("CompositorNodeComposite")
+        L(cur, out.inputs["Image"])
     try:
         scene.render.use_compositing = True
     except Exception:
