@@ -61,22 +61,32 @@ USE_CYCLES_GPU = os.environ.get("BLENDER_GPU_MODE") == "1" and os.environ.get("B
 
 
 def _setup_cycles_gpu():
-    """Activate NVIDIA CUDA/OptiX GPU for Cycles on headless Linux (e.g. Kaggle Tesla T4)."""
+    """Activate NVIDIA CUDA/OptiX GPU for Cycles on headless Linux (e.g. Kaggle Tesla T4).
+    Prefers CUDA first (instant kernel start in Docker containers with zero OptiX compile stall),
+    and pins each parallel SEG worker to its own GPU when multiple GPUs are present."""
     scene.render.engine = "CYCLES"
     cy = scene.cycles
     cy.device = "GPU"
     activated = []
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
-        for backend in ("OPTIX", "CUDA"):
+        for backend in ("CUDA", "OPTIX"):
             try:
                 prefs.compute_device_type = backend
                 prefs.get_devices()
                 gpu_devs = [d for d in prefs.devices if d.type == backend]
                 if gpu_devs:
-                    for d in prefs.devices:
-                        d.use = (d.type == backend)
-                    activated = [f"{backend}:{d.name}" for d in gpu_devs]
+                    seg_env = os.environ.get("SEG", "").strip()
+                    if seg_env.isdigit() and len(gpu_devs) > 1:
+                        pick = int(seg_env) % len(gpu_devs)
+                        target_dev = gpu_devs[pick]
+                        for d in prefs.devices:
+                            d.use = (d is target_dev)
+                        activated = [f"{backend}[gpu{pick}]:{target_dev.name}"]
+                    else:
+                        for d in prefs.devices:
+                            d.use = (d.type == backend)
+                        activated = [f"{backend}:{d.name}" for d in gpu_devs]
                     break
             except Exception:
                 continue

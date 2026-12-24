@@ -1595,11 +1595,12 @@ def _render_3d_thumb_cutout(clip_path, avatar_name, pose_name="shock"):
     baked, joint_order = th.bake(spec)
     out_dir = os.path.join(clip_path, "thumb_3d")
     os.makedirs(out_dir, exist_ok=True)
+    use_gpu_thumb = os.environ.get("BLENDER_GPU_MODE") == "1"
     job = {
         "out": out_dir,
         "res": 720,
-        "samples": 8,
-        "engine": "eevee",
+        "samples": 16 if use_gpu_thumb else 8,
+        "engine": "cycles" if use_gpu_thumb else "eevee",
         "joint_order": joint_order,
         "chars": {"hero": baked["hero"]},
         "views": ["close", "full"],

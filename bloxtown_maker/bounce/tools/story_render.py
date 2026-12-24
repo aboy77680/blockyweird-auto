@@ -68,7 +68,7 @@ if not args.only_post:
                 if fn == 1 or fn - last_print >= 10:
                     last_print = fn
                     print(f"[seg {i} {story.SEGMENTS[i][0]}] {s[:80]}", flush=True)
-            elif "baked " in s or "RENDERED" in s or "Error" in s or "render failed" in s:
+            elif "baked " in s or "RENDERED" in s or "[cycles-gpu]" in s or "Error" in s or "render failed" in s:
                 print(f"[seg {i} {story.SEGMENTS[i][0]}] {s}", flush=True)
         proc.wait()
         full_out = "".join(out_lines)
