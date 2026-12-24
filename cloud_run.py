@@ -1599,7 +1599,7 @@ def _render_3d_thumb_cutout(clip_path, avatar_name, pose_name="shock"):
     job = {
         "out": out_dir,
         "res": 720,
-        "samples": 16 if use_gpu_thumb else 8,
+        "samples": 12 if use_gpu_thumb else 8,
         "engine": "cycles" if use_gpu_thumb else "eevee",
         "joint_order": joint_order,
         "chars": {"hero": baked["hero"]},
@@ -2469,8 +2469,8 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
         use_gpu = os.environ.get("BLENDER_GPU_MODE") == "1"
         if use_gpu:
-            res_arg = "1280x720" if is_film else "1080x1920"
-            samples_arg = "16" if is_film else "16"
+            res_arg = "1280x720" if is_film else "720x1280"
+            samples_arg = "8" if is_film else "8"
             qual_arg = "final"
         else:
             res_arg = "960x540" if is_film else "720x1280"
