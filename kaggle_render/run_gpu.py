@@ -64,11 +64,19 @@ def main():
         )
     sh("blender --version")
     sh(
-        'blender -b --python-expr "import bpy; p=bpy.context.preferences.addons[\'cycles\'].preferences; '
+        'blender -b --python-expr "import bpy, time; '
+        's=bpy.context.scene; s.render.engine=\'CYCLES\'; '
+        'p=bpy.context.preferences.addons[\'cycles\'].preferences; '
         'p.compute_device_type=\'CUDA\'; p.get_devices(); '
         'devs=[(d.name, d.type) for d in p.devices]; '
         'print(\'CYCLES_CUDA_DEVS:\', devs); '
-        'import sys; sys.exit(0 if any(t==\'CUDA\' for _,t in devs) else 1)"'
+        'cuda=[d for d in p.devices if d.type==\'CUDA\']; '
+        '[setattr(d,\'use\', d is cuda[0]) for d in p.devices] if cuda else None; '
+        's.cycles.device=\'GPU\'; s.cycles.samples=16; s.cycles.use_denoising=False; '
+        's.render.resolution_x=540; s.render.resolution_y=960; s.render.filepath=\'/tmp/gpu_test.png\'; '
+        't0=time.time(); bpy.ops.render.render(write_still=True); dt=time.time()-t0; '
+        'print(f\'CUDA_TEST_SEC: {dt:.2f}s (device={s.cycles.device})\'); '
+        'import sys; sys.exit(0 if cuda else 1)"'
     )
 
     work_dir = "/kaggle/working/blockyweird-auto"

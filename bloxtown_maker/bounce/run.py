@@ -93,7 +93,8 @@ def main():
     for line in proc.stdout:
         out_lines.append(line)
         s = line.strip()
-        if s.startswith("Fra:") or "RENDERED" in s or "Error" in s or "Traceback" in s:
+        if (s.startswith("Fra:") or "RENDERED" in s or "[cycles-gpu]" in s
+                or "CUDA" in s or "OPTIX" in s or "Error" in s or "Traceback" in s):
             print(s, flush=True)
     proc.wait()
     full_out = "".join(out_lines)
