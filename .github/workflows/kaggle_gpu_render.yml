@@ -27,7 +27,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install Kaggle CLI
-        run: pip install -q kaggle
+        run: pip install -q "kaggle==1.6.17"
 
       - name: Configure Kaggle credentials & push GPU kernel
         env:
