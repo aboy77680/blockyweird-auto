@@ -2469,7 +2469,7 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
         use_gpu = os.environ.get("BLENDER_GPU_MODE") == "1"
         if use_gpu:
             res_arg = "1280x720" if is_film else "1080x1920"
-            samples_arg = "16" if is_film else "24"
+            samples_arg = "16" if is_film else "16"
             qual_arg = "final"
         else:
             res_arg = "960x540" if is_film else "720x1280"

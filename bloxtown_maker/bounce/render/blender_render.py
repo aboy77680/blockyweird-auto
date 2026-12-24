@@ -57,7 +57,69 @@ LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
+USE_CYCLES_GPU = os.environ.get("BLENDER_GPU_MODE") == "1" and os.environ.get("BLENDER_USE_EEVEE") != "1"
+
+
+def _setup_cycles_gpu():
+    """Activate NVIDIA CUDA/OptiX GPU for Cycles on headless Linux (e.g. Kaggle Tesla T4)."""
+    scene.render.engine = "CYCLES"
+    cy = scene.cycles
+    cy.device = "GPU"
+    activated = []
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        for backend in ("OPTIX", "CUDA"):
+            try:
+                prefs.compute_device_type = backend
+                prefs.get_devices()
+                gpu_devs = [d for d in prefs.devices if d.type == backend]
+                if gpu_devs:
+                    for d in prefs.devices:
+                        d.use = (d.type == backend)
+                    activated = [f"{backend}:{d.name}" for d in gpu_devs]
+                    break
+            except Exception:
+                continue
+    except Exception as exc:
+        print(f"[cycles-gpu] device setup notice: {exc}", flush=True)
+    if not activated:
+        print("[cycles-gpu] WARNING: no CUDA/OPTIX GPU found, falling back to CPU Cycles", flush=True)
+        cy.device = "CPU"
+    else:
+        print(f"[cycles-gpu] Active GPUs: {', '.join(activated)}", flush=True)
+    cy.samples = SAMPLES
+    cy.use_adaptive_sampling = True
+    cy.adaptive_threshold = 0.03
+    cy.max_bounces = 4
+    cy.diffuse_bounces = 2
+    cy.glossy_bounces = 2
+    cy.transmission_bounces = 2
+    cy.transparent_max_bounces = 4
+    cy.volume_bounces = 0
+    cy.sample_clamp_indirect = 8.0
+    cy.use_denoising = True
+    for dn in ("OPTIX", "OPENIMAGEDENOISE"):
+        try:
+            cy.denoiser = dn
+            break
+        except Exception:
+            pass
+    else:
+        cy.use_denoising = False
+    try:
+        scene.render.use_persistent_data = True
+    except Exception:
+        pass
+    try:
+        scene.render.threads_mode = "AUTO"
+    except Exception:
+        pass
+
+
+if USE_CYCLES_GPU:
+    _setup_cycles_gpu()
+else:
+    scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.fps = data["fps"]

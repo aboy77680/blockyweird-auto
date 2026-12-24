@@ -83,7 +83,7 @@ def main():
     env["PYTHONUNBUFFERED"] = "1"
 
     sh(
-        f'xvfb-run -a -s "-screen 0 1280x720x24" {sys.executable} -u cloud_run.py --mode "{run_mode}"',
+        f'{sys.executable} -u cloud_run.py --mode "{run_mode}"',
         cwd=work_dir,
         env=env,
     )
