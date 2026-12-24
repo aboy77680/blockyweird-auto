@@ -40,8 +40,17 @@ jobs:
             exit 1
           fi
           mkdir -p ~/.kaggle
-          python -c "import json, os; json.dump({'username': os.environ['KAGGLE_USERNAME'], 'key': os.environ['KAGGLE_KEY']}, open(os.path.expanduser('~/.kaggle/kaggle.json'), 'w'))"
+          python -c "
+          import json, os
+          u = os.environ['KAGGLE_USERNAME'].strip().strip('\"').strip(\"'\")
+          k = os.environ['KAGGLE_KEY'].strip().strip('\"').strip(\"'\")
+          print(f'Kaggle auth check: user={u!r} (len={len(u)}), key_len={len(k)}')
+          json.dump({'username': u, 'key': k}, open(os.path.expanduser('~/.kaggle/kaggle.json'), 'w'))
+          p = 'kaggle_render/kernel-metadata.json'
+          d = json.load(open(p))
+          d['id'] = u + '/blockyweird-gpu-worker'
+          json.dump(d, open(p, 'w'), indent=2)
+          "
           chmod 600 ~/.kaggle/kaggle.json
-          python -c "import json, os; p='kaggle_render/kernel-metadata.json'; d=json.load(open(p)); d['id']=os.environ['KAGGLE_USERNAME']+'/blockyweird-gpu-worker'; json.dump(d, open(p,'w'), indent=2)"
           kaggle kernels push -p kaggle_render
           echo "Triggered Kaggle T4 GPU worker successfully! Check: https://www.kaggle.com/code/${KAGGLE_USERNAME}/blockyweird-gpu-worker"
