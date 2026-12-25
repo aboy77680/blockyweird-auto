@@ -81,6 +81,7 @@ def fetch_model_glb(query, cache_name=None, max_faces=20000):
     """Search & download a free CC0/CC-BY downloadable GLB from Sketchfab -> local path or None."""
     token = os.environ.get("SKETCHFAB_API_TOKEN", "").strip()
     if not token:
+        print("Sketchfab: SKETCHFAB_API_TOKEN env var missing/empty (using procedural fallback)", flush=True)
         return None
     slug = _slug(cache_name or query)
     dst = os.path.join(MODEL_DIR, f"sf_{slug}.glb")

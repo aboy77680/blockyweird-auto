@@ -1404,72 +1404,9 @@ def build_custom_blender_set(raw_story):
     # Only keep the architectural shell, Poly Haven PBR textures, Sketchfab GLB hero prop, and kitbashed prefab.
     sign_z = 9.2 if indoor else 7.6
     # Clean floating white 3D title text only (no black backing box or red outline)
-    # Procedural multi-part 3D Story Hero Prefab matched to the story's theme (zero-cost Blender kitbashing)
-    if any(k in story_blob for k in ("door", "bunker", "vault", "cell", "prison", "jail")):
-        py_lines += [
-            '    # Multi-part sealed steel bunker door with hazard beams & lock wheel',
-            '    B.box((0.0, -10.35, 3.8), (6.2, 0.7, 7.6), trim_m)',
-            '    B.box((0.0, -10.0, 3.6), (4.8, 0.38, 6.6), mat("cd_door", "#1f2937", 0.4))',
-            '    B.box((0.0, -9.82, 3.6), (5.0, 0.16, 0.28), emit_mat("cd_door_glow", "#ef4444", 3.6))',
-            '    B.box((0.0, -9.82, 6.55), (5.4, 0.22, 0.35), emit_mat("cd_door_top", "#facc15", 2.8))',
-            '    for hz in (1.2, 2.4, 4.8, 5.8):',
-            '        B.box((0.0, -9.80, hz), (4.4, 0.14, 0.18), trim_m)',
-            '    # Center vault locking wheel',
-            '    B.box((0.0, -9.68, 3.6), (1.35, 0.18, 0.22), acc_m)',
-            '    B.box((0.0, -9.68, 3.6), (0.22, 0.18, 1.35), acc_m)',
-            '    B.box((0.0, -9.62, 3.6), (0.45, 0.22, 0.45), emit_mat("cd_wheel_hub", "#f87171", 2.5))',
-        ]
-    elif any(k in story_blob for k in ("laser", "alarm", "siren", "sound", "silent", "volume")):
-        py_lines += [
-            '    # Multi-part security laser grid + hovering red surveillance drone',
-            '    laser_m = emit_mat("cd_laser", "#ff2d55", 4.2)',
-            '    for lz in (1.4, 2.8, 4.2, 5.6):',
-            '        B.box((0.0, -8.2, lz), (18.4, 0.11, 0.11), laser_m)',
-            '    for px_l in (-9.3, 9.3):',
-            '        B.box((px_l, -8.2, 3.4), (0.85, 0.85, 6.8), trim_m)',
-            '        B.box((px_l, -8.0, 6.95), (1.15, 1.15, 0.35), emit_mat("cd_beacon", "#ef4444", 3.5))',
-            '    # Hovering surveillance drone centered high behind characters',
-            '    B.box((0.0, -7.8, 6.2), (2.4, 1.4, 0.9), mat("cd_drone_body", "#0f172a", 0.35))',
-            '    B.box((-1.9, -7.8, 6.3), (1.4, 0.25, 0.2), trim_m)',
-            '    B.box((1.9, -7.8, 6.3), (1.4, 0.25, 0.2), trim_m)',
-            '    B.box((-2.5, -7.8, 6.55), (0.9, 0.9, 0.08), emit_mat("cd_rotor", "#38bdf8", 2.2))',
-            '    B.box((2.5, -7.8, 6.55), (0.9, 0.9, 0.08), emit_mat("cd_rotor2", "#38bdf8", 2.2))',
-            '    B.box((0.0, -7.05, 6.15), (0.55, 0.18, 0.55), emit_mat("cd_drone_eye", "#ff2d55", 5.0))',
-        ]
-    elif any(k in story_blob for k in ("mirror", "portal", "rewind", "time", "reflection", "shadow")):
-        py_lines += [
-            '    # Stepped glowing portal arch + floating obelisk pylons',
-            '    port_m = emit_mat("cd_portal", "#22d3ee", 3.6)',
-            '    B.box((-3.8, -9.6, 4.4), (0.8, 0.9, 8.8), trim_m)',
-            '    B.box((3.8, -9.6, 4.4), (0.8, 0.9, 8.8), trim_m)',
-            '    B.box((-3.2, -9.45, 4.2), (0.4, 0.55, 8.4), port_m)',
-            '    B.box((3.2, -9.45, 4.2), (0.4, 0.55, 8.4), port_m)',
-            '    B.box((0.0, -9.5, 8.3), (8.2, 0.9, 0.7), trim_m)',
-            '    B.box((0.0, -9.35, 8.15), (6.8, 0.5, 0.4), port_m)',
-            '    B.box((0.0, -9.75, 4.1), (6.0, 0.2, 7.8), emit_mat("cd_mirror_core", "#0ea5e9", 1.35))',
-            '    B.box((-6.2, -8.8, 3.6), (0.9, 0.9, 3.2), mat("cd_ob_l", "#1e293b", 0.45))',
-            '    B.box((-6.2, -8.8, 5.4), (0.5, 0.5, 0.5), port_m)',
-            '    B.box((6.2, -8.8, 3.6), (0.9, 0.9, 3.2), mat("cd_ob_r", "#1e293b", 0.45))',
-            '    B.box((6.2, -8.8, 5.4), (0.5, 0.5, 0.5), port_m)',
-        ]
-    else:
-        py_lines += [
-            '    # Looming giant blocky Guardian / Boss Robot silhouette behind actors',
-            '    bot_m = mat("cd_bot", "#334155", 0.5)',
-            '    bot_dark = mat("cd_bot_dark", "#0f172a", 0.4)',
-            '    eye_m = emit_mat("cd_bot_eye", "#38bdf8", 4.5)',
-            '    B.box((-1.8, -10.8, 2.0), (2.2, 2.0, 4.0), bot_dark)',
-            '    B.box((1.8, -10.8, 2.0), (2.2, 2.0, 4.0), bot_dark)',
-            '    B.box((0.0, -10.8, 5.8), (6.0, 2.8, 4.2), bot_m)',
-            '    B.box((0.0, -9.35, 5.9), (1.8, 0.25, 1.8), eye_m)',
-            '    B.box((-4.2, -10.8, 6.2), (2.4, 2.4, 3.2), bot_dark)',
-            '    B.box((4.2, -10.8, 6.2), (2.4, 2.4, 3.2), bot_dark)',
-            '    B.box((0.0, -10.7, 9.1), (3.8, 2.6, 2.6), bot_m)',
-            '    B.box((-0.95, -9.35, 9.25), (0.85, 0.2, 0.5), eye_m)',
-            '    B.box((0.95, -9.35, 9.25), (0.85, 0.2, 0.5), eye_m)',
-            '    B.box((0.0, -10.7, 10.6), (4.2, 1.0, 0.5), acc_m)',
-        ]
-    # Optional Sketchfab CC0/CC-BY low-poly GLB hero prop auto-import (when SKETCHFAB_API_TOKEN is set)
+    # Fetch real Sketchfab CC0/CC-BY low-poly GLB hero prop FIRST (when SKETCHFAB_API_TOKEN is set).
+    # Only fall back to the procedural box prefab when Sketchfab returns None so real 3D models
+    # are NEVER buried behind procedural blocks!
     sf_glb_path = None
     try:
         tools_dir_sf = os.path.join(BLOXTOWN_DIR, "tools")
@@ -1480,6 +1417,73 @@ def build_custom_blender_set(raw_story):
         sf_glb_path = _sf.fetch_model_glb(_sf_query, cache_name=_sf_kw)
     except Exception as _sf_exc:
         print(f"Sketchfab hero prop skipped safely: {_sf_exc}", flush=True)
+
+    # Procedural multi-part 3D Story Hero Prefab (FALLBACK ONLY when no Sketchfab GLB was fetched)
+    if not sf_glb_path:
+        if any(k in story_blob for k in ("door", "bunker", "vault", "cell", "prison", "jail")):
+            py_lines += [
+                '    # Multi-part sealed steel bunker door with hazard beams & lock wheel',
+                '    B.box((0.0, -10.35, 3.8), (6.2, 0.7, 7.6), trim_m)',
+                '    B.box((0.0, -10.0, 3.6), (4.8, 0.38, 6.6), mat("cd_door", "#1f2937", 0.4))',
+                '    B.box((0.0, -9.82, 3.6), (5.0, 0.16, 0.28), emit_mat("cd_door_glow", "#ef4444", 3.6))',
+                '    B.box((0.0, -9.82, 6.55), (5.4, 0.22, 0.35), emit_mat("cd_door_top", "#facc15", 2.8))',
+                '    for hz in (1.2, 2.4, 4.8, 5.8):',
+                '        B.box((0.0, -9.80, hz), (4.4, 0.14, 0.18), trim_m)',
+                '    # Center vault locking wheel',
+                '    B.box((0.0, -9.68, 3.6), (1.35, 0.18, 0.22), acc_m)',
+                '    B.box((0.0, -9.68, 3.6), (0.22, 0.18, 1.35), acc_m)',
+                '    B.box((0.0, -9.62, 3.6), (0.45, 0.22, 0.45), emit_mat("cd_wheel_hub", "#f87171", 2.5))',
+            ]
+        elif any(k in story_blob for k in ("laser", "alarm", "siren", "sound", "silent", "volume")):
+            py_lines += [
+                '    # Multi-part security laser grid + hovering red surveillance drone',
+                '    laser_m = emit_mat("cd_laser", "#ff2d55", 4.2)',
+                '    for lz in (1.4, 2.8, 4.2, 5.6):',
+                '        B.box((0.0, -8.2, lz), (18.4, 0.11, 0.11), laser_m)',
+                '    for px_l in (-9.3, 9.3):',
+                '        B.box((px_l, -8.2, 3.4), (0.85, 0.85, 6.8), trim_m)',
+                '        B.box((px_l, -8.0, 6.95), (1.15, 1.15, 0.35), emit_mat("cd_beacon", "#ef4444", 3.5))',
+                '    # Hovering surveillance drone centered high behind characters',
+                '    B.box((0.0, -7.8, 6.2), (2.4, 1.4, 0.9), mat("cd_drone_body", "#0f172a", 0.35))',
+                '    B.box((-1.9, -7.8, 6.3), (1.4, 0.25, 0.2), trim_m)',
+                '    B.box((1.9, -7.8, 6.3), (1.4, 0.25, 0.2), trim_m)',
+                '    B.box((-2.5, -7.8, 6.55), (0.9, 0.9, 0.08), emit_mat("cd_rotor", "#38bdf8", 2.2))',
+                '    B.box((2.5, -7.8, 6.55), (0.9, 0.9, 0.08), emit_mat("cd_rotor2", "#38bdf8", 2.2))',
+                '    B.box((0.0, -7.05, 6.15), (0.55, 0.18, 0.55), emit_mat("cd_drone_eye", "#ff2d55", 5.0))',
+            ]
+        elif any(k in story_blob for k in ("mirror", "portal", "rewind", "time", "reflection", "shadow")):
+            py_lines += [
+                '    # Stepped glowing portal arch + floating obelisk pylons',
+                '    port_m = emit_mat("cd_portal", "#22d3ee", 3.6)',
+                '    B.box((-3.8, -9.6, 4.4), (0.8, 0.9, 8.8), trim_m)',
+                '    B.box((3.8, -9.6, 4.4), (0.8, 0.9, 8.8), trim_m)',
+                '    B.box((-3.2, -9.45, 4.2), (0.4, 0.55, 8.4), port_m)',
+                '    B.box((3.2, -9.45, 4.2), (0.4, 0.55, 8.4), port_m)',
+                '    B.box((0.0, -9.5, 8.3), (8.2, 0.9, 0.7), trim_m)',
+                '    B.box((0.0, -9.35, 8.15), (6.8, 0.5, 0.4), port_m)',
+                '    B.box((0.0, -9.75, 4.1), (6.0, 0.2, 7.8), emit_mat("cd_mirror_core", "#0ea5e9", 1.35))',
+                '    B.box((-6.2, -8.8, 3.6), (0.9, 0.9, 3.2), mat("cd_ob_l", "#1e293b", 0.45))',
+                '    B.box((-6.2, -8.8, 5.4), (0.5, 0.5, 0.5), port_m)',
+                '    B.box((6.2, -8.8, 3.6), (0.9, 0.9, 3.2), mat("cd_ob_r", "#1e293b", 0.45))',
+                '    B.box((6.2, -8.8, 5.4), (0.5, 0.5, 0.5), port_m)',
+            ]
+        else:
+            py_lines += [
+                '    # Looming giant blocky Guardian / Boss Robot silhouette behind actors',
+                '    bot_m = mat("cd_bot", "#334155", 0.5)',
+                '    bot_dark = mat("cd_bot_dark", "#0f172a", 0.4)',
+                '    eye_m = emit_mat("cd_bot_eye", "#38bdf8", 4.5)',
+                '    B.box((-1.8, -10.8, 2.0), (2.2, 2.0, 4.0), bot_dark)',
+                '    B.box((1.8, -10.8, 2.0), (2.2, 2.0, 4.0), bot_dark)',
+                '    B.box((0.0, -10.8, 5.8), (6.0, 2.8, 4.2), bot_m)',
+                '    B.box((0.0, -9.35, 5.9), (1.8, 0.25, 1.8), eye_m)',
+                '    B.box((-4.2, -10.8, 6.2), (2.4, 2.4, 3.2), bot_dark)',
+                '    B.box((4.2, -10.8, 6.2), (2.4, 2.4, 3.2), bot_dark)',
+                '    B.box((0.0, -10.7, 9.1), (3.8, 2.6, 2.6), bot_m)',
+                '    B.box((-0.95, -9.35, 9.25), (0.85, 0.2, 0.5), eye_m)',
+                '    B.box((0.95, -9.35, 9.25), (0.85, 0.2, 0.5), eye_m)',
+                '    B.box((0.0, -10.7, 10.6), (4.2, 1.0, 0.5), acc_m)',
+            ]
 
     py_lines += [
         '    B.build()',
@@ -1502,14 +1506,15 @@ def build_custom_blender_set(raw_story):
             '                    _w = _m.matrix_world @ _SFV(_c)',
             '                    _xs.append(_w.x); _ys.append(_w.y); _zs.append(_w.z)',
             '            _span = max(max(_xs) - min(_xs), max(_ys) - min(_ys), max(_zs) - min(_zs), 1e-3)',
-            '            _sc = 6.5 / _span',
+            '            _sc = 11.0 / _span',
             '            _cx = 0.5 * (min(_xs) + max(_xs)); _cy = 0.5 * (min(_ys) + max(_ys)); _minz = min(_zs)',
             '            _grp = _sf_bpy.data.objects.new("sf_hero_root", None)',
             '            _sf_bpy.context.scene.collection.objects.link(_grp)',
             '            for _r in _roots:',
             '                _r.parent = _grp',
             '            _grp.scale = (_sc, _sc, _sc)',
-            '            _grp.location = (-_cx * _sc, -9.8 - _cy * _sc, -_minz * _sc)',
+            '            _grp.location = (-_cx * _sc, -7.8 - _cy * _sc, -_minz * _sc)',
+            '            print(f"Sketchfab GLB imported cleanly: scale={_sc:.2f}, meshes={len(_meshes)}", flush=True)',
             '    except Exception as _e:',
             '        print("Sketchfab GLB import skipped:", _e)',
         ]
@@ -2189,10 +2194,12 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
         # Ensure expressive, MOOD-MATCHED face swap on every beat (never smile during theft/alarm/dark/panic!)
         tension_kws = ("steal", "stole", "chase", "grab", "arrest", "alarm", "siren", "whistle", "disappear", "vanish",
                        "dark", "night", "trap", "trapped", "scream", "freeze", "frozen", "explode", "boom", "banned",
-                       "jail", "busted", "shock", "chaos", "danger", "dead", "die", "murder", "kill", "zero")
+                       "jail", "busted", "shock", "chaos", "danger", "dead", "die", "murder", "kill", "zero",
+                       "erase", "erases", "erasing", "memory", "memories", "forgot", "forget", "flash", "flashed",
+                       "mirror", "shield", "halt", "police", "wiped", "wiping", "empty", "delete", "deleted")
         is_tension = any(k in low_txt for k in tension_kws)
         if not any(d.get("do") == "face" for d in do_out):
-            if any(k in low_txt for k in ("angry", "furious", "mad", "officer", "principal", "penalty", "stop", "steal", "stole", "chase")):
+            if any(k in low_txt for k in ("angry", "furious", "mad", "officer", "principal", "penalty", "stop", "steal", "stole", "chase", "halt")):
                 auto_face = "furious"
             elif any(k in low_txt for k in ("laugh", "haha", "funny", "joke", "prank")) and not is_tension:
                 auto_face = "laugh"
@@ -2200,17 +2207,17 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 auto_face = "smug"
             elif any(k in low_txt for k in ("cry", "lost", "fail", "sad", "puddle", "dropped")):
                 auto_face = "cry"
-            elif any(k in low_txt for k in ("worried", "nervous", "oops", "uh", "dark", "night")):
+            elif any(k in low_txt for k in ("worried", "nervous", "oops", "uh", "dark", "night", "forgot", "forget", "empty")):
                 auto_face = "worried"
             elif is_tension:
                 auto_face = "shock"
             else:
-                auto_face = "grin" if bi % 2 == 0 else "shock"
+                auto_face = "neutral" if bi % 2 == 0 else "shock"
             do_out.insert(0, {"who": next(iter(place_out.keys())), "do": "face", "face": auto_face, "at": "w0"})
         elif is_tension:
             for d in do_out:
-                if d.get("do") == "face" and d.get("face") in {"grin", "happy", "joy", "love", "blushing"}:
-                    d["face"] = "furious" if any(k in low_txt for k in ("steal", "stole", "chase", "angry", "arrest")) else "shock"
+                if d.get("do") == "face" and d.get("face") in {"grin", "happy", "joy", "love", "blushing", "classic"}:
+                    d["face"] = "furious" if any(k in low_txt for k in ("steal", "stole", "chase", "angry", "arrest", "halt")) else "shock"
 
         life_sets = {"park", "school_front", "school_hall", "cafeteria", "mall", "playground", "beach", "driveway"}
         life_val = [1, 1] if set_name in life_sets else [0, 0]
@@ -2232,43 +2239,8 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 b_out["look"] = "hall_night" if set_name in indoor_sets else "night"
             elif cd_look == "dusk" and set_name not in indoor_sets:
                 b_out["look"] = "dusk"
-        signs_clean = []
-        if isinstance(b.get("signs"), list):
-            for sg in b["signs"][:2]:
-                if not isinstance(sg, dict) or not sg.get("text"):
-                    continue
-                sg_obj = {
-                    "text": re.sub(r"[^\x20-\x7E]", "", str(sg["text"])).strip()[:16],
-                    "show": sg.get("show", "w0") if isinstance(sg.get("show"), (int, float, str)) else "w0",
-                    "color": _hex_or(sg.get("color"), "#facc15"),
-                    "size": round(max(0.6, min(1.5, _to_float(sg.get("size"), 1.0))), 2),
-                }
-                if sg.get("over") in place_out:
-                    sg_obj["over"] = sg["over"]
-                else:
-                    sg_obj["over"] = next(iter(place_out.keys()))
-                if sg_obj["text"]:
-                    signs_clean.append(sg_obj)
-        # Auto-inject overhead 3D timer / status badge (skip on police_station or custom_daily beat 0/1 to avoid double signs)
-        skip_auto_sign = (set_name == "police_station") or (set_name == custom_set_name and bi in (0, 1))
-        if not signs_clean and not skip_auto_sign:
-            low_t = txt.lower()
-            cast_keys = list(place_out.keys())
-            hero_k = cast_keys[0]
-            rival_k = cast_keys[1] if len(cast_keys) > 1 else hero_k
-            if any(k in low_t for k in ("second", "timer", "countdown", "10 ", "time", "zero", "immortal")):
-                rem = max(0, 10 - bi)
-                signs_clean.append({"text": "00s!" if "zero" in low_t else f"{rem:02d} SEC", "over": hero_k, "show": "w0", "color": "#ef4444" if rem <= 3 or "zero" in low_t else "#22d3ee", "size": 1.0})
-                if rival_k != hero_k:
-                    signs_clean.append({"text": "00s!" if "zero" in low_t and bi >= 6 else "999 HRS", "over": rival_k, "show": "w0", "color": "#ef4444" if "zero" in low_t and bi >= 6 else "#facc15", "size": 0.95})
-            elif any(k in low_t for k in ("lie", "lies", "lying")):
-                signs_clean.append({"text": "LIE DETECTED", "over": hero_k, "show": "w1", "color": "#ef4444", "size": 0.95})
-            elif any(k in low_t for k in ("silent", "sound", "loud", "quiet")):
-                signs_clean.append({"text": "NO SOUND!" if "silent" in low_t or "quiet" in low_t else "TOO LOUD!", "over": hero_k, "show": "w0", "color": "#ef4444", "size": 0.95})
-            elif any(k in low_t for k in ("test", "quiz", "fail", "passed", "cheat")):
-                signs_clean.append({"text": "PASSED" if "pass" in low_t else "TEST ACTIVE", "over": hero_k, "show": "w0", "color": "#22c55e" if "pass" in low_t else "#facc15", "size": 0.95})
-        if signs_clean:
-            b_out["signs"] = signs_clean
+        # Disable cluttered floating 3D overhead beat signs (they overlap POLICE/MALL signs and turn into white bars at angles).
+        # Clean built-in set signage stays untouched.
         if isinstance(b.get("props"), list):
             props_clean = []
             for pr in b["props"][:4]:
@@ -2286,8 +2258,20 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     props_clean.append(p_obj)
             if props_clean:
                 b_out["props"] = props_clean
-        if isinstance(b.get("shots"), list):
-            shots_clean = []
+        # Hard "The Translator" shot/reverse-shot camera rule:
+        # On every beat with 2+ characters, guarantee Shot 1 = wide two-shot (both full frame, zero cropped shoulders),
+        # and Shot 2 = crisp reaction cut on the second character (or alternate angle).
+        cast_order = list(place_out.keys())
+        shots_clean = []
+        if len(cast_order) >= 2:
+            c1, c2 = cast_order[0], cast_order[1]
+            az1 = -18.0 if bi % 2 == 0 else 18.0
+            az2 = 22.0 if bi % 2 == 0 else -22.0
+            shots_clean = [
+                {"at": 0.0, "on": [c1, c2], "size": "wide", "height": "chest", "az": az1, "move": "push"},
+                {"at": 1.1, "on": c2 if bi % 2 == 0 else c1, "size": "medium", "height": "chest", "az": az2, "move": "push"},
+            ]
+        elif isinstance(b.get("shots"), list):
             for sh in b["shots"][:3]:
                 if not isinstance(sh, dict):
                     continue
@@ -2296,17 +2280,16 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                     on = [w for w in on if w in place_out] or list(place_out.keys())
                 elif on not in place_out:
                     on = next(iter(place_out.keys()))
-                sh_obj = {
+                shots_clean.append({
                     "at": sh.get("at", 0.0) if isinstance(sh.get("at"), (int, float, str)) else 0.0,
                     "on": on,
                     "size": sh.get("size") if sh.get("size") in {"close", "medium", "wide"} else "medium",
                     "height": sh.get("height") if sh.get("height") in {"ground", "chest", "high"} else "chest",
                     "az": round(max(-35.0, min(35.0, _to_float(sh.get("az"), 15.0))), 1),
                     "move": sh.get("move") if sh.get("move") in {"push", "pull", "orbit", "hold"} else "push",
-                }
-                shots_clean.append(sh_obj)
-            if len(shots_clean) >= 2:
-                b_out["shots"] = shots_clean
+                })
+        if len(shots_clean) >= 2:
+            b_out["shots"] = shots_clean
         if isinstance(b.get("sfx"), list):
             sfx_clean = []
             for sf_item in b["sfx"][:3]:
