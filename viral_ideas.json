@@ -119,16 +119,6 @@
     "used": true
   },
   {
-    "title": "Don't Be The Last To Sit 🪑 #Shorts",
-    "target_sec": 42,
-    "hook": "When the music stops, someone disappears.",
-    "concept": "In a high-stakes 'Musical Chairs' school hall, the losers aren't just out—they are erased from existence. One student trips, another sabotages a chair, and the final two fight for a single pizza slice that counts as the last seat.",
-    "twist": "The protagonist wins the seat, but the music starts again instantly, and there are no chairs left.",
-    "inspired_by_pattern": "Survival-rule tension with high-stakes elimination.",
-    "added_at": "2026-12-24T05:05:19Z",
-    "used": false
-  },
-  {
     "title": "Your Likes Keep You Breathing ❤️ #Shorts",
     "target_sec": 38,
     "hook": "Zero likes means your heart stops.",
@@ -147,36 +137,6 @@
     "inspired_by_pattern": "Sci-fi mystery with a reality-shifting device.",
     "added_at": "2026-12-24T05:05:19Z",
     "used": true
-  },
-  {
-    "title": "Never Step On Blue Tiles 🟦 #Shorts",
-    "target_sec": 36,
-    "hook": "Blue tiles swap your soul instantly.",
-    "concept": "The mall floor is a minefield of blue tiles. If you step on one, you swap bodies with the nearest person. A thief swaps with a cop to escape, then swaps with a dog by mistake.",
-    "twist": "He swaps back into his body just as it's being thrown into the jail cell.",
-    "inspired_by_pattern": "Environmental hazard with instant karma.",
-    "added_at": "2026-12-24T05:05:19Z",
-    "used": false
-  },
-  {
-    "title": "You Only Have Three Inventory Slots 🎒 #Shorts",
-    "target_sec": 40,
-    "hook": "Picking up a fourth item kills you.",
-    "concept": "The town has a strict 'Three Item' carry limit. A man holds a phone, a soda, and a pizza. A prankster tosses him a cookie, forcing him to drop his life-saving medicine to catch it.",
-    "twist": "He catches the cookie but drops his phone, which was his 'Heart Monitor' item, ending the loop.",
-    "inspired_by_pattern": "Video game logic applied to high-stakes thriller.",
-    "added_at": "2026-12-24T05:05:19Z",
-    "used": false
-  },
-  {
-    "title": "Trade Your Sleep For Superpowers ⚡ #Shorts",
-    "target_sec": 43,
-    "hook": "He stayed awake for 100 days.",
-    "concept": "In this world, the longer you go without sleep, the more 'Admin' powers you get. One student on a rooftop can fly because he hasn't slept in a month, but his 'Battery' is at 1%.",
-    "twist": "He tries to use his power to save a falling soda, but he accidentally blinks and falls with it.",
-    "inspired_by_pattern": "Curiosity gap involving a superhuman trade-off.",
-    "added_at": "2026-12-24T05:05:19Z",
-    "used": false
   },
   {
     "title": "Your Rewind Button Erases One Memory ⏪ #Shorts",
@@ -416,6 +376,66 @@
     "twist": "Instead of opening the exit, he plugs his phone into the emergency outlet, charging it to 100% and unlocking all doors in the city simultaneously.",
     "inspired_by_pattern": "Resource-management thriller mechanics with a surprising system override climax.",
     "added_at": "2026-12-25T13:10:15Z",
+    "used": false
+  },
+  {
+    "title": "Ignoring Calls Transferred His Life 📱 #Shorts",
+    "target_sec": 38,
+    "hook": "Never ignore an unknown call in Bloxtown.",
+    "concept": "Leo ignores an unknown incoming call on his phone and his shoes vanish; he ignores a second call and his house key teleports away; he ignores a third call while standing in the police station and his identity records disappear.",
+    "twist": "When he finally answers the fourth call, the voice reveals it was his future self calling from jail to stop him.",
+    "inspired_by_pattern": "Uses mystery-thriller escalation tied to phone mechanics, creating strong curiosity gap and tension.",
+    "added_at": "2026-12-25T22:32:26Z",
+    "used": false
+  },
+  {
+    "title": "He Trapped The Whole School 🏫 #Shorts",
+    "target_sec": 40,
+    "hook": "Don't step on sidewalk cracks today.",
+    "concept": "A mysterious force freezes anyone who steps on a sidewalk crack in front of the school hall; the protagonist sees half his class frozen in place, then witnesses police officers get stuck outside the police station, leaving only three survivors.",
+    "twist": "He tricks the villain into checking a phone reflection, causing the villain to step backward onto a crack.",
+    "inspired_by_pattern": "Leverages childhood survival game tropes with high visual tension and clear stakes.",
+    "added_at": "2026-12-25T22:32:26Z",
+    "used": false
+  },
+  {
+    "title": "His Camera Deleted His Age 📸 #Shorts",
+    "target_sec": 42,
+    "hook": "His phone camera rewound actual time!",
+    "concept": "Jax discovers rewinding his camera video undoes mistakes in real life; he rewinds to fix a failed test in the school hall, rewinds to dodge an attack in the park, and rewinds to stop a robbery at the mall.",
+    "twist": "He rewinds ten times during a fight on the rooftop and checks his camera mirror, realizing each rewind aged him ten years.",
+    "inspired_by_pattern": "Combines time-manipulation sci-fi high stakes with a dramatic visual consequence.",
+    "added_at": "2026-12-25T22:32:26Z",
+    "used": false
+  },
+  {
+    "title": "His Homework Predicted The Future 📝 #Shorts",
+    "target_sec": 39,
+    "hook": "Whatever he wrote on homework came true.",
+    "concept": "Sam writes a pizza slice on his homework paper and one instantly spawns; he writes 'jail sentence' as a joke and the police immediately arrest his rival; he accidentally writes 'the mayor gets locked out'.",
+    "twist": "The mayor confiscates the homework to take control of the town, but accidentally erases his own name with an eraser.",
+    "inspired_by_pattern": "Death Note style power mechanic with fast-paced escalation and high viral curiosity.",
+    "added_at": "2026-12-25T22:32:26Z",
+    "used": false
+  },
+  {
+    "title": "The Red Door Demanded Blood 🚪 #Shorts",
+    "target_sec": 44,
+    "hook": "Every door locked at six PM!",
+    "concept": "Trapped inside the mall after dark, Ben feeds a soda to the green door to open it, feeds a cookie to the yellow door to bypass security, but the final red exit door demands his phone.",
+    "twist": "Throwing his phone through the red door unlocks it, only to reveal the exit leads into a locked jail cell.",
+    "inspired_by_pattern": "Escape Room style puzzle thriller with strict survival rules and a movie-recap tension curve.",
+    "added_at": "2026-12-25T22:32:26Z",
+    "used": false
+  },
+  {
+    "title": "He Drank The Glowing Soda 🥤 #Shorts",
+    "target_sec": 37,
+    "hook": "One sip showed him through walls!",
+    "concept": "Jax drinks a strange glowing soda inside the police station and gains X-ray vision; he uses it to dodge guards in the hallway, spots hidden items on the rooftop, and sneaks into the main vault.",
+    "twist": "The soda's side effect turns his footsteps into loud thunderous alarms, alerting the guard standing right behind him.",
+    "inspired_by_pattern": "Superpower loophole turned curse, driving high engagement through immediate visual escalation.",
+    "added_at": "2026-12-25T22:32:26Z",
     "used": false
   }
 ]
