@@ -87,10 +87,23 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2026-12-25T04:35:42Z"
+    },
+    {
+      "id": "kQGF6TGTCBE",
+      "title": "Your Likes Keep You Breathing ❤️ #Shorts",
+      "hook": "Zero likes means your heart stops!",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2026-12-25T17:56:14Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "In This Town Trash Equals Cash 💸 #Shorts",
+      "hook": "Finn tossed an empty soda into the bin!",
+      "views": 0
+    },
     {
       "title": "Your Heartbeat Controls The City 💓 #Shorts",
       "hook": "Keep your pulse under eighty or bunker explodes!",
@@ -110,12 +123,7 @@
       "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
       "hook": "Never step on another person shadow!",
       "views": 0
-    },
-    {
-      "title": "Standing In Shadows Means Instant Arrest 🚨 #Shorts",
-      "hook": "Never step into the dark city shadows!",
-      "views": 0
     }
   ],
-  "updated_at": "2026-12-25T14:01:57Z"
+  "updated_at": "2026-12-25T17:56:14Z"
 }
