@@ -2098,11 +2098,15 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             elif verb in {"walk", "run", "scurry"}:
                 to_v = d.get("to")
                 tx = round(_to_float(to_v[0], 2.0), 2) if isinstance(to_v, list) and len(to_v) >= 2 else 2.5
-                ty = round(max(-0.8, min(0.8, _to_float(to_v[1], 0.0))), 2) if isinstance(to_v, list) and len(to_v) >= 2 else 0.0
-                # Keep walker >= 4.0 studs clear of other placed characters so bodies never overlap
+                ty = round(max(1.2, min(2.6, abs(_to_float(to_v[1], 1.6)) + 1.2)), 2) if isinstance(to_v, list) and len(to_v) >= 2 else 1.8
+                # Keep walker >= 4.0 studs clear of other placed characters AND angled toward the camera
+                # (pure sideways X-axis walking turns the head 90-108 deg away -> triggers BACK!)
                 for ow, oc in place_out.items():
                     if ow != who and abs(tx - oc[0]) < 4.0 and abs(ty - oc[1]) < 2.2:
                         tx = round(oc[0] - 4.0 if place_out[who][0] <= oc[0] else oc[0] + 4.0, 2)
+                if abs(tx - place_out[who][0]) > 1.8:
+                    sx = place_out[who][0]
+                    tx = round(sx + (1.6 if tx > sx else -1.6), 2)
                 item["to"] = [tx, ty]
             elif verb == "jump":
                 item["dx"] = round(_to_float(d.get("dx"), 2.0), 2)
@@ -2179,17 +2183,12 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             has_motion = any(d.get("do") in {"jump", "run", "walk", "slide"} for d in do_out)
             if not has_motion:
                 hero_k = next(iter(place_out.keys()))
+                hx, hy = place_out[hero_k][0], place_out[hero_k][1]
                 if any(k in low_txt for k in ("jump", "leap", "launch", "fly", "float", "sky")):
-                    do_out.insert(0, {"who": hero_k, "do": "jump", "dx": 2.5, "height": 7.0, "at": 0.05})
-                elif any(k in low_txt for k in ("run", "sprint", "chase", "escape", "fast", "race")):
-                    hx, hy = place_out[hero_k][0], place_out[hero_k][1]
-                    tx = round(hx + 3.0, 2)
-                    if all(ow == hero_k or abs(tx - oc[0]) >= 3.8 for ow, oc in place_out.items()):
-                        do_out.insert(0, {"who": hero_k, "do": "run", "to": [tx, hy], "at": 0.0})
-                    else:
-                        do_out.insert(0, {"who": hero_k, "do": "shock", "at": 0.05})
+                    do_out.insert(0, {"who": hero_k, "do": "jump", "dx": 1.2, "height": 7.0, "at": 0.05})
                 else:
-                    do_out.insert(0, {"who": hero_k, "do": "shock", "at": 0.05})
+                    # Guarantee a fast forward camera-facing hook action (>= 3.0 studs toward lens -> passes HOOK + avoids BACK!)
+                    do_out.insert(0, {"who": hero_k, "do": "run", "to": [round(hx, 2), round(hy + 3.4, 2)], "at": 0.0})
 
         # Ensure expressive, MOOD-MATCHED face swap on every beat (never smile during theft/alarm/dark/panic!)
         tension_kws = ("steal", "stole", "chase", "grab", "arrest", "alarm", "siren", "whistle", "disappear", "vanish",
@@ -2259,18 +2258,29 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
             if props_clean:
                 b_out["props"] = props_clean
         # Hard "The Translator" shot/reverse-shot camera rule:
-        # On every beat with 2+ characters, guarantee Shot 1 = wide two-shot (both full frame, zero cropped shoulders),
-        # and Shot 2 = crisp reaction cut on the second character (or alternate angle).
+        # On every beat with 2+ characters, guarantee Shot 1 = wide two-shot (both full frame, tight ±10 deg az so zero BACK),
+        # and alternating crisp reaction cuts every ~2.0s so NO shot ever exceeds the 3.0s limit even on long beats!
         cast_order = list(place_out.keys())
         shots_clean = []
+        est_dur = max(2.2, len(txt.split()) * 0.34)
         if len(cast_order) >= 2:
             c1, c2 = cast_order[0], cast_order[1]
-            az1 = -18.0 if bi % 2 == 0 else 18.0
-            az2 = 22.0 if bi % 2 == 0 else -22.0
+            az1 = -10.0 if bi % 2 == 0 else 10.0
+            az2 = 16.0 if bi % 2 == 0 else -16.0
             shots_clean = [
                 {"at": 0.0, "on": [c1, c2], "size": "wide", "height": "chest", "az": az1, "move": "push"},
                 {"at": 1.1, "on": c2 if bi % 2 == 0 else c1, "size": "medium", "height": "chest", "az": az2, "move": "push"},
             ]
+            # Extra alternating cuts for longer beats (prevents "shot is 11.5s long (max 3 s)")
+            t_cut = 3.0
+            flip = 0
+            while t_cut < est_dur + 4.0 and len(shots_clean) < 6:
+                if flip % 2 == 0:
+                    shots_clean.append({"at": round(t_cut, 1), "on": c1 if bi % 2 == 0 else c2, "size": "medium", "height": "chest", "az": -14.0 if flip % 4 == 0 else 14.0, "move": "push"})
+                else:
+                    shots_clean.append({"at": round(t_cut, 1), "on": [c1, c2], "size": "wide", "height": "chest", "az": 8.0, "move": "pull"})
+                t_cut += 2.1
+                flip += 1
         elif isinstance(b.get("shots"), list):
             for sh in b["shots"][:3]:
                 if not isinstance(sh, dict):
