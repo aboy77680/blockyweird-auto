@@ -546,7 +546,7 @@ def _follow(S, cam, actor, t0, alpha=0.15, lead=None, wz=None, dead=None):
         c = list(p0)
         vel = [0.0, 0.0]
         arr = []
-        n = int((t_end - t0) / dt) + 2
+        n = max(1, int((t_end - t0) / dt) + 2)
         for i in range(n):
             tt = t0 + i * dt
             p = actor.bounds(tt)["head"] if i % 2 == 0 else p
@@ -565,7 +565,9 @@ def _follow(S, cam, actor, t0, alpha=0.15, lead=None, wz=None, dead=None):
         if "arr" not in cache:
             sim()
         arr, dt = cache["arr"], cache["dt"]
-        i = min(len(arr) - 1, int((tt - t0) / dt))
+        if not arr:
+            return {}
+        i = max(0, min(len(arr) - 1, int((tt - t0) / dt)))
         dx, dy, dz, vx, vy = arr[i]
         ez = math.copysign(max(0.0, abs(dz) - dead), dz) * wz
         b = cam.rig.base(tt)

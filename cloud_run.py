@@ -2271,10 +2271,10 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
                 {"at": 0.0, "on": [c1, c2], "size": "wide", "height": "chest", "az": az1, "move": "push"},
                 {"at": 1.1, "on": c2 if bi % 2 == 0 else c1, "size": "medium", "height": "chest", "az": az2, "move": "push"},
             ]
-            # Extra alternating cuts for longer beats (prevents "shot is 11.5s long (max 3 s)")
+            # Extra alternating cuts only within the estimated beat duration (prevents past-end shots!)
             t_cut = 3.0
             flip = 0
-            while t_cut < est_dur + 4.0 and len(shots_clean) < 6:
+            while t_cut < est_dur - 0.6 and len(shots_clean) < 5:
                 if flip % 2 == 0:
                     shots_clean.append({"at": round(t_cut, 1), "on": c1 if bi % 2 == 0 else c2, "size": "medium", "height": "chest", "az": -14.0 if flip % 4 == 0 else 14.0, "move": "push"})
                 else:
