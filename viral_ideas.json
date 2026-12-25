@@ -119,66 +119,6 @@
     "used": true
   },
   {
-    "title": "Wearing Red Makes You Target One 🎯 #Shorts",
-    "target_sec": 42,
-    "hook": "In Bloxtown, wearing red makes you hunted!",
-    "concept": "Bacon Boy accidentally puts on a red hoodie in the school hall, immediately triggering automated tracking lasers. He narrowly dodges two laser strikes by swapping clothes with a bully, but suddenly the sky turns red at sunset.",
-    "twist": "The entire sky turns red, instantly making every single citizen a target.",
-    "inspired_by_pattern": "High-stakes survival rules with clear visual triggers create intense viewer retention.",
-    "added_at": "2026-12-23T22:38:14Z",
-    "used": false
-  },
-  {
-    "title": "Blinking Subtracts One Hour Of Life 👁️ #Shorts",
-    "target_sec": 38,
-    "hook": "Every blink steals an hour of life!",
-    "concept": "Bacon Boy stares at his floating timer with only 10 hours left, taping his eyes open to survive the school day. He uses eyedrops to outlast the top student, but a flying eraser strikes him unexpectedly.",
-    "twist": "The impact forces him to blink five times instantly, dropping his timer to zero.",
-    "inspired_by_pattern": "Physical endurance challenges combined with countdown timers maximize watch time.",
-    "added_at": "2026-12-23T22:38:14Z",
-    "used": false
-  },
-  {
-    "title": "Your Echo Reveals Your Worst Secret 🗣️ #Shorts",
-    "target_sec": 40,
-    "hook": "Shouting inside this hall reveals your secrets!",
-    "concept": "The school hallway echoes back the hidden secrets of anyone who speaks out loud. Bacon Boy tricks the strict mayor into speaking, exposing his secret corruption, but then Bacon Boy accidentally clears his throat.",
-    "twist": "The echo broadcasts to everyone that Bacon Boy was the one who stole the mayor's gold key.",
-    "inspired_by_pattern": "Audio-driven secrets and public exposure create strong drama and curiosity.",
-    "added_at": "2026-12-23T22:38:14Z",
-    "used": false
-  },
-  {
-    "title": "Touching Gold Freezes You In Place 🪙 #Shorts",
-    "target_sec": 44,
-    "hook": "Touch gold and you freeze forever!",
-    "concept": "The mall floor is scattered with floating golden coins that instantly turn anyone who touches them into solid gold statues. Bacon Boy carefully uses a broom to clear a path, until a greedy thief kicks a coin directly under his foot.",
-    "twist": "Bacon Boy freezes mid-jump right as he reaches for his dropped phone.",
-    "inspired_by_pattern": "High-stakes obstacle mechanics combined with ironic greed traps.",
-    "added_at": "2026-12-23T22:38:14Z",
-    "used": false
-  },
-  {
-    "title": "Your Reflection Can Steal Your Body 🪞 #Shorts",
-    "target_sec": 39,
-    "hook": "Never look into mirrors after midnight!",
-    "concept": "At midnight in the mall bathroom, Bacon Boy's mirror reflection starts moving on its own and steps out of the glass. Bacon Boy manages to trap the evil clone using his phone camera reflection, but realizes his screen is reflective too.",
-    "twist": "His reflection reaches out from the phone screen and pulls him inside.",
-    "inspired_by_pattern": "Eerie supernatural rules with suspenseful mirror mechanics drive high comment engagement.",
-    "added_at": "2026-12-23T22:38:14Z",
-    "used": false
-  },
-  {
-    "title": "Your Alarm Plays Your Darkest Crime ⏰ #Shorts",
-    "target_sec": 41,
-    "hook": "At 3 AM your phone broadcasts crimes!",
-    "concept": "At 3:00 AM sharp, every citizen's phone loudly broadcasts a recording of their worst secret crime. Bacon Boy dashes to the police station to smash his phone before the alarm rings, successfully breaking it on the floor.",
-    "twist": "The station's main intercom automatically syncs to his broken phone and plays the audio to every officer.",
-    "inspired_by_pattern": "Ticking clock panic paired with public humiliation creates peak suspense.",
-    "added_at": "2026-12-23T22:38:14Z",
-    "used": false
-  },
-  {
     "title": "Don't Be The Last To Sit 🪑 #Shorts",
     "target_sec": 42,
     "hook": "When the music stops, someone disappears.",
@@ -416,6 +356,66 @@
     "twist": "The world unfreezes mid-air because he forgot that chewing takes 11 seconds, leaving him suspended over the police_station.",
     "inspired_by_pattern": "Superpower loophole with a mechanical failure leading to a dramatic cliffhanger.",
     "added_at": "2026-12-25T04:58:05Z",
+    "used": false
+  },
+  {
+    "title": "Your Flashlight Drains Your Lifetime 🔦 #Shorts",
+    "target_sec": 38,
+    "hook": "Every second of light costs your life.",
+    "concept": "Trapped inside a pitch-black mall, every second the protagonist activates his phone flashlight ages him by one year. He must navigate past a roaming night stalker using only brief half-second light bursts to survive.",
+    "twist": "He shines his camera flash directly into the monster's eyes, aging the creature into a harmless old man who hands over the exit key.",
+    "inspired_by_pattern": "High-stakes survival rule with instant visual aging consequence and movie-recap tension.",
+    "added_at": "2026-12-25T13:10:15Z",
+    "used": false
+  },
+  {
+    "title": "Stealing Water Means Instant Exile 🌊 #Shorts",
+    "target_sec": 42,
+    "hook": "One illegal sip triggers city exile.",
+    "concept": "In a dystopian school set, drinking extra water from the hallway fountain instantly triggers police alarms and drains your citizenship rank. A bully forces the main character to hand over his water bottle to boost his own stats.",
+    "twist": "The protagonist swaps the water bottle with cheap soda, causing the bully's phone status to glitch and drop him straight into the jail cell drop chute.",
+    "inspired_by_pattern": "Curiosity-gap survival rule combined with clever loophole karma.",
+    "added_at": "2026-12-25T13:10:15Z",
+    "used": false
+  },
+  {
+    "title": "Your Room Size Shrinks Daily 🏚️ #Shorts",
+    "target_sec": 40,
+    "hook": "Fail the quiz or get crushed.",
+    "concept": "Every unsubmitted homework page causes the student's bedroom walls to compress by two feet at midnight. Trapped in a tiny 3D room, he scrambles to complete a high-stakes exam on his phone before time runs out.",
+    "twist": "He rips up the homework and eats it, triggering a system glitch that expands his room across the entire school map.",
+    "inspired_by_pattern": "Escape-room pressure timer with dramatic spatial physical threat.",
+    "added_at": "2026-12-25T13:10:15Z",
+    "used": false
+  },
+  {
+    "title": "Looking Back Erases Your Name 📱 #Shorts",
+    "target_sec": 37,
+    "hook": "Never turn around during curfew night.",
+    "concept": "While walking across the rooftop set during midnight lockdown, heavy footsteps follow close behind. Looking directly backward instantly wipes a citizen's identity badge from the city database.",
+    "twist": "He opens his phone camera in selfie mode to walk forward while looking backward digitally, tricking the chaser into walking off the edge.",
+    "inspired_by_pattern": "A Quiet Place style behavioral constraint with smart technological workaround.",
+    "added_at": "2026-12-25T13:10:15Z",
+    "used": false
+  },
+  {
+    "title": "Breathing Loud Triggers The Alarm 🫁 #Shorts",
+    "target_sec": 44,
+    "hook": "Hold your breath or face arrest.",
+    "concept": "A player attempts to break out of the police station set where ultra-sensitive decibel monitors trigger blast doors at the sound of a deep breath. He completes two stealth stealth steps by exhaling into a empty cookie box.",
+    "twist": "The chief officer opens the cookie box to eat, releasing the trapped gasp sound and locking himself inside the cell.",
+    "inspired_by_pattern": "High-tension stealth mechanics with delayed ironic payback.",
+    "added_at": "2026-12-25T13:10:15Z",
+    "used": false
+  },
+  {
+    "title": "Your Phone Battery Trades Doors 🔓 #Shorts",
+    "target_sec": 39,
+    "hook": "Zero percent battery traps you inside.",
+    "concept": "To unlock security doors in a locked 3D escape vault, players must drain 30% of their phone battery per door. The protagonist reaches the final exit door with only 1% battery remaining.",
+    "twist": "Instead of opening the exit, he plugs his phone into the emergency outlet, charging it to 100% and unlocking all doors in the city simultaneously.",
+    "inspired_by_pattern": "Resource-management thriller mechanics with a surprising system override climax.",
+    "added_at": "2026-12-25T13:10:15Z",
     "used": false
   }
 ]
