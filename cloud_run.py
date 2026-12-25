@@ -2443,6 +2443,125 @@ Return ONLY valid JSON with exact keys `"cast"` and `"beats"`."""
     return plan
 
 
+def _auto_fix_plan_from_check(plan, chk_out):
+    """Permanent deterministic auto-fixer: parses `make_video.py check` warnings and fixes
+    BACK, BLOCK, EDGE, INSIDE, bodies overlap, HOOK, and long shots directly in Python (zero LLM guesswork)."""
+    beats = plan.get("beats") or []
+    if not beats or not chk_out:
+        return plan, 0
+    cur_bi = None
+    fixes = 0
+    beat_issues = {}
+    beat_durs = {}
+    for raw_line in chk_out.splitlines():
+        line = raw_line.strip()
+        m_beat = re.match(r"^beat\s+(\d+)\s+b\d+\s+(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", line)
+        if m_beat:
+            cur_bi = int(m_beat.group(1))
+            beat_durs[cur_bi] = max(1.5, float(m_beat.group(3)) - float(m_beat.group(2)))
+            beat_issues.setdefault(cur_bi, [])
+            continue
+        if cur_bi is not None and line.startswith("- "):
+            beat_issues.setdefault(cur_bi, []).append(line[2:].strip())
+
+    for bi, issues in beat_issues.items():
+        if not issues or bi >= len(beats):
+            continue
+        b = beats[bi]
+        place = b.get("place") or {}
+        do_list = b.get("do") or []
+        shots = b.get("shots") or []
+        cast_order = list(place.keys())
+        dur = beat_durs.get(bi, max(2.2, len(str(b.get("text") or "").split()) * 0.34))
+
+        for msg in issues:
+            # 1. BACK: actor faces 70+ deg away (almost always sideways X-walk or side az)
+            m_back = re.search(r"BACK:\s+([a-zA-Z0-9_]+)\s+faces", msg)
+            if m_back:
+                who = m_back.group(1)
+                if who in place:
+                    place[who][2] = 0.0
+                for d in do_list:
+                    if d.get("who") == who and d.get("do") in {"walk", "run", "scurry"}:
+                        if bi == 0:
+                            sx = place[who][0] if who in place else 0.0
+                            sy = place[who][1] if who in place else 0.0
+                            d["to"] = [round(sx, 2), round(sy + 3.4, 2)]
+                        else:
+                            d["do"] = "point"
+                            d.pop("to", None)
+                        fixes += 1
+                for sh in shots:
+                    sh["az"] = 0.0
+                    fixes += 1
+
+            # 2. BLOCK: other stands between lens and subj
+            if "BLOCK:" in msg:
+                for idx_c, ck in enumerate(cast_order):
+                    place[ck][0] = round(-2.2 + idx_c * 4.4, 2)
+                    place[ck][2] = 0.0
+                for sh in shots:
+                    sh["size"] = "wide"
+                    sh["az"] = 0.0
+                    if len(cast_order) >= 2:
+                        sh["on"] = [cast_order[0], cast_order[1]]
+                fixes += 1
+
+            # 3. EDGE / INSIDE: widen framing and re-center actors
+            if "EDGE:" in msg or "INSIDE:" in msg:
+                if place:
+                    avg_x = sum(v[0] for v in place.values()) / len(place)
+                    for ck in place:
+                        place[ck][0] = round(place[ck][0] - avg_x, 2)
+                        place[ck][2] = 0.0
+                for sh in shots:
+                    sh["size"] = "wide"
+                    sh["az"] = 0.0
+                fixes += 1
+
+            # 4. bodies overlap: push actors apart on X and stop overlapping walks
+            if "bodies overlap:" in msg:
+                for idx_c, ck in enumerate(cast_order):
+                    place[ck][0] = round(-2.3 + idx_c * 4.6, 2)
+                    place[ck][1] = 0.0
+                    place[ck][2] = 0.0
+                b["do"] = [d for d in do_list if d.get("do") not in {"walk", "run", "scurry"}]
+                do_list = b["do"]
+                fixes += 1
+
+            # 5. HOOK: Beat 0 needs fast forward camera-facing movement in first second
+            if "HOOK:" in msg and cast_order:
+                hk = cast_order[0]
+                hx, hy = place[hk][0], place[hk][1]
+                b["do"] = [d for d in do_list if not (d.get("who") == hk and d.get("do") in {"walk", "run", "scurry", "jump"})]
+                b["do"].insert(0, {"who": hk, "do": "run", "to": [round(hx, 2), round(hy + 3.6, 2)], "at": 0.0})
+                do_list = b["do"]
+                fixes += 1
+
+            # 6. Shot too long (max 3 s): split evenly every ~2.0s across actual measured beat duration
+            if re.search(r"is\s+\d+(?:\.\d+)?s\s+long", msg):
+                new_shots = []
+                t = 0.0
+                k = 0
+                while t < dur - 0.35 and len(new_shots) < 10:
+                    if len(cast_order) >= 2:
+                        if k % 2 == 0:
+                            new_shots.append({"at": round(t, 2), "on": [cast_order[0], cast_order[1]], "size": "wide", "height": "chest", "az": 0.0, "move": "push"})
+                        else:
+                            tgt = cast_order[(k // 2) % 2]
+                            new_shots.append({"at": round(t, 2), "on": tgt, "size": "medium", "height": "chest", "az": 8.0 if k % 4 == 1 else -8.0, "move": "push"})
+                    else:
+                        new_shots.append({"at": round(t, 2), "on": cast_order[0], "size": "wide" if k % 2 == 0 else "medium", "height": "chest", "az": 6.0 if k % 2 == 0 else -6.0, "move": "push"})
+                    t += 2.0
+                    k += 1
+                if new_shots:
+                    b["shots"] = new_shots
+                    shots = new_shots
+                    fixes += 1
+
+    return plan, fixes
+
+
 def main():
     parser = argparse.ArgumentParser(description="BlockyWeird Bloxtown-Story-Maker Pipeline")
     parser.add_argument("--mode", choices=["short", "film"], default=os.environ.get("RUN_MODE", "short"))
@@ -2555,6 +2674,12 @@ def main():
             print(chk_out, flush=True)
             if "0 problem(s)" in chk_out or chk_try == 2:
                 break
+            # First apply permanent deterministic Python auto-fixer (instant, zero LLM errors)
+            plan, py_fixes = _auto_fix_plan_from_check(plan, chk_out)
+            if py_fixes > 0:
+                print(f"Auto-Fixer applied {py_fixes} deterministic fix(es) on try {chk_try + 1}", flush=True)
+                save_json(os.path.join(clip_path, "plan.json"), plan)
+                continue
             fix_prompt = f"""Fix every problem reported by `make_video.py check` in this Bloxtown `plan.json` (do NOT change beat `text` words unless needed to match `place`/`do`, and keep beat 0's first-second hook action!).
 CHECK REPORT:
 {chk_out[-2500:]}
