@@ -2541,8 +2541,9 @@ def main():
         target_sec = "210" if is_film else str(idea_sec)
         run_cmd([py_bin, "make_video.py", "voice", clip_name, "--target", target_sec], cwd=BLOXTOWN_DIR)
 
-        # Self-check loop (fixes picture_words / overlap / hook issues automatically)
-        for chk_try in range(2):
+        # Self-check loop + Strict Quality Gate (stop workflow before wasting hours rendering a broken video!)
+        last_chk_out = ""
+        for chk_try in range(3):
             chk_proc = subprocess.run(
                 [py_bin, "make_video.py", "check", clip_name],
                 cwd=BLOXTOWN_DIR,
@@ -2550,8 +2551,9 @@ def main():
                 text=True,
             )
             chk_out = (chk_proc.stdout or "") + "\n" + (chk_proc.stderr or "")
+            last_chk_out = chk_out
             print(chk_out, flush=True)
-            if "0 problem(s)" in chk_out or chk_try == 1:
+            if "0 problem(s)" in chk_out or chk_try == 2:
                 break
             fix_prompt = f"""Fix every problem reported by `make_video.py check` in this Bloxtown `plan.json` (do NOT change beat `text` words unless needed to match `place`/`do`, and keep beat 0's first-second hook action!).
 CHECK REPORT:
@@ -2569,6 +2571,20 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
             except Exception as exc:
                 print(f"Auto-fix check warning (continuing): {exc}", flush=True)
                 break
+
+        # Strict Quality Gate: abort cleanly instead of rendering a visually broken video
+        crit_hits = re.findall(
+            r"(BACK:|BLOCK:|INSIDE:|EDGE:.*out of frame|bodies overlap|is \d+(?:\.\d+)?s long)",
+            last_chk_out,
+        )
+        total_m = re.search(r"(\d+)\s+problem\(s\)", last_chk_out)
+        total_probs = int(total_m.group(1)) if total_m else len(crit_hits)
+        print(f"Quality Gate: {total_probs} total problem(s), {len(crit_hits)} critical framing/overlap error(s)", flush=True)
+        if len(crit_hits) >= 3:
+            raise RuntimeError(
+                f"Quality Gate STOPPED workflow before render: {len(crit_hits)} critical visual error(s) "
+                f"({total_probs} total) remained after auto-fix. Refusing to render a bad video!"
+            )
 
         render_script = os.path.join(BLOXTOWN_DIR, "bounce", "tools", "story_render.py")
         res_arg = "960x540" if is_film else "720x1280"
