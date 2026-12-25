@@ -2322,6 +2322,78 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
     return {"cast": cast_out, "beats": beats_out}
 
 
+def _load_director_rules():
+    """Load persistent channel-trained film director rules from DIRECTOR_RULES.md."""
+    rules_path = os.path.join(REPO_ROOT, "DIRECTOR_RULES.md")
+    if os.path.exists(rules_path):
+        try:
+            with open(rules_path, "r", encoding="utf-8") as f:
+                return f.read().strip()[:2800]
+        except Exception:
+            pass
+    return ""
+
+
+def _gemini_vision_qa(clip_path, title, script_txt):
+    """Build a compact 2x3 contact sheet from raw rendered segment frames and ask Gemini Vision
+    to grade framing, faces, props, and visual-to-script match so future videos learn automatically."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        import base64
+        import glob as _g
+        import io
+        from PIL import Image
+        segs = sorted(_g.glob(os.path.join(clip_path, "segs", "*", "frames", "*.png")))
+        if not segs:
+            return None
+        # Pick 6 evenly spaced frames across the entire video
+        n = len(segs)
+        idxs = [min(n - 1, int(round(i * (n - 1) / 5.0))) for i in range(6)]
+        picked = [segs[i] for i in idxs]
+        tw, th = 320, 180 if Image.open(picked[0]).width > Image.open(picked[0]).height else 360
+        cols, rows = (3, 2)
+        sheet = Image.new("RGB", (tw * cols, th * rows), (15, 15, 20))
+        for k, fp in enumerate(picked):
+            im = Image.open(fp).convert("RGB").resize((tw, th), Image.LANCZOS)
+            sheet.paste(im, ((k % cols) * tw, (k // cols) * th))
+        buf = io.BytesIO()
+        sheet.save(buf, format="JPEG", quality=78)
+        b64_img = base64.b64encode(buf.getvalue()).decode("ascii")
+        prompt = (
+            f"You are a senior 3D Roblox Film Director auditing 6 frames of our rendered video.\n"
+            f"Title: {title}\nScript: {script_txt[:700]}\n"
+            "Inspect the contact sheet (left-to-right, top-to-bottom) and return ONLY JSON:\n"
+            '{"score": 1-10, "issues": ["short specific issue 1", "..."], "fix_next": "1 concise rule to improve next video"}'
+        )
+        payload = json.dumps({
+            "contents": [{
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_img}},
+                ]
+            }],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": 450, "responseMimeType": "application/json"},
+        }).encode("utf-8")
+        for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                txt = data["candidates"][0]["content"]["parts"][0]["text"]
+                res = json.loads(txt)
+                print(f"[Gemini Vision QA] score={res.get('score')}/10 issues={res.get('issues')} fix={res.get('fix_next')}", flush=True)
+                return res
+            except Exception as _exc:
+                print(f"Vision QA model {model} notice: {_exc}", flush=True)
+                continue
+    except Exception as exc:
+        print(f"Gemini Vision QA skipped safely: {exc}", flush=True)
+    return None
+
+
 def director_review_plan(plan, custom_avatars=None, custom_set_name=None, is_film=False):
     """Dedicated AI Film Director pass: enforce WHO, WHERE, WHAT, and CAMERA continuity per beat before rendering."""
     beats = (plan or {}).get("beats") or []
@@ -2332,17 +2404,11 @@ def director_review_plan(plan, custom_avatars=None, custom_set_name=None, is_fil
         print(f"AI Director Pass: keeping {len(beats)}-beat film intact via rule-based continuity sanitizer.", flush=True)
         return plan
     valid_sets = sorted(BLOXTOWN_VALID_SETS | ({custom_set_name} if custom_set_name else set()))
+    rules_block = _load_director_rules()
     prompt = f"""You are a Hollywood 3D Roblox FILM DIRECTOR reviewing this shot-by-shot storyboard BEFORE Blender renders it.
 DO NOT change any beat's `"text"` words or remove any beat! Only fix the staging (`set`, `place`, `do`, `shots`, `props`) so EVERY frame matches what the narrator says:
 
-DIRECTOR CHECKLIST (FIX EVERY BEAT):
-1. WHO: Any character named in `"text"` (e.g. `finn`, `officer`, `luna`, `dante`, `blake`, etc.) MUST be in `"place"` AND clearly framed!
-2. WHERE: Keep location continuity smooth — do NOT teleport back and forth between random sets! Use `custom_daily` on key/establishing beats and keep related consecutive beats in the SAME set.
-3. WHAT: Every `"do"` action MUST match the spoken line literally:
-   - Grounded storytelling! NEVER add random `jump`/`hop` unless `"text"` says jump/leap/fly/float/roof/fall/drop.
-   - Use `walk`, `run`, `point`, `wave`, `shock`, `nod`, `look`, `face`, `hold` (`camera`/`phone`/`pizza_slice`/`cookie`/`soda`/`homework`), `eat`, `fall`, `get_up`.
-   - Keep characters spaced >= 5.0 studs apart on X, yaw strictly between `-15` and `15`.
-4. CAMERA: Add 2 crisp `"shots"` per beat (`at: 0.0` establishing/medium -> `at: 1.1` close-up on the EXACT character named/acting in that line). Stay in front `3/4` arc (`az` between `-35` and `35`).
+{rules_block}
 
 VALID SETS: {valid_sets}
 CURRENT PLAN:
@@ -2502,6 +2568,18 @@ Return ONLY valid fixed JSON with keys `cast` and `beats`."""
             [py_bin, render_script, clip_path, "--res", res_arg, "--samples", samples_arg, "--quality", qual_arg, "--jobs", "2"],
             cwd=BLOXTOWN_DIR,
         )
+
+        # Free Gemini Vision QA pass: inspect 6 rendered frames and save critique to channel_learnings.json
+        qa_res = _gemini_vision_qa(clip_path, raw_story.get("title") or "BlockyWeird", script_txt)
+        if isinstance(qa_res, dict) and qa_res.get("fix_next"):
+            try:
+                learn = load_json(LEARNINGS_PATH, {"videos": [], "winning_patterns": []})
+                wp = learn.get("winning_patterns") if isinstance(learn.get("winning_patterns"), list) else []
+                wp.append(f"VisionQA ({qa_res.get('score')}/10): {str(qa_res['fix_next'])[:160]}")
+                learn["winning_patterns"] = wp[-12:]
+                save_json(LEARNINGS_PATH, learn)
+            except Exception:
+                pass
 
         final_mp4 = os.path.join(clip_path, "out.mp4")
         if not os.path.exists(final_mp4):

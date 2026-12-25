@@ -17,27 +17,29 @@ UA = "BlockyWeird-Bloxtown/1.0 (https://github.com/aboy77680/blockyweird-auto)"
 
 # Clean theme -> Sketchfab search queries matched to Movie-Explain stories
 THEME_QUERIES = {
-    "door": "low poly vault door",
-    "bunker": "low poly bunker door",
-    "vault": "low poly vault door",
-    "jail": "low poly prison cell",
-    "prison": "low poly prison cell",
-    "police": "low poly police car",
-    "portal": "low poly sci fi portal",
+    "door": "low poly bunker door",
+    "bunker": "low poly bunker interior",
+    "vault": "low poly bank vault",
+    "jail": "low poly prison cell interior",
+    "prison": "low poly prison cell interior",
+    "police": "low poly police station",
+    "portal": "low poly sci fi portal room",
     "gate": "low poly sci fi gate",
     "time": "low poly clock tower",
-    "clock": "low poly antique clock",
+    "clock": "low poly clock room",
     "camera": "low poly retro camera",
-    "school": "low poly classroom desk",
-    "classroom": "low poly classroom desk",
-    "kitchen": "low poly kitchen counter",
-    "store": "low poly vending machine",
-    "mall": "low poly vending machine",
-    "money": "low poly money bag",
-    "cash": "low poly money bag",
+    "school": "low poly stylized classroom",
+    "classroom": "low poly stylized classroom",
+    "kitchen": "low poly modern kitchen",
+    "store": "low poly convenience store",
+    "mall": "low poly convenience store",
+    "living": "low poly cozy living room",
+    "house": "low poly farmhouse",
+    "money": "low poly bag of money",
+    "cash": "low poly bag of money",
     "robot": "low poly robot",
     "drone": "low poly sci fi drone",
-    "default": "low poly sci fi terminal",
+    "default": "low poly sci fi room",
 }
 
 
@@ -54,7 +56,7 @@ def _get_json(url, token=None, timeout=15):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _download(url, dst, timeout=45, max_bytes=12 * 1024 * 1024):
+def _download(url, dst, timeout=45, max_bytes=16 * 1024 * 1024):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -77,7 +79,7 @@ def pick_query_for_story(story_blob):
     return "default", THEME_QUERIES["default"]
 
 
-def fetch_model_glb(query, cache_name=None, max_faces=20000):
+def fetch_model_glb(query, cache_name=None, max_faces=25000):
     """Search & download a free CC0/CC-BY downloadable GLB from Sketchfab -> local path or None."""
     token = os.environ.get("SKETCHFAB_API_TOKEN", "").strip()
     if not token:
