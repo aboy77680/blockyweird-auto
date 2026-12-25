@@ -2324,7 +2324,7 @@ def sanitize_bloxtown_plan(raw, custom_avatars=None, custom_set_name=None):
 
 def _load_director_rules():
     """Load persistent channel-trained film director rules from DIRECTOR_RULES.md."""
-    rules_path = os.path.join(REPO_ROOT, "DIRECTOR_RULES.md")
+    rules_path = os.path.join(BASE_DIR, "DIRECTOR_RULES.md")
     if os.path.exists(rules_path):
         try:
             with open(rules_path, "r", encoding="utf-8") as f:
