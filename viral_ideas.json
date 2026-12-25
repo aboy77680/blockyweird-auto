@@ -109,46 +109,6 @@
     "used": true
   },
   {
-    "title": "Your Phone Battery Is Your Life 🔋 #Shorts",
-    "target_sec": 38,
-    "hook": "My phone battery hit one percent today.",
-    "concept": "In this town, your phone battery percentage equals your remaining lifespan. Jax rushes through the mall looking for a charger, but public outlets drain time from whoever plugs in.",
-    "twist": "Jax plugs into the mayor's private charger, restoring his battery to 100% while reducing the corrupt mayor's phone to zero.",
-    "inspired_by_pattern": "Sci-fi countdown stakes paired with direct resource transfer karma.",
-    "added_at": "2026-12-23T13:14:12Z",
-    "used": false
-  },
-  {
-    "title": "In This Town Whispering Is Illegal 🤫 #Shorts",
-    "target_sec": 42,
-    "hook": "In this city, whispering triggers instant lasers.",
-    "concept": "Drones instantly eliminate anyone who speaks below eighty decibels. Trapped inside the library, Leo must deliver an emergency warning without dropping his voice.",
-    "twist": "Leo screams the secret code through a megaphone at top volume, overloading the audio sensors and crashing every drone in town.",
-    "inspired_by_pattern": "A Quiet Place style sensory-inversion rule with high tension.",
-    "added_at": "2026-12-23T13:14:12Z",
-    "used": false
-  },
-  {
-    "title": "Everyone Has a Price Tag Above 🏷️ #Shorts",
-    "target_sec": 40,
-    "hook": "My overhead price tag just dropped to zero.",
-    "concept": "Floating price tags above citizens dictate their social class, and police arrest anyone marked under ten dollars. Maya watches her value plummet after picking up a stolen cookie.",
-    "twist": "She secretly drops the cookie into the chief of police's pocket, dropping his price tag to zero right in front of his officers.",
-    "inspired_by_pattern": "Death Note / Squid Game social value hierarchy system.",
-    "added_at": "2026-12-23T13:14:12Z",
-    "used": false
-  },
-  {
-    "title": "Every Step Makes You Age Faster ⏳ #Shorts",
-    "target_sec": 44,
-    "hook": "I only have fifty steps left today.",
-    "concept": "Walking inside the school hall ages citizens by one year per step. Max climbs across lockers and desks to escape without taking a single step.",
-    "twist": "He reaches the exit door unscathed, only to find the door lock requires a fifty-step foot pedal to open.",
-    "inspired_by_pattern": "Physical puzzle escape-room dynamic with forced dilemma.",
-    "added_at": "2026-12-23T13:14:12Z",
-    "used": false
-  },
-  {
     "title": "Taking Photos Erases Your Memories 📸 #Shorts",
     "target_sec": 36,
     "hook": "This camera deletes memories of your past.",
@@ -157,16 +117,6 @@
     "inspired_by_pattern": "Prop-driven psychological weapon outsmarting.",
     "added_at": "2026-12-23T13:14:12Z",
     "used": true
-  },
-  {
-    "title": "Your Shadow Can Move Without You 👤 #Shorts",
-    "target_sec": 39,
-    "hook": "My shadow just walked away from me.",
-    "concept": "At midnight on the rooftop, shadows untether from citizens and attempt to push their owners off the edge. Jax is chased by his own dark silhouette.",
-    "twist": "Jax turns on a high-powered spotlight directly above his head, compressing his shadow into an immobile pinprick beneath his boots.",
-    "inspired_by_pattern": "Sci-fi anomaly thriller with clever environmental logic defeat.",
-    "added_at": "2026-12-23T13:14:12Z",
-    "used": false
   },
   {
     "title": "Wearing Red Makes You Target One 🎯 #Shorts",
@@ -406,6 +356,66 @@
     "twist": "He eats all three at once to guarantee first place, but moves so fast he overshoots the finish platform straight into the hazard abyss.",
     "inspired_by_pattern": "Risk-versus-reward mechanic escalating into overconfidence failure.",
     "added_at": "2026-12-24T22:33:01Z",
+    "used": false
+  },
+  {
+    "title": "Your Battery Is Your Oxygen 📱 #Shorts",
+    "target_sec": 38,
+    "hook": "In this town, 0% means you stop breathing.",
+    "concept": "A student's phone drops to 2% during a lockdown in the school_hall. He desperately tries to steal a teacher's charger, but realizes it's a 'vampire' cable that drains life to charge phones.",
+    "twist": "He plugs it in, but the phone he's charging isn't his—it's the bully's, who wakes up while the student faints.",
+    "inspired_by_pattern": "High-stakes survival rule with a betrayal twist that mimics thriller movie logic.",
+    "added_at": "2026-12-25T04:58:05Z",
+    "used": false
+  },
+  {
+    "title": "Your Grade Now Controls Gravity 📝 #Shorts",
+    "target_sec": 42,
+    "hook": "An 'F' grade sends you to space.",
+    "concept": "In the school_hall, students receive their homework. A 'C' keeps you on the ground, but an 'F' makes gravity reverse for you only. A bully swaps papers with a nerd to stay grounded.",
+    "twist": "The teacher reveals the grades were 'curved,' making the bully's stolen 'A' the new 'F', launching him through the ceiling.",
+    "inspired_by_pattern": "Clever loophole and instant karma based on a high-stakes environmental rule.",
+    "added_at": "2026-12-25T04:58:05Z",
+    "used": false
+  },
+  {
+    "title": "The Mall Where Years Are Cash 🛍️ #Shorts",
+    "target_sec": 44,
+    "hook": "Everything in this mall costs your life.",
+    "concept": "A man at the mall wants the newest phone. The price is '15 years.' He pays it and instantly turns into an old man. He then tries to buy a 'rejuvenation soda' to fix it.",
+    "twist": "The soda costs 'all remaining years,' turning him into a baby who is then arrested for being 'unsupervised.'",
+    "inspired_by_pattern": "Sci-fi 'In Time' concept using a trade-off mechanic and ironic escalation.",
+    "added_at": "2026-12-25T04:58:05Z",
+    "used": false
+  },
+  {
+    "title": "Lies At The Police Station 👮 #Shorts",
+    "target_sec": 39,
+    "hook": "Every lie makes a limb disappear.",
+    "concept": "A suspect in the police_station claims he didn't steal the cookie. His left hand vanishes. He lies about his name, and his leg vanishes. The officer laughs, claiming he's 'honest.'",
+    "twist": "The suspect finally tells the truth: 'You helped me steal it,' and the officer's entire body vanishes.",
+    "inspired_by_pattern": "Justice/Truth mechanic with a high-tension reveal of a clever loophole.",
+    "added_at": "2026-12-25T04:58:05Z",
+    "used": false
+  },
+  {
+    "title": "The Camera Sees The Monster 📸 #Shorts",
+    "target_sec": 41,
+    "hook": "Only the flash reveals the truth.",
+    "concept": "A girl is alone in the mall at night. She feels a presence and uses her camera flash to see. Each flash reveals a monster getting closer: 10 feet, 5 feet, 1 foot.",
+    "twist": "She turns the camera to take a selfie, and the monster is wearing her face, while she becomes the invisible one.",
+    "inspired_by_pattern": "Horror/Thriller tension building with a psychological identity-theft twist.",
+    "added_at": "2026-12-25T04:58:05Z",
+    "used": false
+  },
+  {
+    "title": "One Cookie Costs One Heartbeat 🍪 #Shorts",
+    "target_sec": 40,
+    "hook": "In this town, sugar stops time.",
+    "concept": "A thief steals a special cookie from a park picnic. Every bite freezes the world for 10 seconds, allowing him to rob the vault. He eats the last bite to escape a rooftop jump.",
+    "twist": "The world unfreezes mid-air because he forgot that chewing takes 11 seconds, leaving him suspended over the police_station.",
+    "inspired_by_pattern": "Superpower loophole with a mechanical failure leading to a dramatic cliffhanger.",
+    "added_at": "2026-12-25T04:58:05Z",
     "used": false
   }
 ]
