@@ -103,10 +103,23 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2026-12-25T20:18:31Z"
+    },
+    {
+      "id": "0CHSzNILc0c",
+      "title": "Your Pizza Slices Trade Your Body Parts 🍕 #Shorts",
+      "hook": "Every pizza slice eaten turns you into glass!",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2026-12-26T04:34:30Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "The Red Vault Trapdoor Betrayal 🚪 #Shorts",
+      "hook": "Finn leaped across the laser floor to survive!",
+      "views": 0
+    },
     {
       "title": "In This Town Trash Equals Cash 💸 #Shorts",
       "hook": "Finn tossed an empty soda into the bin!",
@@ -126,12 +139,7 @@
       "title": "The Most Hated Person Disappears 🗳️ #Shorts",
       "hook": "Every single hour, the lowest rated citizen vanishes!",
       "views": 0
-    },
-    {
-      "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
-      "hook": "Never step on another person shadow!",
-      "views": 0
     }
   ],
-  "updated_at": "2026-12-25T20:18:31Z"
+  "updated_at": "2026-12-26T04:34:30Z"
 }
