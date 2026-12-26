@@ -139,36 +139,6 @@
     "used": true
   },
   {
-    "title": "Your Rewind Button Erases One Memory ⏪ #Shorts",
-    "target_sec": 38,
-    "hook": "Every time you hit rewind, a memory vanishes.",
-    "concept": "Jax finds a remote that rewinds time 10 seconds, but each click permanently erases a personal memory. He rewinds stepping on a trap in the mall, then rewinds getting caught by police, but notices his mind becoming completely blank.",
-    "twist": "He rewinds his final arrest to escape, but forgets he is a wanted criminal and walks directly back into the chief of police's office.",
-    "inspired_by_pattern": "Uses a consequence-driven item with a permanent threshold loss, keeping viewers locked in to see how far the main character will trade his identity.",
-    "added_at": "2026-12-24T13:22:02Z",
-    "used": false
-  },
-  {
-    "title": "In This Town, Your Voice Leaves Footprints 👣 #Shorts",
-    "target_sec": 40,
-    "hook": "Whatever you speak physically appears beneath your feet.",
-    "concept": "In Bloxtown, spoken words materialize as solid glowing structures under your boots. Jax must escape rooftop guards by whispering tiny single letters to build a stealth path across buildings, but yelling causes massive text blocks to spawn.",
-    "twist": "Jax screams the word 'FREEDOM' to drop onto his getaway car, but the giant heavy letters fall and crush his vehicle.",
-    "inspired_by_pattern": "High-stakes world-rule survival where sound directly alters the 3D physics of the map.",
-    "added_at": "2026-12-24T13:22:02Z",
-    "used": false
-  },
-  {
-    "title": "Every Homework Page You Rip Destroys Reality 📝 #Shorts",
-    "target_sec": 42,
-    "hook": "Ripping this notebook erases whatever is written inside.",
-    "concept": "Jax discovers tearing out a page from his homework notebook completely erases that physical object from the world. He rips the detention wall to escape, then erases a police cruiser chasing him through the park.",
-    "twist": "Trying to clear his criminal record, he tears out a page labeled 'My Entire Story' and immediately disintegrates into thin air.",
-    "inspired_by_pattern": "Leverages the high visual shock value of object deletion combined with a Death Note-style escalation curve.",
-    "added_at": "2026-12-24T13:22:02Z",
-    "used": false
-  },
-  {
     "title": "Your Pizza Slices Trade Your Body Parts 🍕 #Shorts",
     "target_sec": 36,
     "hook": "Eating a slice trades a piece of you.",
@@ -177,26 +147,6 @@
     "inspired_by_pattern": "Plays on body-alteration trade-off rules where greedy decisions lead to rapid physical breakdown.",
     "added_at": "2026-12-24T13:22:02Z",
     "used": true
-  },
-  {
-    "title": "In This Town, Camera Flashes Freeze Time 📸 #Shorts",
-    "target_sec": 44,
-    "hook": "Taking a photo freezes everyone inside the frame.",
-    "concept": "Jax uses his phone camera flash to freeze officers mid-chase across the school hall and mall. He walks past statues of frozen guards, grabbing loot while time stands completely still inside his viewfinder.",
-    "twist": "He turns the camera around to snap a celebratory selfie, instantly freezing himself forever in front of un-frozen police.",
-    "inspired_by_pattern": "Combines high-tension tactical escape mechanics with an instant-karma loop ending.",
-    "added_at": "2026-12-24T13:22:02Z",
-    "used": false
-  },
-  {
-    "title": "Everyone Lives Inside A Vending Machine 🥤 #Shorts",
-    "target_sec": 39,
-    "hook": "We live inside a giant soda machine.",
-    "concept": "The town lives on shelves stacked inside a mega vending machine, dropped down levels whenever giant coins drop from above. Jax tries to parkour up to row A1 to break out into the real world while dodging falling soda cans.",
-    "twist": "He hits the top exit flap, only to get dispensed straight into the police station holding cell below.",
-    "inspired_by_pattern": "Taps into 'Isolated Micro-Environment' viral Shorts where characters must navigate bizarre spatial constraints.",
-    "added_at": "2026-12-24T13:22:02Z",
-    "used": false
   },
   {
     "title": "Your Phone Battery Dictates Your Room Size 📱 #Shorts",
@@ -436,6 +386,66 @@
     "twist": "The soda's side effect turns his footsteps into loud thunderous alarms, alerting the guard standing right behind him.",
     "inspired_by_pattern": "Superpower loophole turned curse, driving high engagement through immediate visual escalation.",
     "added_at": "2026-12-25T22:32:26Z",
+    "used": false
+  },
+  {
+    "title": "The Mirror Only Shows Murderers 🪞 #Shorts",
+    "target_sec": 42,
+    "hook": "The mirror shows your inner demon.",
+    "concept": "In a school where mirrors reveal your future crimes, a top student looks and sees a prisoner. He tries to cover every mirror in the building to hide the truth, but his best friend catches him.",
+    "twist": "The friend calls the police, and in the struggle, the student accidentally pushes him—committing the exact crime the mirror predicted.",
+    "inspired_by_pattern": "Identity reveal and tragic irony seen in high-performing 'Real Parents were Criminals' shorts.",
+    "added_at": "2026-12-26T04:52:32Z",
+    "used": false
+  },
+  {
+    "title": "His Drawing Predicted The Crime 🎨 #Shorts",
+    "target_sec": 38,
+    "hook": "Whatever he draws happens in reality.",
+    "concept": "A quiet kid in detention draws a police car crashing into the school. Seconds later, a siren wails and a car hits the front gate. The teacher tries to grab the sketchbook to stop him.",
+    "twist": "The kid quickly draws a 'Delete' button on the teacher, and the teacher vanishes, leaving only a blank piece of paper behind.",
+    "inspired_by_pattern": "Power-fantasy with high-stakes escalation similar to the 'Homework Predicted Future' viral trend.",
+    "added_at": "2026-12-26T04:52:32Z",
+    "used": false
+  },
+  {
+    "title": "The Elevator To The Future 🛗 #Shorts",
+    "target_sec": 44,
+    "hook": "This elevator floor costs one memory.",
+    "concept": "A man in a mall finds an elevator that goes to the year 2050, but each floor up erases his memory of a loved one. He reaches the top to find a pile of gold, but can't remember why he wanted it.",
+    "twist": "He tries to go back down to fix it, but the 'Down' button requires a 'Life' sacrifice instead of a memory.",
+    "inspired_by_pattern": "Dystopian trade-off logic found in 'In Time' style survival shorts.",
+    "added_at": "2026-12-26T04:52:32Z",
+    "used": false
+  },
+  {
+    "title": "The Mask That Grants Wealth 🎭 #Shorts",
+    "target_sec": 40,
+    "hook": "Wearing this mask gives infinite money.",
+    "concept": "A thief finds a mask in the police station evidence room that spawns cash every second it's worn. He becomes the richest man in the city but realizes he can no longer breathe through the plastic.",
+    "twist": "He tries to rip it off, but the mask has replaced his actual face, making him a permanent statue of gold.",
+    "inspired_by_pattern": "Instant karma and physical transformation tropes that drive high retention in 3D animations.",
+    "added_at": "2026-12-26T04:52:32Z",
+    "used": false
+  },
+  {
+    "title": "The Statue Was Actually Watching 🗿 #Shorts",
+    "target_sec": 37,
+    "hook": "The park statue moves when you blink.",
+    "concept": "Two friends play a game of tag in the park, unaware that the central statue moves closer every time they look away. One friend vanishes, leaving only their phone behind.",
+    "twist": "The remaining friend checks the phone's camera and sees the statue is now standing directly behind him in the reflection.",
+    "inspired_by_pattern": "A Quiet Place/Horror tension that uses simple mechanics to create massive viewer engagement.",
+    "added_at": "2026-12-26T04:52:32Z",
+    "used": false
+  },
+  {
+    "title": "His Steps Controlled The Sun ☀️ #Shorts",
+    "target_sec": 41,
+    "hook": "One step forward moves time forward.",
+    "concept": "A runner discovers that for every step he takes, the sun moves one hour across the sky. He uses it to skip school, but he accidentally trips and rolls down a long hill.",
+    "twist": "He wakes up at the bottom of the hill to find the world has ended and he is now 90 years old.",
+    "inspired_by_pattern": "Sci-fi concept with a visual 'glitch' or mistake leading to a dramatic time-skip conclusion.",
+    "added_at": "2026-12-26T04:52:32Z",
     "used": false
   }
 ]
