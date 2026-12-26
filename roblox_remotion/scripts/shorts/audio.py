@@ -228,9 +228,17 @@ def resolve_time(ref, timings) -> float:
 # Music bed
 # ---------------------------------------------------------------------------
 def _ffmpeg() -> str:
+    import shutil
+    sys_ff = shutil.which("ffmpeg")
+    if sys_ff:
+        return sys_ff
     hits = glob.glob(os.path.join("node_modules", "@remotion", "compositor-*", "ffmpeg*"))
     if not hits:
-        raise RuntimeError("ffmpeg not found (expected Remotion's bundled one in node_modules/@remotion/compositor-*)")
+        raise RuntimeError("ffmpeg not found (expected system ffmpeg or Remotion's bundled one)")
+    try:
+        os.chmod(hits[0], 0o755)
+    except Exception:
+        pass
     return hits[0]
 
 

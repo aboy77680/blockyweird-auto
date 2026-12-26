@@ -56,7 +56,9 @@ jobs:
       - name: Install Remotion & Three.js dependencies
         if: (inputs.mode || 'short') == 'short'
         working-directory: roblox_remotion
-        run: npm ci --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund
+          chmod +x node_modules/@remotion/compositor-*/* 2>/dev/null || true
 
       - name: Install Python packages
         run: |
