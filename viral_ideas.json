@@ -159,36 +159,6 @@
     "used": true
   },
   {
-    "title": "Your Battery Is Your Oxygen 📱 #Shorts",
-    "target_sec": 38,
-    "hook": "In this town, 0% means you stop breathing.",
-    "concept": "A student's phone drops to 2% during a lockdown in the school_hall. He desperately tries to steal a teacher's charger, but realizes it's a 'vampire' cable that drains life to charge phones.",
-    "twist": "He plugs it in, but the phone he's charging isn't his—it's the bully's, who wakes up while the student faints.",
-    "inspired_by_pattern": "High-stakes survival rule with a betrayal twist that mimics thriller movie logic.",
-    "added_at": "2026-12-25T04:58:05Z",
-    "used": false
-  },
-  {
-    "title": "Your Grade Now Controls Gravity 📝 #Shorts",
-    "target_sec": 42,
-    "hook": "An 'F' grade sends you to space.",
-    "concept": "In the school_hall, students receive their homework. A 'C' keeps you on the ground, but an 'F' makes gravity reverse for you only. A bully swaps papers with a nerd to stay grounded.",
-    "twist": "The teacher reveals the grades were 'curved,' making the bully's stolen 'A' the new 'F', launching him through the ceiling.",
-    "inspired_by_pattern": "Clever loophole and instant karma based on a high-stakes environmental rule.",
-    "added_at": "2026-12-25T04:58:05Z",
-    "used": false
-  },
-  {
-    "title": "The Mall Where Years Are Cash 🛍️ #Shorts",
-    "target_sec": 44,
-    "hook": "Everything in this mall costs your life.",
-    "concept": "A man at the mall wants the newest phone. The price is '15 years.' He pays it and instantly turns into an old man. He then tries to buy a 'rejuvenation soda' to fix it.",
-    "twist": "The soda costs 'all remaining years,' turning him into a baby who is then arrested for being 'unsupervised.'",
-    "inspired_by_pattern": "Sci-fi 'In Time' concept using a trade-off mechanic and ironic escalation.",
-    "added_at": "2026-12-25T04:58:05Z",
-    "used": false
-  },
-  {
     "title": "Lies At The Police Station 👮 #Shorts",
     "target_sec": 39,
     "hook": "Every lie makes a limb disappear.",
@@ -197,26 +167,6 @@
     "inspired_by_pattern": "Justice/Truth mechanic with a high-tension reveal of a clever loophole.",
     "added_at": "2026-12-25T04:58:05Z",
     "used": true
-  },
-  {
-    "title": "The Camera Sees The Monster 📸 #Shorts",
-    "target_sec": 41,
-    "hook": "Only the flash reveals the truth.",
-    "concept": "A girl is alone in the mall at night. She feels a presence and uses her camera flash to see. Each flash reveals a monster getting closer: 10 feet, 5 feet, 1 foot.",
-    "twist": "She turns the camera to take a selfie, and the monster is wearing her face, while she becomes the invisible one.",
-    "inspired_by_pattern": "Horror/Thriller tension building with a psychological identity-theft twist.",
-    "added_at": "2026-12-25T04:58:05Z",
-    "used": false
-  },
-  {
-    "title": "One Cookie Costs One Heartbeat 🍪 #Shorts",
-    "target_sec": 40,
-    "hook": "In this town, sugar stops time.",
-    "concept": "A thief steals a special cookie from a park picnic. Every bite freezes the world for 10 seconds, allowing him to rob the vault. He eats the last bite to escape a rooftop jump.",
-    "twist": "The world unfreezes mid-air because he forgot that chewing takes 11 seconds, leaving him suspended over the police_station.",
-    "inspired_by_pattern": "Superpower loophole with a mechanical failure leading to a dramatic cliffhanger.",
-    "added_at": "2026-12-25T04:58:05Z",
-    "used": false
   },
   {
     "title": "Your Flashlight Drains Your Lifetime 🔦 #Shorts",
@@ -456,6 +406,66 @@
     "twist": "Finn predicts the move and tosses a shiny brass washer into the criminal's hand mid-swap, trapping the criminal in his own body right as police arrive.",
     "inspired_by_pattern": "Body-swap thriller trope executed with rapid tactical misdirection.",
     "added_at": "2026-12-26T12:33:35Z",
+    "used": false
+  },
+  {
+    "title": "Every Mall Purchase Steals Your Life 🏷️ #Shorts",
+    "target_sec": 38,
+    "hook": "Every price tag drains your remaining years!",
+    "concept": "In a dystopian mall, prices are paid in years off your lifespan instead of money. Finn buys a glowing phone costing forty years to survive security lasers, realizing his wrist counter is down to ten seconds.",
+    "twist": "Finn forces the cashier to process a return, transferring his zero-second timer onto the greedy store manager.",
+    "inspired_by_pattern": "Taps into 'In Time' countdown urgency; 38s keeps the ticking-clock pacing relentless.",
+    "added_at": "2026-12-26T21:28:35Z",
+    "used": false
+  },
+  {
+    "title": "Erasing Test Names Erases The Student ✏️ #Shorts",
+    "target_sec": 41,
+    "hook": "Erasing a name erases the actual person!",
+    "concept": "Finn discovers that rubbing a pencil eraser over any classmate's name on the exam paper vaporizes them into thin air. He erases the class bully and the strict headmaster to avoid detention.",
+    "twist": "While blowing the rubber shavings off his desk, he accidentally smudges his own name and vanishes from reality.",
+    "inspired_by_pattern": "Death Note school-thriller tension combined with visual mystery mechanics.",
+    "added_at": "2026-12-26T21:28:35Z",
+    "used": false
+  },
+  {
+    "title": "Whispering Secrets Locks The Prison Cells 🔒 #Shorts",
+    "target_sec": 39,
+    "hook": "Whispering secrets triggers the electric jail doors!",
+    "concept": "The maximum-security precinct installed voice analyzers that slam automated blast doors whenever a lie or classified secret is uttered. Finn whispers false accusations against his cellmate to earn an early release.",
+    "twist": "He accidentally whispers the warden's hidden embezzlement code, locking all guards inside and setting the inmates free.",
+    "inspired_by_pattern": "A Quiet Place acoustic danger trope applied to an action prison breakout.",
+    "added_at": "2026-12-26T21:28:35Z",
+    "used": false
+  },
+  {
+    "title": "Rooftop Bounties Activate At Midnight 🎯 #Shorts",
+    "target_sec": 42,
+    "hook": "Midnight rooftop rules declare open hunter season!",
+    "concept": "Anyone caught on the city rooftop after the midnight siren gets marked as an open bounty broadcast to every citizen's phone. Finn gets locked out on the helipad while three armed hunters stalk him through ventilation shafts.",
+    "twist": "Finn plugs his phone into the broadcast relay dish, bouncing the target crosshair onto all three hunters at once.",
+    "inspired_by_pattern": "The Purge style survival thriller packed with high-elevation rooftop stunts.",
+    "added_at": "2026-12-26T21:28:35Z",
+    "used": false
+  },
+  {
+    "title": "Broken Fortune Cookies Become Real Curses 🥠 #Shorts",
+    "target_sec": 37,
+    "hook": "Cracking this cookie makes its curse real!",
+    "concept": "A shady vendor in the park hands Finn a black fortune cookie that turns whatever punishment is written inside into literal reality in sixty seconds. Finn snaps it open, and the paper reads 'Your legs will turn into stone.'",
+    "twist": "Finn shoves the remaining half of the cookie into the mouth of a stone statue, reversing the curse and animating the monster.",
+    "inspired_by_pattern": "Supernatural horror loop with physical prop consequence.",
+    "added_at": "2026-12-26T21:28:35Z",
+    "used": false
+  },
+  {
+    "title": "Freezing Time Erases Your Own Memory ⏳ #Shorts",
+    "target_sec": 40,
+    "hook": "Drinking contraband soda pauses all prison guards!",
+    "concept": "Finn smuggles a contraband soda in the cell block that freezes time for ten seconds per sip, but each chug wipes one vital personal memory. He drinks twice to sprint past laser turrets and dog patrols.",
+    "twist": "He arrives at the final reinforced security exit, only to realize his last gulp made him forget the keypad passcode.",
+    "inspired_by_pattern": "High-stakes trade-off mechanic with a devastating psychological cliffhanger.",
+    "added_at": "2026-12-26T21:28:35Z",
     "used": false
   }
 ]
