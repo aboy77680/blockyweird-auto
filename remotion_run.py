@@ -510,8 +510,10 @@ def main():
                 time.sleep(3)
 
         py_bin = sys.executable
-        run_cmd([py_bin, "scripts/make_short.py", "stories/daily.py", "--stills", "--frames", "35,280", "--gl", args.gl], cwd=REMOTION_DIR)
-        run_cmd([py_bin, "scripts/make_short.py", "stories/daily.py", "--skip-tts", "--render", "--gl", args.gl], cwd=REMOTION_DIR)
+        run_cmd([
+            py_bin, "scripts/make_short.py", "stories/daily.py",
+            "--render", "--gl", args.gl, "--scale", "0.6667", "--concurrency", "4",
+        ], cwd=REMOTION_DIR)
 
         final_mp4 = os.path.join(REMOTION_DIR, "out", "daily.mp4")
         if not os.path.exists(final_mp4):
@@ -525,9 +527,10 @@ def main():
         tags = yt_meta.get("tags") or ["roblox", "roblox story", "3d animation", "shorts"]
 
         thumb_jpg = None
-        stills = sorted(glob.glob(os.path.join(REMOTION_DIR, "out", "preview", "daily", "*.png")))
-        if stills:
-            thumb_jpg = build_thumbnail_from_still(stills[-1], spec.get("title") or title, os.path.join(REMOTION_DIR, "out", "daily_thumb.jpg"))
+        raw_still = os.path.join(REMOTION_DIR, "out", "daily_frame.png")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "5.0", "-i", final_mp4, "-vframes", "1", raw_still], check=False)
+        if os.path.exists(raw_still):
+            thumb_jpg = build_thumbnail_from_still(raw_still, spec.get("title") or title, os.path.join(REMOTION_DIR, "out", "daily_thumb.jpg"))
 
         if not args.no_upload:
             from upload_youtube import upload_video

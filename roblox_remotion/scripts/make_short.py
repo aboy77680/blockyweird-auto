@@ -91,6 +91,8 @@ def main():
     ap.add_argument("--frames", default="")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--gl", default=os.environ.get("REMOTION_GL", "swangle"))
+    ap.add_argument("--scale", default=os.environ.get("REMOTION_SCALE", "0.6667"))
+    ap.add_argument("--concurrency", default=os.environ.get("REMOTION_CONCURRENCY", "4"))
     args = ap.parse_args()
 
     mod = load_story(args.story)
@@ -143,7 +145,12 @@ def main():
 
     if args.render:
         out = os.path.join("out", f"{slug}.mp4")
-        run(REMOTION + ["render", BUNDLE, "RobloxShort", out, f"--gl={args.gl}"])
+        run(REMOTION + [
+            "render", BUNDLE, "RobloxShort", out,
+            f"--gl={args.gl}",
+            f"--scale={args.scale}",
+            f"--concurrency={args.concurrency}",
+        ])
         print("Rendered:", out)
 
 
