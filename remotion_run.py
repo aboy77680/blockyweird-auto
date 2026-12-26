@@ -151,16 +151,27 @@ def compile_story_py(spec, dst_path):
     """Compile validated LLM JSON into a rule-clean `stories/daily.py`."""
     raw_title = re.sub(r"[^A-Za-z0-9 !?'\-]", "", str(spec.get("title") or "THE TOWN RULE")).strip()[:48] or "THE TOWN RULE"
 
-    # 1. Beats
+    # 1. Beats (accept dict with text/line/narration/sentence OR plain string)
     raw_beats = spec.get("beats") or []
     beats = []
     b_idx = 1
     w_idx = 1
     for b in raw_beats:
-        if not isinstance(b, dict) or not str(b.get("text") or "").strip():
+        if isinstance(b, str):
+            txt = b.strip()
+            shout_flag = False
+        elif isinstance(b, dict):
+            txt = ""
+            for k in ("text", "line", "narration", "sentence", "script", "dialogue"):
+                if str(b.get(k) or "").strip():
+                    txt = str(b[k]).strip()
+                    break
+            shout_flag = bool(b.get("shout"))
+        else:
             continue
-        txt = str(b["text"]).strip()
-        is_shout = bool(b.get("shout")) or (len(txt.split()) == 1 and txt.endswith("!"))
+        if not txt:
+            continue
+        is_shout = shout_flag or (len(txt.split()) == 1 and txt.endswith("!"))
         if is_shout:
             bid = f"w{w_idx}"
             w_idx += 1
@@ -170,8 +181,8 @@ def compile_story_py(spec, dst_path):
             b_idx += 1
             beats.append({"id": bid, "text": txt, "pause": 0.08})
 
-    if not beats:
-        raise ValueError("No beats generated")
+    if len(beats) < 4:
+        raise ValueError(f"Too few valid beats generated ({len(beats)}) from keys: {list(spec.keys())}")
     if not beats[0]["text"].lower().startswith(("in this town", "in this world")):
         beats[0]["text"] = "In this town, " + beats[0]["text"][0].lower() + beats[0]["text"][1:]
     beats[-1]["pause"] = 0.28
@@ -478,20 +489,20 @@ def main():
         print(f"Using researched viral idea: {selected_idea.get('title')}", flush=True)
 
     try:
+        story_py = os.path.join(REMOTION_DIR, "stories", "daily.py")
         spec = None
         for attempt in range(1, 4):
             try:
                 spec = generate_story_spec(selected_idea, used_topics)
-                if spec.get("beats") and spec.get("scenes"):
-                    break
+                if not spec.get("beats") or not spec.get("scenes"):
+                    raise ValueError(f"Missing beats/scenes in LLM JSON: {list(spec.keys())}")
+                compile_story_py(spec, story_py)
+                break
             except Exception as exc:
                 print(f"Story generation attempt {attempt} failed: {exc}", flush=True)
                 if attempt == 3:
                     raise
                 time.sleep(3)
-
-        story_py = os.path.join(REMOTION_DIR, "stories", "daily.py")
-        compile_story_py(spec, story_py)
 
         py_bin = sys.executable
         run_cmd([py_bin, "scripts/make_short.py", "stories/daily.py", "--stills", "--frames", "45,350,650", "--gl", args.gl], cwd=REMOTION_DIR)
