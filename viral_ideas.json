@@ -149,16 +149,6 @@
     "used": true
   },
   {
-    "title": "Your Phone Battery Dictates Your Room Size 📱 #Shorts",
-    "target_sec": 38,
-    "hook": "If battery hits zero, walls crush you!",
-    "concept": "In Bloxtown Jail, your cell floor space matches your phone's battery percentage. A greedy prisoner drains his phone watching videos down to 5%, shrinking his cell to a tight coffin.",
-    "twist": "He steals a guard's high-speed charger, expanding his room so violently that it pinches the guard against the outer hallway wall.",
-    "inspired_by_pattern": "Sci-fi countdown stakes paired with direct environmental consequence.",
-    "added_at": "2026-12-24T22:33:01Z",
-    "used": false
-  },
-  {
     "title": "Unanswered Homework Erases Students At Midnight 📝 #Shorts",
     "target_sec": 40,
     "hook": "Unanswered homework questions erase you tonight!",
@@ -167,46 +157,6 @@
     "inspired_by_pattern": "School-setting survival rule with a betrayal karma resolution.",
     "added_at": "2026-12-24T22:33:01Z",
     "used": true
-  },
-  {
-    "title": "Eating Pizza Trades Your Oldest Memories 🍕 #Shorts",
-    "target_sec": 42,
-    "hook": "Every slice of pizza erases a memory!",
-    "concept": "Trapped in a sealed underground bunker, eating pizza slices instantly restores health bars but wipes one major life memory per slice. A injured survivor eats three slices to survive a gas trap.",
-    "twist": "He fully heals and reaches the exit keycard door, but completely forgets his partner's passcode and locks them both inside.",
-    "inspired_by_pattern": "High-stakes sacrifice dilemma with irreversible consequences.",
-    "added_at": "2026-12-24T22:33:01Z",
-    "used": false
-  },
-  {
-    "title": "Camera Flashes Stun The Mall Stalker 📸 #Shorts",
-    "target_sec": 37,
-    "hook": "Snap a photo before it catches you!",
-    "concept": "An invincible mechanical stalker haunts the rooftop mall and only moves when unlit. A survivor uses his phone camera flash to stun the chaser for 3 seconds per shot while sprinting toward the escape helicopter.",
-    "twist": "He reaches the final step with 1% battery left, takes the final flash shot, but accidentally had front-facing selfie mode turned on.",
-    "inspired_by_pattern": "Mechanic-driven survival thriller with comedic user-error climax.",
-    "added_at": "2026-12-24T22:33:01Z",
-    "used": false
-  },
-  {
-    "title": "Spilling Soda Reverses City Gravity Instantly 🥤 #Shorts",
-    "target_sec": 39,
-    "hook": "Drop a soda and sky becomes floor!",
-    "concept": "A futuristic city ordinance dictates that spilling soda reverses local gravity for ten seconds. A corrupt officer intentionally drops a can to launch a fleeing suspect into the open sky.",
-    "twist": "The suspect grabs a streetlamp handle while the officer's heavy steel handcuffs fall upward, knocking the officer skyward instead.",
-    "inspired_by_pattern": "Physics-manipulation rule with instant tactical counter-play.",
-    "added_at": "2026-12-24T22:33:01Z",
-    "used": false
-  },
-  {
-    "title": "Eating Cookies Gives Deadly Super Speed 🍪 #Shorts",
-    "target_sec": 41,
-    "hook": "Eat a cookie for extreme super speed!",
-    "concept": "Players in a laser-grid elimination arena discover eating a cookie grants 10x movement speed for 5 seconds. A player hoards three cookies to blitz past all laser obstacles right before the door closes.",
-    "twist": "He eats all three at once to guarantee first place, but moves so fast he overshoots the finish platform straight into the hazard abyss.",
-    "inspired_by_pattern": "Risk-versus-reward mechanic escalating into overconfidence failure.",
-    "added_at": "2026-12-24T22:33:01Z",
-    "used": false
   },
   {
     "title": "Your Battery Is Your Oxygen 📱 #Shorts",
@@ -446,6 +396,66 @@
     "twist": "He wakes up at the bottom of the hill to find the world has ended and he is now 90 years old.",
     "inspired_by_pattern": "Sci-fi concept with a visual 'glitch' or mistake leading to a dramatic time-skip conclusion.",
     "added_at": "2026-12-26T04:52:32Z",
+    "used": false
+  },
+  {
+    "title": "Your Walking Speed Determines Your Survival 🏃 #Shorts",
+    "target_sec": 38,
+    "hook": "Exceeding five miles per hour triggers instant shock!",
+    "concept": "In a dystopian city, citizens wear speed-monitoring collars that detonate if they run. When a fleeing thief throws a stolen bag at Finn, his speed spikes to critical levels near a police checkpoint.",
+    "twist": "Finn drops to an ultra-slow crawl across the line, causing the pursuing cop who couldn't stop in time to exceed the limit and detonate his own trap.",
+    "inspired_by_pattern": "High-stakes physical restriction rule with high-tension survival loophole.",
+    "added_at": "2026-12-26T12:33:35Z",
+    "used": false
+  },
+  {
+    "title": "The Last Person Awake Gets Arrested 🚨 #Shorts",
+    "target_sec": 42,
+    "hook": "Whoever stays awake past midnight goes to jail!",
+    "concept": "During a sudden lockdown in the school hall, an emergency alert warns that the last student awake will be taken to maximum security. A bully tries to force-feed Finn soda to keep him awake.",
+    "twist": "Finn fakes being fast asleep, prompting the bully to cheer out loud, which keeps the bully awake right as the midnight countdown strikes zero.",
+    "inspired_by_pattern": "Squid Game-style elimination mechanic with reverse psychology betrayal.",
+    "added_at": "2026-12-26T12:33:35Z",
+    "used": false
+  },
+  {
+    "title": "Your Signal Strength Controls Your Gravity 📶 #Shorts",
+    "target_sec": 40,
+    "hook": "Losing phone bars makes you float into space!",
+    "concept": "On the high school rooftop, phone connectivity controls human body weight. When a bully smashes Finn's phone, Finn loses all bars and begins drifting dangerously into the upper atmosphere.",
+    "twist": "Finn forcibly connects to the bully's mobile hotspot from above, regaining full body weight and squashing the bully to the ground.",
+    "inspired_by_pattern": "Sci-fi environmental anomaly paired with instant karma.",
+    "added_at": "2026-12-26T12:33:35Z",
+    "used": false
+  },
+  {
+    "title": "Every Word You Speak Lowers Rank 🗣️ #Shorts",
+    "target_sec": 39,
+    "hook": "Speaking out loud drains your social rank instantly!",
+    "concept": "In a silent school hall, speaking deducts social points, and zero rank results in immediate jail exile. A corrupt teacher tries to trick Finn into reading his homework out loud to banish him.",
+    "twist": "Finn silently holds up a mirror reflecting the homework text, causing the teacher to read it out loud in anger and lose all his own rank points.",
+    "inspired_by_pattern": "A Quiet Place rule mechanic combined with intellectual outsmarting.",
+    "added_at": "2026-12-26T12:33:35Z",
+    "used": false
+  },
+  {
+    "title": "The Lowest Exam Score Gets Ejected 🚀 #Shorts",
+    "target_sec": 41,
+    "hook": "The lowest scoring student gets launched into space!",
+    "concept": "During a high-stakes exam on a custom movie set, trapdoors sit beneath every desk. A desperate student snatches Finn's completed homework to avoid the bottom score.",
+    "twist": "Finn deliberately wrote entirely wrong answers on the stolen paper, sending the thief down the trapdoor while Finn uses his backup clean test.",
+    "inspired_by_pattern": "Academic survival dilemma with classic bait-and-switch trap.",
+    "added_at": "2026-12-26T12:33:35Z",
+    "used": false
+  },
+  {
+    "title": "Touching Gold Swaps Your Identity 🪙 #Shorts",
+    "target_sec": 37,
+    "hook": "Touching the gold coin swaps your body instantly!",
+    "concept": "At the city mall, a legendary golden coin swaps identities between the two nearest people. A wealthy criminal touches it to transfer his criminal record and debt onto Finn.",
+    "twist": "Finn predicts the move and tosses a shiny brass washer into the criminal's hand mid-swap, trapping the criminal in his own body right as police arrive.",
+    "inspired_by_pattern": "Body-swap thriller trope executed with rapid tactical misdirection.",
+    "added_at": "2026-12-26T12:33:35Z",
     "used": false
   }
 ]
