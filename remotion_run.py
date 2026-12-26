@@ -526,10 +526,10 @@ def main():
     ideas_queue = load_json(IDEAS_PATH, [])
     learnings_data = load_json(LEARNINGS_PATH, {"videos": [], "winning_patterns": []})
 
-    used_norms = {_norm_topic(t) for t in used_topics if _norm_topic(t)}
+    used_norms = {frozenset(_norm_topic(t)) for t in used_topics if _norm_topic(t)}
     for lv in (learnings_data.get("videos") or []):
-        if isinstance(lv, dict) and lv.get("title"):
-            used_norms.add(_norm_topic(lv["title"]))
+        if isinstance(lv, dict) and lv.get("title") and _norm_topic(lv["title"]):
+            used_norms.add(frozenset(_norm_topic(lv["title"])))
     unused_ideas = [
         it for it in ideas_queue
         if isinstance(it, dict) and not it.get("used") and not _is_topic_used(it.get("title", ""), used_norms)
