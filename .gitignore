@@ -24,6 +24,13 @@ bloxtown_maker/bounce/out/
 *.mp3
 !roblox_shorts/audio/bg.mp3
 !bloxtown_maker/**/*.mp3
+!roblox_remotion/public/music/*.mp3
+roblox_remotion/node_modules/
+roblox_remotion/out/
+roblox_remotion/models/
+roblox_remotion/public/soundtrack.wav
+roblox_remotion/public/kokoro-cues.json
+roblox_remotion/stories/daily.py
 *.mp4
 !bloxtown_maker/examples/**/*.mp4
 *.wav
