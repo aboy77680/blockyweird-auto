@@ -1,8 +1,6 @@
 name: BlockyWeird Daily USA Long Film
 
 on:
-  schedule:
-    - cron: '0 8 * * *'   # 08:00 UTC = 1:00 PM PKT (renders in ~2.5-3h, scheduled to publish at 1:00 AM PKT)
   workflow_dispatch:
 
 permissions:
