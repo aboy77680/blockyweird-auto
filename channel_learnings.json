@@ -111,10 +111,23 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2026-12-26T04:34:30Z"
+    },
+    {
+      "id": "8XhECmdp89U",
+      "title": "Unanswered Homework Erases Students At Midnight 📝 #Shorts",
+      "hook": "Unanswered homework questions erase you tonight!",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2026-12-26T08:43:45Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "Taking Photos Erases Your Memories 📸 #Shorts",
+      "hook": "This camera erases your memory forever!",
+      "views": 0
+    },
     {
       "title": "The Red Vault Trapdoor Betrayal 🚪 #Shorts",
       "hook": "Finn leaped across the laser floor to survive!",
@@ -134,12 +147,7 @@
       "title": "Your Volume Level Decides Your Fate 🔇 #Shorts",
       "hook": "One loud scream erases your entire existence forever!",
       "views": 0
-    },
-    {
-      "title": "The Most Hated Person Disappears 🗳️ #Shorts",
-      "hook": "Every single hour, the lowest rated citizen vanishes!",
-      "views": 0
     }
   ],
-  "updated_at": "2026-12-26T04:34:30Z"
+  "updated_at": "2026-12-26T08:43:45Z"
 }
