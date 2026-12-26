@@ -589,10 +589,15 @@ def build_beat(plan, i):
             t_end = at(d["until"]) if "until" in d else dur
             item = d.get("item", "phone")
             hold_item(a, item, t, t_end)
-            if item not in ("phone", "camera") and d.get("arm") != "down":   # classic Roblox tool hold
-                A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
+            if d.get("arm") != "down":
+                if item == "camera":
+                    A.pose(a, t, {"rarm.swing": 95, "larm.swing": 82, "rarm.raise": 14, "larm.raise": 14}, face=d.get("face"))
+                elif item == "phone":
+                    A.pose(a, t, {"rarm.swing": 92, "rarm.raise": -8, "head.nod": -6}, face=d.get("face"))
+                else:   # classic Roblox tool hold
+                    A.pose(a, t, {"rarm.swing": 88, "rarm.raise": -4}, face=d.get("face"))
                 if t_end < dur - 0.2:
-                    A.pose(a, t_end, {"rarm.swing": 0, "rarm.raise": 0})
+                    A.pose(a, t_end, {"rarm.swing": 0, "larm.swing": 0, "rarm.raise": 0, "larm.raise": 0, "head.nod": 0})
         elif verb == "selfie":                       # arm up, flash, click, sinks a notch
             A.pose(a, t - 0.25, {"rarm.swing": 150, "rarm.raise": -12, "head.nod": -12, "larm.swing": 0},
                    face=d.get("face", "smug"))
@@ -772,29 +777,8 @@ def build_beat(plan, i):
             SI.hold(a, 0.0, dur, kind="alive")
         else:
             U.alive_layer(a, 0.0, dur)               # busy characters never freeze between actions
-    # Dynamic 2D lip-sync: toggle speaker's face between "talk" and their emotion face on each spoken word
-    if actors and b.get("_wt"):
-        txt_low = (b.get("text") or "").lower()
-        spk_name = next((n for n in actors if n.replace("_", " ") in txt_low or n in txt_low), next(iter(actors)))
-        spk = actors[spk_name]
-        spk_faces = [(at(d.get("at", 0.0)), d["face"]) for d in b.get("do", [])
-                     if d.get("who") == spk_name and d.get("do") == "face" and d.get("face")]
-        busy_face_ts = [at(d.get("at", 0.0)) for d in b.get("do", [])
-                        if d.get("who") == spk_name and d.get("do") in ("fall", "drop", "fall_back", "shock")]
-        for wt in b["_wt"]:
-            lt = wt - b["_t0"]
-            if lt < 0.05 or lt >= dur - 0.16:
-                continue
-            if any(abs(lt - bt) < 0.28 for bt in busy_face_ts):
-                continue
-            cur_face = "grin"
-            for ft, fn in spk_faces:
-                if ft <= lt + 0.02:
-                    cur_face = fn
-            if cur_face in ("sleep", "dead", "pain", "sob"):
-                continue
-            spk.face(lt, "talk")
-            spk.face(min(dur - 0.02, lt + 0.11), cur_face)
+    # Keep each character's HD Roblox emotion face stable (removed 0.11s "talk" <-> emotion flicker
+    # which mixed legacy talk.png with HD faces and caused distracting visual glitches every word).
     # held reaction poses relax back to rest after ~1.6 s unless something else moves the arms first
     UPPER = ("pose", "point", "wave", "shock", "selfie", "photo", "hold", "eat", "give", "sit", "lie", "sleep",
              "ride", "loop", "fall", "drop", "fall_back")
