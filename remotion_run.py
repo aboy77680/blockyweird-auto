@@ -122,10 +122,12 @@ Avoid repeating these recent topics: {avoid}
 
 Create a complete 35-42 second Roblox Short story in JSON.
 STRICT STORY RULES:
-1. `beats`: MUST have 11-12 normal story beats (`b1`..`b11`), THEN 3 single-word SHOUT beats (`w1`, `w2`, `w3` with `"shout": true`), THEN 2-3 payoff+twist beats (`b12`..`b14`).
+1. `beats`: Array of beat objects with `"id"` and `"text"` (NEVER just IDs — EVERY beat MUST have a full spoken English sentence in `"text"`!).
+   Example:
+   `"beats": [{{"id": "b1", "text": "In this town, spilling one drop of soda flips gravity upside down."}}, ..., {{"id": "w1", "text": "ZERO!", "shout": true}}, {{"id": "w2", "text": "GRAVITY!", "shout": true}}, {{"id": "w3", "text": "NOW!", "shout": true}}, {{"id": "b12", "text": "Now everyone floats to school tied to balloons."}}]`
+   - MUST have 10-12 normal story beats (`b1`..`b11`), THEN 3 single-word SHOUT beats (`w1`, `w2`, `w3` with `"shout": true`), THEN 2-3 payoff+twist beats (`b12`..`b14`).
    - `b1` MUST start with `"In this town, "` or `"In this world, "` followed by ONE absurd visual rule!
    - Each normal beat is 8-14 punchy English words.
-   - Climax shouts `w1`, `w2`, `w3` are ONE uppercase word each with `!`, e.g. `"ZERO!"`, `"IS!"`, `"KING!"`.
    - Final beat ends with a chilling/funny twist (`"But last night..."`).
 2. `cast`: 4-5 memorable characters (`hero`, `bully`, `cop`, `teacher`, `mom`, `principal`, etc.).
    - Use ONLY presets from: {sorted(VALID_PRESETS)} OR custom overrides with `"extends"`, `"hair": {{"style": "messyFringe"|"spikyAnime"|"ponytail"|"curly"|"bob"|"buzz", "color": "ginger"|"black"|"blonde"|"brown"|"blue"|"pink"}}`, `"top": {{"style": "hoodie"|"jacket"|"uniform"|"plaid"|"tshirt", "color": "green"|"red"|"blue"|"navy"|"orange"|"purple"}}`, `"bottom": {{"style": "jeans"|"pants"|"skirt", "color": "denim"|"navy"|"black"}}`, `"accessories": []`.
@@ -169,9 +171,11 @@ def compile_story_py(spec, dst_path):
             shout_flag = bool(b.get("shout"))
         else:
             continue
-        if not txt:
+        if not txt or re.fullmatch(r"[bw]\d+", txt, re.I):
             continue
         is_shout = shout_flag or (len(txt.split()) == 1 and txt.endswith("!"))
+        if not is_shout and len(txt.split()) < 3:
+            continue
         if is_shout:
             bid = f"w{w_idx}"
             w_idx += 1
@@ -181,8 +185,9 @@ def compile_story_py(spec, dst_path):
             b_idx += 1
             beats.append({"id": bid, "text": txt, "pause": 0.08})
 
-    if len(beats) < 4:
-        raise ValueError(f"Too few valid beats generated ({len(beats)}) from keys: {list(spec.keys())}")
+    total_words = sum(len(b["text"].split()) for b in beats)
+    if len(beats) < 8 or total_words < 60:
+        raise ValueError(f"Story too short ({len(beats)} beats, {total_words} words) - retrying")
     if not beats[0]["text"].lower().startswith(("in this town", "in this world")):
         beats[0]["text"] = "In this town, " + beats[0]["text"][0].lower() + beats[0]["text"][1:]
     beats[-1]["pause"] = 0.28
@@ -326,10 +331,10 @@ def compile_story_py(spec, dst_path):
         "from shorts.scene import HALF, OFF, close_up, cover, face, hold, kf, medium, shot, split_shots, wide  # noqa: F401",
         "",
         f"TITLE = {raw_title!r}",
-        f"BEATS = {json.dumps(beats, indent=4, ensure_ascii=False)}",
-        f"MUSIC = {json.dumps({'file': 'music/fallen-down.mp3', 'under_voice': 0.022, 'gaps': 0.05, 'dropouts': dropouts}, indent=4)}",
+        f"BEATS = {repr(beats)}",
+        f"MUSIC = {repr({'file': 'music/fallen-down.mp3', 'under_voice': 0.022, 'gaps': 0.05, 'dropouts': dropouts})}",
         f"SFX = {repr(sfx_events)}",
-        f"CAST = {json.dumps(cast, indent=4, ensure_ascii=False)}",
+        f"CAST = {repr(cast)}",
         "",
         "def scenes(T):",
         "    out = []",
@@ -390,12 +395,12 @@ def compile_story_py(spec, dst_path):
             sc_dict["isNight"] = True
         if sc["boardText"]:
             sc_dict["boardText"] = sc["boardText"]
-        dumped = json.dumps(sc_dict, ensure_ascii=False)
+        dumped = repr(sc_dict)
         dumped = (
-            dumped.replace(f'"__S{i}_A__"', f"s{i}_a")
-            .replace(f'"__S{i}_B__"', f"s{i}_b")
-            .replace(f'"__S{i}_CAMS__"', f"s{i}_cams")
-            .replace(f'"__S{i}_CHARS__"', f"s{i}_chars")
+            dumped.replace(f"'__S{i}_A__'", f"s{i}_a")
+            .replace(f"'__S{i}_B__'", f"s{i}_b")
+            .replace(f"'__S{i}_CAMS__'", f"s{i}_cams")
+            .replace(f"'__S{i}_CHARS__'", f"s{i}_chars")
         )
         lines.append(f"    out.append({dumped})")
 
@@ -505,7 +510,7 @@ def main():
                 time.sleep(3)
 
         py_bin = sys.executable
-        run_cmd([py_bin, "scripts/make_short.py", "stories/daily.py", "--stills", "--frames", "45,350,650", "--gl", args.gl], cwd=REMOTION_DIR)
+        run_cmd([py_bin, "scripts/make_short.py", "stories/daily.py", "--stills", "--frames", "35,280", "--gl", args.gl], cwd=REMOTION_DIR)
         run_cmd([py_bin, "scripts/make_short.py", "stories/daily.py", "--skip-tts", "--render", "--gl", args.gl], cwd=REMOTION_DIR)
 
         final_mp4 = os.path.join(REMOTION_DIR, "out", "daily.mp4")
