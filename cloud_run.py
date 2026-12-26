@@ -1339,22 +1339,46 @@ def build_custom_blender_set(raw_story):
     except Exception as exc:
         print(f"Poly Haven integration warning (using built-in textures): {exc}", flush=True)
 
-    py_lines = [
-        '"""Auto-generated rich textured bespoke Blender set for this story."""',
-        "import math",
-        "import sets_school as K",
-        "from sets import Batch, mat, emit_mat, tex_mat, plane, cutaway",
-        "",
-        "FACE_PY = (math.radians(90), 0, math.radians(180))",
-        "",
-        "def build(rng, lk):",
-        f'    plane("cd_floor", -70, -70, 70, 70, 0.0, tex_mat("cd_floor", {floor_kind!r}, tile=10.0, tint={floor1!r}, tint_mix=0.45, rough=0.65, normal=0.9))',
-        f'    wall_m = tex_mat("cd_wall", {wall_kind!r}, tile=8.0, tint={wall_col!r}, tint_mix=0.55, rough=0.80, normal=0.95)',
-        f'    acc_m = mat("cd_acc", {accent_col!r}, 0.42)',
-        f'    win_m = emit_mat("cd_win", "#fef08a", 2.0)',
-        f'    trim_m = tex_mat("cd_trim", {wall_kind!r}, tile=6.0, tint="#1e293b", tint_mix=0.72, rough=0.55, normal=0.75)',
-    ]
-    if indoor:
+    # Fetch real Sketchfab CC0/CC-BY low-poly GLB environment FIRST (when SKETCHFAB_API_TOKEN is set).
+    # If downloaded, SKIP the old dark bunker walls + yellow/red neon strips completely so the real
+    # 3D Sketchfab environment IS the entire background!
+    sf_glb_path = None
+    try:
+        tools_dir_sf = os.path.join(BLOXTOWN_DIR, "tools")
+        if tools_dir_sf not in sys.path:
+            sys.path.insert(0, tools_dir_sf)
+        import sketchfab_fetch as _sf
+        _sf_kw, _sf_query = _sf.pick_query_for_story(story_blob)
+        sf_glb_path = _sf.fetch_model_glb(_sf_query, cache_name=_sf_kw)
+    except Exception as _sf_exc:
+        print(f"Sketchfab hero environment skipped safely: {_sf_exc}", flush=True)
+
+    if sf_glb_path:
+        py_lines = [
+            '"""Auto-generated bespoke Blender set using a real Sketchfab CC0/CC-BY 3D environment."""',
+            "import math",
+            "from sets import Batch, plane, tex_mat",
+            "",
+            "def build(rng, lk):",
+            f'    plane("cd_floor", -70, -70, 70, 70, -0.05, tex_mat("cd_floor", {floor_kind!r}, tile=10.0, tint={floor1!r}, tint_mix=0.45, rough=0.65, normal=0.9))',
+        ]
+    else:
+        py_lines = [
+            '"""Auto-generated rich textured bespoke Blender set for this story."""',
+            "import math",
+            "import sets_school as K",
+            "from sets import Batch, mat, emit_mat, tex_mat, plane, cutaway",
+            "",
+            "FACE_PY = (math.radians(90), 0, math.radians(180))",
+            "",
+            "def build(rng, lk):",
+            f'    plane("cd_floor", -70, -70, 70, 70, 0.0, tex_mat("cd_floor", {floor_kind!r}, tile=10.0, tint={floor1!r}, tint_mix=0.45, rough=0.65, normal=0.9))',
+            f'    wall_m = tex_mat("cd_wall", {wall_kind!r}, tile=8.0, tint={wall_col!r}, tint_mix=0.55, rough=0.80, normal=0.95)',
+            f'    acc_m = mat("cd_acc", {accent_col!r}, 0.42)',
+            f'    win_m = emit_mat("cd_win", "#fef08a", 2.0)',
+            f'    trim_m = tex_mat("cd_trim", {wall_kind!r}, tile=6.0, tint="#1e293b", tint_mix=0.72, rough=0.55, normal=0.75)',
+        ]
+    if not sf_glb_path and indoor:
         py_lines += [
             '    for nm, c, sz, p, n in [',
             '        ("cd_back", (0, -11.5, 9.0), (40.0, 0.8, 18.0), (0, -11.0, 0), (0, 1, 0)),',
@@ -1377,7 +1401,7 @@ def build_custom_blender_set(raw_story):
             '    BI.box((0.0, -4.0, 17.3), (28.0, 0.7, 0.4), acc_m)',
             '    BI.build()',
         ]
-    else:
+    elif not sf_glb_path:
         py_lines += [
             '    # Outdoor skyline buildings with glowing windows + voxel trees + streetlamps',
             '    BO = Batch("cd_skyline")',
@@ -1403,21 +1427,6 @@ def build_custom_blender_set(raw_story):
     # Skip raw solid-color placeholder boxes (they look like flat red/purple/cyan blocks next to actors).
     # Only keep the architectural shell, Poly Haven PBR textures, Sketchfab GLB hero prop, and kitbashed prefab.
     sign_z = 9.2 if indoor else 7.6
-    # Clean floating white 3D title text only (no black backing box or red outline)
-    # Fetch real Sketchfab CC0/CC-BY low-poly GLB hero prop FIRST (when SKETCHFAB_API_TOKEN is set).
-    # Only fall back to the procedural box prefab when Sketchfab returns None so real 3D models
-    # are NEVER buried behind procedural blocks!
-    sf_glb_path = None
-    try:
-        tools_dir_sf = os.path.join(BLOXTOWN_DIR, "tools")
-        if tools_dir_sf not in sys.path:
-            sys.path.insert(0, tools_dir_sf)
-        import sketchfab_fetch as _sf
-        _sf_kw, _sf_query = _sf.pick_query_for_story(story_blob)
-        sf_glb_path = _sf.fetch_model_glb(_sf_query, cache_name=_sf_kw)
-    except Exception as _sf_exc:
-        print(f"Sketchfab hero prop skipped safely: {_sf_exc}", flush=True)
-
     # Procedural multi-part 3D Story Hero Prefab (FALLBACK ONLY when no Sketchfab GLB was fetched)
     if not sf_glb_path:
         if any(k in story_blob for k in ("door", "bunker", "vault", "cell", "prison", "jail")):
@@ -1506,15 +1515,15 @@ def build_custom_blender_set(raw_story):
             '                    _w = _m.matrix_world @ _SFV(_c)',
             '                    _xs.append(_w.x); _ys.append(_w.y); _zs.append(_w.z)',
             '            _span = max(max(_xs) - min(_xs), max(_ys) - min(_ys), max(_zs) - min(_zs), 1e-3)',
-            '            _sc = 11.0 / _span',
+            '            _sc = 32.0 / _span',
             '            _cx = 0.5 * (min(_xs) + max(_xs)); _cy = 0.5 * (min(_ys) + max(_ys)); _minz = min(_zs)',
             '            _grp = _sf_bpy.data.objects.new("sf_hero_root", None)',
             '            _sf_bpy.context.scene.collection.objects.link(_grp)',
             '            for _r in _roots:',
             '                _r.parent = _grp',
             '            _grp.scale = (_sc, _sc, _sc)',
-            '            _grp.location = (-_cx * _sc, -7.8 - _cy * _sc, -_minz * _sc)',
-            '            print(f"Sketchfab GLB imported cleanly: scale={_sc:.2f}, meshes={len(_meshes)}", flush=True)',
+            '            _grp.location = (-_cx * _sc, -8.5 - _cy * _sc, -_minz * _sc)',
+            '            print(f"Sketchfab GLB imported cleanly (FULL BG): scale={_sc:.2f}, meshes={len(_meshes)}", flush=True)',
             '    except Exception as _e:',
             '        print("Sketchfab GLB import skipped:", _e)',
         ]
