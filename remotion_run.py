@@ -104,71 +104,10 @@ def notify_ntfy(title, message, priority="default"):
         pass
 
 
-def _extract_json_block(text):
-    text = text.strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*", "", text)
-        text = re.sub(r"\s*```$", "", text)
-    start = text.find("{")
-    end = text.rfind("}")
-    if start != -1 and end != -1 and end > start:
-        text = text[start:end + 1]
-    return json.loads(text)
-
-
 def _call_llm_json(prompt, temperature=0.8, max_tokens=4200):
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
-
-    if gemini_key:
-        for model in ("gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"):
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
-            payload = json.dumps({
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
-                    "temperature": temperature,
-                    "maxOutputTokens": max_tokens,
-                    "responseMimeType": "application/json",
-                },
-            }).encode("utf-8")
-            req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=90) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                txt = data["candidates"][0]["content"]["parts"][0]["text"]
-                print(f"LLM JSON via Gemini: {model}", flush=True)
-                return _extract_json_block(txt)
-            except Exception as exc:
-                print(f"Gemini {model} notice: {exc}", flush=True)
-                time.sleep(1.5)
-
-    if groq_key:
-        for g_model in ("llama-3.3-70b-versatile", "qwen/qwen3-32b"):
-            payload = json.dumps({
-                "model": g_model,
-                "messages": [
-                    {"role": "system", "content": "Return ONLY valid JSON matching the exact schema."},
-                    {"role": "user", "content": prompt},
-                ],
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-                "response_format": {"type": "json_object"},
-            }).encode("utf-8")
-            req = urllib.request.Request(
-                "https://api.groq.com/openai/v1/chat/completions",
-                data=payload,
-                headers={"Content-Type": "application/json", "Authorization": f"Bearer {groq_key}"},
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=90) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                txt = data["choices"][0]["message"]["content"]
-                print(f"LLM JSON via Groq: {g_model}", flush=True)
-                return _extract_json_block(txt)
-            except Exception as exc:
-                print(f"Groq {g_model} notice: {exc}", flush=True)
-
-    raise RuntimeError("All LLM providers failed (missing or rate-limited GEMINI_API_KEY / GROQ_API_KEY)")
+    """Reuse cloud_run's battle-tested live Gemini/Groq model discovery & fallback."""
+    import cloud_run as _cr
+    return _cr._call_llm_json(prompt, temperature=temperature, max_tokens=max_tokens)
 
 
 def generate_story_spec(selected_idea, used_topics):
