@@ -125,9 +125,9 @@ STRICT STORY RULES:
 1. `beats`: Array of beat objects with `"id"` and `"text"` (NEVER just IDs — EVERY beat MUST have a full spoken English sentence in `"text"`!).
    Example:
    `"beats": [{{"id": "b1", "text": "In this town, spilling one drop of soda flips gravity upside down."}}, ..., {{"id": "w1", "text": "ZERO!", "shout": true}}, {{"id": "w2", "text": "GRAVITY!", "shout": true}}, {{"id": "w3", "text": "NOW!", "shout": true}}, {{"id": "b12", "text": "Now everyone floats to school tied to balloons."}}]`
-   - MUST have 10-12 normal story beats (`b1`..`b11`), THEN 3 single-word SHOUT beats (`w1`, `w2`, `w3` with `"shout": true`), THEN 2-3 payoff+twist beats (`b12`..`b14`).
+   - MUST have 9-10 normal story beats (`b1`..`b10`), THEN 3 single-word SHOUT beats (`w1`, `w2`, `w3` with `"shout": true`), THEN 2 payoff+twist beats (`b11`..`b12`).
    - `b1` MUST start with `"In this town, "` or `"In this world, "` followed by ONE absurd visual rule!
-   - Each normal beat is 8-14 punchy English words.
+   - Each normal beat is 7-10 punchy English words (total video 35-42 seconds).
    - Final beat ends with a chilling/funny twist (`"But last night..."`).
 2. `cast`: 4-5 memorable characters (`hero`, `bully`, `cop`, `teacher`, `mom`, `principal`, etc.).
    - Use ONLY presets from: {sorted(VALID_PRESETS)} OR custom overrides with `"extends"`, `"hair": {{"style": "messyFringe"|"spikyAnime"|"ponytail"|"curly"|"bob"|"buzz", "color": "ginger"|"black"|"blonde"|"brown"|"blue"|"pink"}}`, `"top": {{"style": "hoodie"|"jacket"|"uniform"|"plaid"|"tshirt", "color": "green"|"red"|"blue"|"navy"|"orange"|"purple"}}`, `"bottom": {{"style": "jeans"|"pants"|"skirt", "color": "denim"|"navy"|"black"}}`, `"accessories": []`.
@@ -512,7 +512,7 @@ def main():
         py_bin = sys.executable
         run_cmd([
             py_bin, "scripts/make_short.py", "stories/daily.py",
-            "--render", "--gl", args.gl, "--scale", "0.6667", "--concurrency", "4",
+            "--render", "--gl", args.gl, "--scale", "0.5", "--concurrency", "4",
         ], cwd=REMOTION_DIR)
 
         final_mp4 = os.path.join(REMOTION_DIR, "out", "daily.mp4")

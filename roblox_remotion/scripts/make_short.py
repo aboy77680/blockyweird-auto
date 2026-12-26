@@ -91,7 +91,7 @@ def main():
     ap.add_argument("--frames", default="")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--gl", default=os.environ.get("REMOTION_GL", "swangle"))
-    ap.add_argument("--scale", default=os.environ.get("REMOTION_SCALE", "0.6667"))
+    ap.add_argument("--scale", default=os.environ.get("REMOTION_SCALE", "0.5"))
     ap.add_argument("--concurrency", default=os.environ.get("REMOTION_CONCURRENCY", "4"))
     args = ap.parse_args()
 
