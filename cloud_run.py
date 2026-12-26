@@ -223,7 +223,7 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=110) as resp:
+                    with urllib.request.urlopen(req, timeout=35) as resp:
                         data = json.loads(resp.read().decode("utf-8"))
                     raw = data["candidates"][0]["content"]["parts"][0]["text"]
                     parsed = _extract_json_text(raw)
@@ -233,15 +233,12 @@ def _call_llm_json(prompt, temperature=0.82, max_tokens=4096):
                     print(f"Gemini model {m} failed: HTTP {e.code}", flush=True)
                     last_err = RuntimeError(f"Gemini model {m} failed: HTTP {e.code}")
                     if e.code in (429, 503) and g_try == 0:
-                        time.sleep(3)
+                        time.sleep(2)
                         continue
                     break
                 except Exception as e:
                     print(f"Gemini model {m} failed: {e}", flush=True)
                     last_err = RuntimeError(f"Gemini model {m} failed: {e}")
-                    if "timed out" in str(e).lower() and g_try == 0:
-                        time.sleep(2)
-                        continue
                     break
         return None
 
