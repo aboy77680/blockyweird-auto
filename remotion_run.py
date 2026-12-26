@@ -476,6 +476,12 @@ def main():
     args = parser.parse_args()
 
     print("=== BlockyWeird Remotion+Three.js Shorts Pipeline ===", flush=True)
+    if os.environ.get("CLIENT_SECRETS_JSON"):
+        with open(os.path.join(BASE_DIR, "client_secrets.json"), "w", encoding="utf-8") as f:
+            f.write(os.environ["CLIENT_SECRETS_JSON"])
+    if os.environ.get("TOKEN_JSON"):
+        with open(os.path.join(BASE_DIR, "token.json"), "w", encoding="utf-8") as f:
+            f.write(os.environ["TOKEN_JSON"])
     ensure_kokoro_models()
     used_topics = load_json(USED_PATH, [])
     ideas_queue = load_json(IDEAS_PATH, [])
