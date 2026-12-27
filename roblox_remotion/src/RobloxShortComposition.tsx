@@ -41,6 +41,7 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
         prop: k0.prop,
         chatBubble: k0.chatBubble,
         hideParts: k0.hideParts,
+        scale: THREE.MathUtils.lerp(k0.scale ?? 1, k1.scale ?? 1, t),
       };
     }
   }
@@ -161,6 +162,7 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
                 expression={state.expression}
                 prop={state.prop}
                 hideParts={state.hideParts}
+                scale={state.scale}
               />
             );
           }

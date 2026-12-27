@@ -57,7 +57,10 @@ export type PropId =
   | 'counter_98'
   | 'counter_50'
   | 'counter_12'
-  | 'mouth_tape';
+  | 'mouth_tape'
+  | 'phone'
+  | 'purse'
+  | 'cash';
 
 export type BodyPartId = 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg' | 'head';
 
@@ -72,6 +75,7 @@ export interface CharacterKeyframe {
   prop?: PropId;
   chatBubble?: string;
   hideParts?: BodyPartId[];
+  scale?: number;
 }
 
 export interface CameraShot {

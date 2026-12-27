@@ -42,6 +42,7 @@ VALID_EXPRS = {
 VALID_PROPS = {
     "none", "backpack", "bloxy_cola", "pointer", "pan", "clipboard",
     "hammer", "wood_plank", "binoculars", "mouth_tape", "halo_gold", "halo_red",
+    "phone", "purse", "cash",
 }
 VALID_PRESETS = {
     "kid_boy", "kid_girl", "little_brother", "schoolboy", "schoolgirl", "nerd",
@@ -124,17 +125,18 @@ Create a complete 35-42 second Roblox Short story in JSON.
 STRICT STORY RULES:
 1. `beats`: Array of beat objects with `"id"` and `"text"` (NEVER just IDs — EVERY beat MUST have a full spoken English sentence in `"text"`!).
    Example:
-   `"beats": [{{"id": "b1", "text": "In this town, spilling one drop of soda flips gravity upside down."}}, ..., {{"id": "w1", "text": "ZERO!", "shout": true}}, {{"id": "w2", "text": "GRAVITY!", "shout": true}}, {{"id": "w3", "text": "NOW!", "shout": true}}, {{"id": "b12", "text": "Now everyone floats to school tied to balloons."}}]`
+   `"beats": [{{"id": "b1", "text": "Every time Leo checked his phone, someone in class vanished."}}, ..., {{"id": "w1", "text": "DROP!", "shout": true}}, {{"id": "w2", "text": "THE!", "shout": true}}, {{"id": "w3", "text": "PHONE!", "shout": true}}, {{"id": "b12", "text": "But last night, my own phone screen lit up by itself."}}]`
    - MUST have 9-10 normal story beats (`b1`..`b10`), THEN 3 single-word SHOUT beats (`w1`, `w2`, `w3` with `"shout": true`), THEN 2 payoff+twist beats (`b11`..`b12`).
-   - `b1` MUST start with `"In this town, "` or `"In this world, "` followed by ONE absurd visual rule!
+   - `b1` can open with ANY punchy hook (direct action, rule, or shock — do NOT always repeat "In this town").
    - Each normal beat is 7-10 punchy English words (total video 35-42 seconds).
+   - Write ONLY visual events our 3D engine can actually show: holding `phone`, `purse`, `cash`, `bloxy_cola`, `backpack`, `pan`, `hammer`, `clipboard`; losing an arm/leg; shrinking/growing; collapsing; running; or vanishing!
    - Final beat ends with a chilling/funny twist (`"But last night..."`).
-2. `cast`: 4-5 memorable characters (`hero`, `bully`, `cop`, `teacher`, `mom`, `principal`, etc.).
-   - Use ONLY presets from: {sorted(VALID_PRESETS)} OR custom overrides with `"extends"`, `"hair": {{"style": "messyFringe"|"spikyAnime"|"ponytail"|"curly"|"bob"|"buzz", "color": "ginger"|"black"|"blonde"|"brown"|"blue"|"pink"}}`, `"top": {{"style": "hoodie"|"jacket"|"uniform"|"plaid"|"tshirt", "color": "green"|"red"|"blue"|"navy"|"orange"|"purple"}}`, `"bottom": {{"style": "jeans"|"pants"|"skirt", "color": "denim"|"navy"|"black"}}`, `"accessories": []`.
+2. `cast`: 4-5 custom characters tailored to THIS story's roles (don't reuse the same generic cast every video — invent distinct roles, outfits, hair, and accessories!).
+   - Use presets from: {sorted(VALID_PRESETS)} OR custom overrides with `"extends"`, `"hair": {{"style": "messyFringe"|"spikyAnime"|"ponytail"|"curly"|"bob"|"buzz", "color": "ginger"|"black"|"blonde"|"brown"|"blue"|"pink"}}`, `"top": {{"style": "hoodie"|"jacket"|"uniform"|"plaid"|"tshirt", "color": "green"|"red"|"blue"|"navy"|"orange"|"purple"}}`, `"bottom": {{"style": "jeans"|"pants"|"skirt", "color": "denim"|"navy"|"black"}}`, `"accessories": []`.
    - You can also include `"hero_reveal"` (same as hero + `"accessories": ["crown"]`) for the climax payoff!
 3. `scenes`: 6-7 scenes covering ALL beats from `b1` through the last beat:
-   - Scene 1 MUST start at `"b1"` with `"location": "town_overview"` and `"actors": []` (aerial hook).
-   - ONLY set the story in these real built-in places: `street`, `crossroads`, `school_exterior`, `house`, `shop`, `playground`, `classroom`, `hallway`, `living_room`, `kitchen`, `bedroom` (NEVER write "police station", "jail", or "mall" in narration since those sets do not exist!).
+   - Scene 1 starts at `"b1"` in the best matching location (`street`, `classroom`, `shop`, `bedroom`, `living_room`, `kitchen`, `hallway`, `playground`, `school_exterior`, `house`, `crossroads`, or `town_overview` if aerial hook truly fits).
+   - ONLY set the story in those 12 real built-in places (NEVER write "police station", "jail", or "mall" in narration since those sets do not exist!).
    - Each scene has:
      - `"id"`: short unique slug
      - `"start_beat"`: beat id where this scene begins (e.g. `"b1"`, `"b3"`, `"b5"`, `"b7"`, `"b9"`, `"b11"`, `"b12"`)
@@ -142,15 +144,65 @@ STRICT STORY RULES:
      - `"isNight"`: boolean (true only if night/dark)
      - `"boardText"`: optional array of up to 4 short uppercase strings (only when location is `classroom`)
      - `"sfx"`: list of 1-2 SFX names from {sorted(VALID_SFX)}
-     - `"actors"`: list of 1-3 actors `{{"id": "hero", "x": -2.5, "z": 0.0, "face_center": true, "anim": "walk"|"idle"|"point"|"wave"|"celebrate"|"panting"|"knocked", "expr": "smile"|"laugh"|"shocked"|"panic"|"angry"|"cool"|"deadpan", "prop": "none"|"clipboard"|"bloxy_cola"|"backpack"|"halo_gold"|"halo_red"|"pan"|"hammer", "walk_to_x": optional}}`
+     - `"actors"`: list of 1-3 actors `{{"id": "...", "x": -2.5, "z": 0.0, "anim": "walk"|"idle"|"point"|"wave"|"celebrate"|"panting"|"knocked", "expr": "smile"|"laugh"|"shocked"|"panic"|"angry"|"cool"|"deadpan", "prop": "none"|"phone"|"purse"|"cash"|"clipboard"|"bloxy_cola"|"backpack"|"halo_gold"|"halo_red"|"pan"|"hammer", "walk_to_x": optional}}`
 4. `youtube`: `{{"title": "Catchy 5-8 word title + emoji #Shorts", "description": "2-3 sentence hook + #Roblox #Shorts", "tags": ["roblox", "roblox story", "3d animation", "shorts"]}}`
 
 Return ONLY valid JSON with keys: `title`, `beats`, `cast`, `scenes`, `youtube`."""
-    return _call_llm_json(prompt, temperature=0.82, max_tokens=4500)
+    return _call_llm_json(prompt, temperature=0.85, max_tokens=4500)
 
 
-def compile_story_py(spec, dst_path):
+def direct_story_beats(spec):
+    """AI Film Director pass: direct every beat's camera, focus actor, props, and physical state."""
+    beats = spec.get("beats") or []
+    scenes = spec.get("scenes") or []
+    cast_ids = list((spec.get("cast") or {}).keys())
+    prompt = f"""You are an AI Film Director for a 3D Roblox Short.
+Given the story beats, cast, and scenes below, direct EVERY beat so the 3D visuals and camera match the spoken words 100%.
+
+CAST: {json.dumps(cast_ids)}
+BEATS: {json.dumps(beats, ensure_ascii=False)}
+SCENES: {json.dumps(scenes, ensure_ascii=False)}
+
+For EACH beat id in BEATS, output a JSON object inside `"beat_directions"` keyed by beat id:
+{{
+  "beat_directions": {{
+    "b1": {{
+      "camera": "wide" | "medium" | "close_up",
+      "focus_actor": "<actor_id in that scene>",
+      "actors": {{
+        "<actor_id>": {{
+          "anim": "idle"|"walk"|"sprint"|"jump"|"wave"|"point"|"dance"|"celebrate"|"panting"|"knocked",
+          "expr": "smile"|"laugh"|"shocked"|"panic"|"angry"|"cool"|"deadpan",
+          "prop": "none"|"phone"|"purse"|"cash"|"clipboard"|"bloxy_cola"|"backpack"|"halo_gold"|"halo_red"|"pan"|"hammer",
+          "hide_parts": ["rightArm"|"leftArm"|"rightLeg"|"leftLeg"|"head"],
+          "scale": 1.0,
+          "vanish": false
+        }}
+      }}
+    }}
+  }}
+}}
+RULES:
+- If the line mentions a phone/mobile/texting -> give that actor `"prop": "phone"`.
+- If the line mentions a purse/bag/wallet -> `"prop": "purse"`.
+- If the line mentions money/cash/rich/paying -> `"prop": "cash"`.
+- If the line mentions shrinking/tiny -> `"scale": 0.55`; growing/giant -> `"scale": 1.55`.
+- If the line mentions losing a limb -> put it in `"hide_parts"` (persists in later beats if still lost).
+- If the line mentions vanishing / turning to dust -> `"vanish": true`.
+- Use `"close_up"` on emotional/shock/shout beats (`w1`, `w2`, `w3`) and `"medium"` or `"wide"` on movement/dialogue beats.
+Return ONLY valid JSON with `"beat_directions"`."""
+    try:
+        res = _call_llm_json(prompt, temperature=0.4, max_tokens=4500)
+        bd = res.get("beat_directions") if isinstance(res, dict) else None
+        return bd if isinstance(bd, dict) else {}
+    except Exception as exc:
+        print(f"Director pass skipped (using smart fallback): {exc}", flush=True)
+        return {}
+
+
+def compile_story_py(spec, dst_path, director_plan=None):
     """Compile validated LLM JSON into a rule-clean `stories/daily.py`."""
+    director_plan = director_plan or {}
     raw_title = re.sub(r"[^A-Za-z0-9 !?'\-]", "", str(spec.get("title") or "THE TOWN RULE")).strip()[:48] or "THE TOWN RULE"
 
     # 1. Beats (accept dict with text/line/narration/sentence OR plain string)
@@ -188,8 +240,6 @@ def compile_story_py(spec, dst_path):
     total_words = sum(len(b["text"].split()) for b in beats)
     if len(beats) < 8 or total_words < 60:
         raise ValueError(f"Story too short ({len(beats)} beats, {total_words} words) - retrying")
-    if not beats[0]["text"].lower().startswith(("in this town", "in this world")):
-        beats[0]["text"] = "In this town, " + beats[0]["text"][0].lower() + beats[0]["text"][1:]
     beats[-1]["pause"] = 0.28
 
     beat_ids = [b["id"] for b in beats]
@@ -228,8 +278,8 @@ def compile_story_py(spec, dst_path):
             continue
         used_starts.add(sb)
         loc = sc.get("location") if sc.get("location") in VALID_LOCATIONS else "street"
-        if si == 0:
-            loc = "town_overview"
+        if si == 0 and loc == "town_overview" and sc.get("actors"):
+            loc = "street"
         # Location-safe X bounds (avoid classroom desks at x=+-5.5 & street traffic pole at x>=4)
         if loc == "classroom":
             x_min, x_max, max_actors = -2.4, 2.4, 2
@@ -326,21 +376,19 @@ def compile_story_py(spec, dst_path):
             "sfx": ["pop"],
         })
 
-    # 3b. Helper: infer beat-exact visual changes from spoken narration
+    # 3b. Helper: infer beat-exact visual changes from Director pass + spoken narration
     def _infer_beat_reactions(sc_beats, actors):
-        """Map each beat in a scene to actor state overrides (hide_parts, vanish, anim, expr)."""
+        """Map each beat in a scene to actor state overrides (hide_parts, vanish, anim, expr, prop, scale)."""
         events_by_actor = {ac["id"]: [] for ac in actors}
         extra_sfx = []
         if not actors:
             return events_by_actor, extra_sfx
 
-        # Pick which actor is most likely referenced by a beat's text
         def _target_actor_idx(txt_l):
             for idx_a, ac_a in enumerate(actors):
                 aid_words = ac_a["id"].replace("_", " ").split()
                 if any(w in txt_l for w in aid_words if len(w) >= 3):
                     return idx_a
-            # Fallback: prefer non-hero victim/partner if mentioned in third person
             if len(actors) >= 2 and any(w in txt_l for w in ("he ", "his ", "she ", "her ", "bully", "rival", "friend", "teacher", "principal", "mayor", "man ", "kid ")):
                 for idx_a, ac_a in enumerate(actors):
                     if ac_a["id"] != "hero":
@@ -353,68 +401,108 @@ def compile_story_py(spec, dst_path):
         for b_obj in sc_beats:
             bid = b_obj["id"]
             txt_l = f" {b_obj['text'].lower()} "
+            d_beat = director_plan.get(bid) if isinstance(director_plan.get(bid), dict) else {}
+            d_actors = d_beat.get("actors") if isinstance(d_beat.get("actors"), dict) else {}
+
             t_idx = _target_actor_idx(txt_l)
-            ac_t = actors[t_idx]
-            aid = ac_t["id"]
+            primary_aid = actors[t_idx]["id"]
 
-            lose_words = ("lose", "lost", "vanish", "vanished", "disappear", "disappeared", "missing", "gone", "took", "steal", "stole", "snap", "snapped", "erased")
-            has_lose = any(w in txt_l for w in lose_words)
+            for ac_cur in actors:
+                aid = ac_cur["id"]
+                da = d_actors.get(aid) if isinstance(d_actors.get(aid), dict) else {}
+                is_primary = (aid == primary_aid)
 
-            new_hide = list(acc_hide[aid])
-            is_vanish = vanished[aid]
-            anim_ov = None
-            expr_ov = None
+                new_hide = list(acc_hide[aid])
+                if isinstance(da.get("hide_parts"), list):
+                    for hp in da["hide_parts"]:
+                        if hp in ("leftArm", "rightArm", "leftLeg", "rightLeg", "head") and hp not in new_hide:
+                            new_hide.append(hp)
 
-            if any(w in txt_l for w in ("turned to dust", "turns to dust", "vanished completely", "disappeared completely", "poof")):
-                is_vanish = True
-                vanished[aid] = True
-                extra_sfx.append((bid, "pop_down"))
-            else:
-                if has_lose and any(w in txt_l for w in ("arm", "arms", "hand", "hands")):
-                    part = "leftArm" if "left" in txt_l else "rightArm"
-                    if part not in new_hide:
-                        new_hide.append(part)
-                    anim_ov = "panting"
-                    expr_ov = "panic"
-                    extra_sfx.append((bid, "pop_down"))
-                if has_lose and any(w in txt_l for w in ("leg", "legs", "foot", "feet")):
-                    part = "leftLeg" if "left" in txt_l else "rightLeg"
-                    if part not in new_hide:
-                        new_hide.append(part)
-                    anim_ov = "knocked"
-                    expr_ov = "panic"
-                    extra_sfx.append((bid, "thud"))
-                if has_lose and "head" in txt_l:
-                    if "head" not in new_hide:
-                        new_hide.append("head")
-                    anim_ov = "panting"
-                    expr_ov = "panic"
-                    extra_sfx.append((bid, "pop_down"))
+                is_vanish = vanished[aid] or bool(da.get("vanish"))
+                anim_ov = da.get("anim") if da.get("anim") in VALID_ANIMS else None
+                expr_ov = da.get("expr") if da.get("expr") in VALID_EXPRS else None
+                prop_ov = da.get("prop") if da.get("prop") in VALID_PROPS else None
+                if prop_ov == "none":
+                    prop_ov = None
+                scale_ov = None
+                if da.get("scale") is not None:
+                    try:
+                        scale_ov = max(0.35, min(2.0, float(da["scale"])))
+                    except Exception:
+                        pass
 
-            acc_hide[aid] = new_hide
+                if is_primary:
+                    lose_words = ("lose", "lost", "vanish", "vanished", "disappear", "disappeared", "missing", "gone", "took", "steal", "stole", "snap", "snapped", "erased")
+                    has_lose = any(w in txt_l for w in lose_words)
 
-            if not is_vanish and anim_ov is None:
-                if any(w in txt_l for w in ("collapse", "collapsed", "fell", "fall ", "faint", "fainted", "knocked", "crushed", "crush")):
-                    anim_ov, expr_ov = "knocked", "panic"
-                elif any(w in txt_l for w in ("sprint", "sprinted", "ran ", "run ", "running", "chase", "chased", "fled")):
-                    anim_ov, expr_ov = "sprint", "panic"
-                elif any(w in txt_l for w in ("celebrate", "won", "win", "rich", "mansion", "survived", "saved")):
-                    anim_ov, expr_ov = "celebrate", "cool"
-                elif any(w in txt_l for w in ("laugh", "laughed", "giggle")):
-                    anim_ov, expr_ov = "idle", "laugh"
-                elif any(w in txt_l for w in ("scream", "screamed", "horror", "terrified", "panic", "gasp")):
-                    anim_ov, expr_ov = "panting", "shocked"
-                elif any(w in txt_l for w in ("point", "pointed", "lie", "lied", "warn", "accuse")):
-                    anim_ov, expr_ov = "point", "angry"
+                    if any(w in txt_l for w in ("turned to dust", "turns to dust", "vanished completely", "disappeared completely", "poof")):
+                        is_vanish = True
+                        extra_sfx.append((bid, "pop_down"))
+                    else:
+                        if has_lose and any(w in txt_l for w in ("arm", "arms", "hand", "hands")):
+                            part = "leftArm" if "left" in txt_l else "rightArm"
+                            if part not in new_hide:
+                                new_hide.append(part)
+                            anim_ov = anim_ov or "panting"
+                            expr_ov = expr_ov or "panic"
+                            extra_sfx.append((bid, "pop_down"))
+                        if has_lose and any(w in txt_l for w in ("leg", "legs", "foot", "feet")):
+                            part = "leftLeg" if "left" in txt_l else "rightLeg"
+                            if part not in new_hide:
+                                new_hide.append(part)
+                            anim_ov = anim_ov or "knocked"
+                            expr_ov = expr_ov or "panic"
+                            extra_sfx.append((bid, "thud"))
+                        if has_lose and "head" in txt_l:
+                            if "head" not in new_hide:
+                                new_hide.append("head")
+                            anim_ov = anim_ov or "panting"
+                            expr_ov = expr_ov or "panic"
+                            extra_sfx.append((bid, "pop_down"))
 
-            if is_vanish or new_hide or anim_ov or expr_ov:
-                events_by_actor[aid].append({
-                    "bid": bid,
-                    "vanish": is_vanish,
-                    "hide_parts": list(new_hide),
-                    "anim": anim_ov,
-                    "expr": expr_ov,
-                })
+                    if prop_ov is None:
+                        if any(w in txt_l for w in ("phone", "mobile", "screen", "texted", "calling")):
+                            prop_ov = "phone"
+                        elif any(w in txt_l for w in ("purse", "handbag", "wallet", "bag")):
+                            prop_ov = "purse"
+                        elif any(w in txt_l for w in ("cash", "money", "dollar", "paid", "rich")):
+                            prop_ov = "cash"
+                        elif any(w in txt_l for w in ("soda", "cola", "drink")):
+                            prop_ov = "bloxy_cola"
+
+                    if scale_ov is None:
+                        if any(w in txt_l for w in ("shrank", "shrink", "tiny", "miniature")):
+                            scale_ov = 0.55
+                        elif any(w in txt_l for w in ("giant", "huge", "enormous", "grew")):
+                            scale_ov = 1.55
+
+                    if not is_vanish and anim_ov is None:
+                        if any(w in txt_l for w in ("collapse", "collapsed", "fell", "fall ", "faint", "fainted", "knocked", "crushed", "crush")):
+                            anim_ov, expr_ov = "knocked", expr_ov or "panic"
+                        elif any(w in txt_l for w in ("sprint", "sprinted", "ran ", "run ", "running", "chase", "chased", "fled")):
+                            anim_ov, expr_ov = "sprint", expr_ov or "panic"
+                        elif any(w in txt_l for w in ("celebrate", "won", "win", "mansion", "survived", "saved")):
+                            anim_ov, expr_ov = "celebrate", expr_ov or "cool"
+                        elif any(w in txt_l for w in ("laugh", "laughed", "giggle")):
+                            anim_ov, expr_ov = "idle", expr_ov or "laugh"
+                        elif any(w in txt_l for w in ("scream", "screamed", "horror", "terrified", "panic", "gasp")):
+                            anim_ov, expr_ov = "panting", expr_ov or "shocked"
+                        elif any(w in txt_l for w in ("point", "pointed", "lie", "lied", "warn", "accuse")):
+                            anim_ov, expr_ov = "point", expr_ov or "angry"
+
+                acc_hide[aid] = new_hide
+                vanished[aid] = is_vanish
+
+                if is_vanish or new_hide or anim_ov or expr_ov or prop_ov or scale_ov is not None:
+                    events_by_actor[aid].append({
+                        "bid": bid,
+                        "vanish": is_vanish,
+                        "hide_parts": list(new_hide),
+                        "anim": anim_ov,
+                        "expr": expr_ov,
+                        "prop": prop_ov,
+                        "scale": scale_ov,
+                    })
 
         return events_by_actor, extra_sfx
 
@@ -495,26 +583,32 @@ def compile_story_py(spec, dst_path):
                     last_ry = ry_face
                     last_anim = ac["anim"]
                     last_expr = ac["expr"]
+                    last_prop = ac["prop"]
                     last_hide = []
+                    last_scale = None
                     for ev in actor_evs:
                         b_expr = f"max(s{i}_a + 2, min(s{i}_b - 1, T.B[{ev['bid']!r}]))"
                         cur_pos = "OFF" if (ev["vanish"] or last_pos == "OFF") else repr(last_pos)
                         cur_anim = ev["anim"] or last_anim
                         cur_expr = ev["expr"] or last_expr
+                        cur_prop = ev["prop"] if ev.get("prop") is not None else last_prop
                         cur_hide = ev["hide_parts"]
+                        cur_scale = ev["scale"] if ev.get("scale") is not None else last_scale
                         hide_kw = f", hide_parts={cur_hide!r}" if cur_hide else ""
-                        prop_kw = f", prop={ac['prop']!r}" if ac["prop"] else ""
+                        prop_kw = f", prop={cur_prop!r}" if cur_prop else ""
+                        scale_kw = f", scale={cur_scale!r}" if cur_scale is not None else ""
                         kf_parts.append(
-                            f"kf({b_expr}, {cur_pos}, {last_ry}, {cur_anim!r}, {cur_expr!r}{prop_kw}{hide_kw})"
+                            f"kf({b_expr}, {cur_pos}, {last_ry}, {cur_anim!r}, {cur_expr!r}{prop_kw}{hide_kw}{scale_kw})"
                         )
-                        last_anim, last_expr, last_hide = cur_anim, cur_expr, cur_hide
+                        last_anim, last_expr, last_prop, last_hide, last_scale = cur_anim, cur_expr, cur_prop, cur_hide, cur_scale
                         if ev["vanish"]:
                             last_pos = "OFF"
                     end_pos_expr = "OFF" if last_pos == "OFF" else repr(last_pos)
                     hide_kw_end = f", hide_parts={last_hide!r}" if last_hide else ""
-                    prop_kw_end = f", prop={ac['prop']!r}" if ac["prop"] else ""
+                    prop_kw_end = f", prop={last_prop!r}" if last_prop else ""
+                    scale_kw_end = f", scale={last_scale!r}" if last_scale is not None else ""
                     kf_parts.append(
-                        f"kf(s{i}_b, {end_pos_expr}, {last_ry}, {last_anim!r}, {last_expr!r}{prop_kw_end}{hide_kw_end})"
+                        f"kf(s{i}_b, {end_pos_expr}, {last_ry}, {last_anim!r}, {last_expr!r}{prop_kw_end}{hide_kw_end}{scale_kw_end})"
                     )
                     lines.append(f"    s{i}_chars[{aid!r}] = [" + ", ".join(kf_parts) + "]")
                 elif ac.get("walk_to_x") is not None and abs(ac["walk_to_x"] - ac["x"]) >= 0.8:
@@ -543,16 +637,30 @@ def compile_story_py(spec, dst_path):
                 else:
                     lines.append(f"    s{i}_chars[{aid!r}] = hold(s{i}_a, s{i}_b, {pos!r}, {ry_face}, {ac['anim']!r}, {ac['expr']!r}{prop_arg})")
             if len(actors) >= 2:
+                actor_pos_map = {a_c["id"]: [a_c["x"], 0.0, a_c["z"]] for a_c in actors}
                 p0 = [actors[0]["x"], 0.0, actors[0]["z"]]
                 p1 = [actors[1]["x"], 0.0, actors[1]["z"]]
                 mid_x = round(0.5 * (p0[0] + p1[0]), 2)
+                dir_cam_fns = []
+                for b_c in _sc_beats:
+                    db_c = director_plan.get(b_c["id"]) if isinstance(director_plan.get(b_c["id"]), dict) else {}
+                    cam_kind = db_c.get("camera")
+                    fa_pos = actor_pos_map.get(db_c.get("focus_actor"), p0)
+                    if cam_kind == "close_up":
+                        dir_cam_fns.append(f"lambda x, y: close_up(x, y, {fa_pos!r})")
+                    elif cam_kind == "medium":
+                        dir_cam_fns.append(f"lambda x, y: medium(x, y, {fa_pos!r})")
+                    elif cam_kind == "wide":
+                        dir_cam_fns.append(f"lambda x, y: wide(x, y, ({mid_x}, 0, 0), dist=20.0, fov=58)")
+                if not dir_cam_fns:
+                    dir_cam_fns = [
+                        f"lambda x, y: wide(x, y, ({mid_x}, 0, 0), dist=20.0, fov=58)",
+                        f"lambda x, y: close_up(x, y, {p0!r})",
+                        f"lambda x, y: medium(x, y, {p1!r})",
+                        f"lambda x, y: close_up(x, y, {p1!r})",
+                    ]
                 lines.append(
-                    f"    s{i}_cams = cover(s{i}_a, s{i}_b, ["
-                    f"lambda x, y: wide(x, y, ({mid_x}, 0, 0), dist=20.0, fov=58), "
-                    f"lambda x, y: close_up(x, y, {p0!r}), "
-                    f"lambda x, y: medium(x, y, {p1!r}), "
-                    f"lambda x, y: close_up(x, y, {p1!r})"
-                    f"], target_sec=2.2)"
+                    f"    s{i}_cams = cover(s{i}_a, s{i}_b, [{', '.join(dir_cam_fns)}], target_sec=2.1)"
                 )
             elif len(actors) == 1:
                 p0 = [actors[0]["x"], 0.0, actors[0]["z"]]
@@ -689,7 +797,8 @@ def main():
                 spec = generate_story_spec(selected_idea, used_topics)
                 if not spec.get("beats") or not spec.get("scenes"):
                     raise ValueError(f"Missing beats/scenes in LLM JSON: {list(spec.keys())}")
-                compile_story_py(spec, story_py)
+                director_plan = direct_story_beats(spec)
+                compile_story_py(spec, story_py, director_plan=director_plan)
                 break
             except Exception as exc:
                 print(f"Story generation attempt {attempt} failed: {exc}", flush=True)

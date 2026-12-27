@@ -26,6 +26,7 @@ interface R6CharacterProps {
   expression: ExpressionId;
   prop?: PropId;
   hideParts?: BodyPartId[];
+  scale?: number;
 }
 
 interface FaceExtras {
@@ -477,6 +478,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   expression,
   prop = 'none',
   hideParts,
+  scale = 1,
 }) => {
   const frame = useCurrentFrame();
   const look = lookProp ?? CHARACTER_PRESETS.kid_boy;
@@ -648,8 +650,10 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     neckRotY = -sway * 0.3;
   }
 
+  const totalScale = (look.scale ?? 1) * (scale ?? 1);
+
   return (
-    <group position={position} rotation={[rotationX, rotationY, rotationZ]} scale={look.scale ?? 1}>
+    <group position={position} rotation={[rotationX, rotationY, rotationZ]} scale={totalScale}>
       {/* Optional Creepy Shadow Tendrils under feet (like Shadow Tag ref_4_t2) */}
       {prop === 'creepy_shadow' && (
         <group position={[0, 0.04, 0]}>
@@ -833,6 +837,46 @@ export const R6Character: React.FC<R6CharacterProps> = ({
               <mesh castShadow>
                 <cylinderGeometry args={[0.55, 0.5, 0.16, 20]} />
                 <meshStandardMaterial color="#1F2937" metalness={0.6} roughness={0.3} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'phone' && (
+            <group position={[0, -1.48, 0.52]} rotation={[Math.PI / 3, 0, 0]}>
+              <RoundedBox args={[0.42, 0.78, 0.08]} radius={0.03} castShadow>
+                <meshStandardMaterial color="#0F172A" roughness={0.3} metalness={0.4} />
+              </RoundedBox>
+              <mesh position={[0, 0, 0.045]}>
+                <planeGeometry args={[0.34, 0.66]} />
+                <meshBasicMaterial color="#38BDF8" />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'purse' && (
+            <group position={[0, -1.65, 0.35]}>
+              <RoundedBox args={[0.55, 0.62, 0.28]} radius={0.06} castShadow>
+                <meshStandardMaterial color="#DB2777" roughness={0.45} />
+              </RoundedBox>
+              <mesh position={[0, 0.36, 0]}>
+                <torusGeometry args={[0.18, 0.035, 8, 16, Math.PI]} />
+                <meshStandardMaterial color="#9D174D" roughness={0.4} />
+              </mesh>
+              <mesh position={[0, 0.06, 0.15]}>
+                <boxGeometry args={[0.14, 0.10, 0.04]} />
+                <meshStandardMaterial color="#FACC15" metalness={0.7} roughness={0.25} />
+              </mesh>
+            </group>
+          )}
+
+          {prop === 'cash' && (
+            <group position={[0, -1.52, 0.48]} rotation={[Math.PI / 2.6, 0, 0]}>
+              <RoundedBox args={[0.56, 0.14, 0.32]} radius={0.02} castShadow>
+                <meshStandardMaterial color="#16A34A" roughness={0.5} />
+              </RoundedBox>
+              <mesh position={[0, 0, 0]}>
+                <boxGeometry args={[0.14, 0.15, 0.33]} />
+                <meshStandardMaterial color="#F8FAFC" roughness={0.6} />
               </mesh>
             </group>
           )}
