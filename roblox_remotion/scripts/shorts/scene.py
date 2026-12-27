@@ -18,7 +18,7 @@ SHOT_MAX = 3.5              # seconds: the references cut every ~1.2-3 s; never 
 # ---------------------------------------------------------------------------
 # Building blocks
 # ---------------------------------------------------------------------------
-def kf(frame, pos, ry, anim, expr, prop=None, rx=None, rz=None, bubble=None):
+def kf(frame, pos, ry, anim, expr, prop=None, rx=None, rz=None, bubble=None, hide_parts=None):
     """One character keyframe. Position/rotation interpolate to the next keyframe; anim/expression/prop switch."""
     out = {"frame": int(frame), "position": [float(v) for v in pos], "rotationY": ry}
     if rx is not None:
@@ -31,6 +31,8 @@ def kf(frame, pos, ry, anim, expr, prop=None, rx=None, rz=None, bubble=None):
         out["prop"] = prop
     if bubble:
         out["chatBubble"] = bubble
+    if hide_parts:
+        out["hideParts"] = list(hide_parts)
     return out
 
 

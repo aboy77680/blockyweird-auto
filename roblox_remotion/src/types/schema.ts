@@ -59,6 +59,8 @@ export type PropId =
   | 'counter_12'
   | 'mouth_tape';
 
+export type BodyPartId = 'leftArm' | 'rightArm' | 'leftLeg' | 'rightLeg' | 'head';
+
 export interface CharacterKeyframe {
   frame: number;
   position: [number, number, number];
@@ -69,6 +71,7 @@ export interface CharacterKeyframe {
   expression: ExpressionId;
   prop?: PropId;
   chatBubble?: string;
+  hideParts?: BodyPartId[];
 }
 
 export interface CameraShot {

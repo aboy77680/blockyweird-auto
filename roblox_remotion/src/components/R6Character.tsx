@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBox } from '@react-three/drei';
 import { useCurrentFrame } from 'remotion';
 import { HairSystem } from './HairSystem';
-import { AnimationMode, ExpressionId, PropId } from '../types/schema';
+import { AnimationMode, BodyPartId, ExpressionId, PropId } from '../types/schema';
 import {
   CHARACTER_PRESETS,
   CharacterLook,
@@ -25,6 +25,7 @@ interface R6CharacterProps {
   anim: AnimationMode;
   expression: ExpressionId;
   prop?: PropId;
+  hideParts?: BodyPartId[];
 }
 
 interface FaceExtras {
@@ -475,6 +476,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
   anim,
   expression,
   prop = 'none',
+  hideParts,
 }) => {
   const frame = useCurrentFrame();
   const look = lookProp ?? CHARACTER_PRESETS.kid_boy;
@@ -698,6 +700,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
         )}
 
         {/* 2. NECK & HEAD */}
+        {!hideParts?.includes('head') && (
         <group position={[0, 1.0, 0]} rotation={[neckRotX, neckRotY, neckRotZ]}>
           <group position={[0, 0.62, 0]}>
             {/* Beveled Roblox Cylinder Head */}
@@ -768,8 +771,10 @@ export const R6Character: React.FC<R6CharacterProps> = ({
             )}
           </group>
         </group>
+        )}
 
         {/* 3. RIGHT ARM (-1.5 X) with 3D Sleeve + Exposed Skin Hand */}
+        {!hideParts?.includes('rightArm') && (
         <group position={[-1.5, 0.5, 0]} rotation={[rShoulderX, 0, rShoulderZ]}>
           <ArmSleeve skin={skin} sleeves={sleeves} color={sleeveColor} texture={sleeveTexture} />
 
@@ -832,8 +837,10 @@ export const R6Character: React.FC<R6CharacterProps> = ({
             </group>
           )}
         </group>
+        )}
 
         {/* 4. LEFT ARM (+1.5 X) with 3D Sleeve + Exposed Skin Hand */}
+        {!hideParts?.includes('leftArm') && (
         <group position={[1.5, 0.5, 0]} rotation={[lShoulderX, 0, lShoulderZ]}>
           <ArmSleeve skin={skin} sleeves={sleeves} color={sleeveColor} texture={sleeveTexture} />
           {/* Red Lie Tokens on Left Arm (like ref_5_t10) */}
@@ -845,16 +852,21 @@ export const R6Character: React.FC<R6CharacterProps> = ({
               </mesh>
             ))}
         </group>
+        )}
 
         {/* 5. RIGHT LEG (-0.5 X) with Pants + Shoe + White Sole */}
+        {!hideParts?.includes('rightLeg') && (
         <group position={[-0.5, -1.0, 0]} rotation={[rHipX, 0, rHipZ]}>
           <Leg {...legProps} />
         </group>
+        )}
 
         {/* 6. LEFT LEG (+0.5 X) with Pants + Shoe + White Sole */}
+        {!hideParts?.includes('leftLeg') && (
         <group position={[0.5, -1.0, 0]} rotation={[lHipX, 0, lHipZ]}>
           <Leg {...legProps} />
         </group>
+        )}
       </group>
     </group>
   );

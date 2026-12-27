@@ -326,6 +326,98 @@ def compile_story_py(spec, dst_path):
             "sfx": ["pop"],
         })
 
+    # 3b. Helper: infer beat-exact visual changes from spoken narration
+    def _infer_beat_reactions(sc_beats, actors):
+        """Map each beat in a scene to actor state overrides (hide_parts, vanish, anim, expr)."""
+        events_by_actor = {ac["id"]: [] for ac in actors}
+        extra_sfx = []
+        if not actors:
+            return events_by_actor, extra_sfx
+
+        # Pick which actor is most likely referenced by a beat's text
+        def _target_actor_idx(txt_l):
+            for idx_a, ac_a in enumerate(actors):
+                aid_words = ac_a["id"].replace("_", " ").split()
+                if any(w in txt_l for w in aid_words if len(w) >= 3):
+                    return idx_a
+            # Fallback: prefer non-hero victim/partner if mentioned in third person
+            if len(actors) >= 2 and any(w in txt_l for w in ("he ", "his ", "she ", "her ", "bully", "rival", "friend", "teacher", "principal", "mayor", "man ", "kid ")):
+                for idx_a, ac_a in enumerate(actors):
+                    if ac_a["id"] != "hero":
+                        return idx_a
+            return 0
+
+        acc_hide = {ac["id"]: [] for ac in actors}
+        vanished = {ac["id"]: False for ac in actors}
+
+        for b_obj in sc_beats:
+            bid = b_obj["id"]
+            txt_l = f" {b_obj['text'].lower()} "
+            t_idx = _target_actor_idx(txt_l)
+            ac_t = actors[t_idx]
+            aid = ac_t["id"]
+
+            lose_words = ("lose", "lost", "vanish", "vanished", "disappear", "disappeared", "missing", "gone", "took", "steal", "stole", "snap", "snapped", "erased")
+            has_lose = any(w in txt_l for w in lose_words)
+
+            new_hide = list(acc_hide[aid])
+            is_vanish = vanished[aid]
+            anim_ov = None
+            expr_ov = None
+
+            if any(w in txt_l for w in ("turned to dust", "turns to dust", "vanished completely", "disappeared completely", "poof")):
+                is_vanish = True
+                vanished[aid] = True
+                extra_sfx.append((bid, "pop_down"))
+            else:
+                if has_lose and any(w in txt_l for w in ("arm", "arms", "hand", "hands")):
+                    part = "leftArm" if "left" in txt_l else "rightArm"
+                    if part not in new_hide:
+                        new_hide.append(part)
+                    anim_ov = "panting"
+                    expr_ov = "panic"
+                    extra_sfx.append((bid, "pop_down"))
+                if has_lose and any(w in txt_l for w in ("leg", "legs", "foot", "feet")):
+                    part = "leftLeg" if "left" in txt_l else "rightLeg"
+                    if part not in new_hide:
+                        new_hide.append(part)
+                    anim_ov = "knocked"
+                    expr_ov = "panic"
+                    extra_sfx.append((bid, "thud"))
+                if has_lose and "head" in txt_l:
+                    if "head" not in new_hide:
+                        new_hide.append("head")
+                    anim_ov = "panting"
+                    expr_ov = "panic"
+                    extra_sfx.append((bid, "pop_down"))
+
+            acc_hide[aid] = new_hide
+
+            if not is_vanish and anim_ov is None:
+                if any(w in txt_l for w in ("collapse", "collapsed", "fell", "fall ", "faint", "fainted", "knocked", "crushed", "crush")):
+                    anim_ov, expr_ov = "knocked", "panic"
+                elif any(w in txt_l for w in ("sprint", "sprinted", "ran ", "run ", "running", "chase", "chased", "fled")):
+                    anim_ov, expr_ov = "sprint", "panic"
+                elif any(w in txt_l for w in ("celebrate", "won", "win", "rich", "mansion", "survived", "saved")):
+                    anim_ov, expr_ov = "celebrate", "cool"
+                elif any(w in txt_l for w in ("laugh", "laughed", "giggle")):
+                    anim_ov, expr_ov = "idle", "laugh"
+                elif any(w in txt_l for w in ("scream", "screamed", "horror", "terrified", "panic", "gasp")):
+                    anim_ov, expr_ov = "panting", "shocked"
+                elif any(w in txt_l for w in ("point", "pointed", "lie", "lied", "warn", "accuse")):
+                    anim_ov, expr_ov = "point", "angry"
+
+            if is_vanish or new_hide or anim_ov or expr_ov:
+                events_by_actor[aid].append({
+                    "bid": bid,
+                    "vanish": is_vanish,
+                    "hide_parts": list(new_hide),
+                    "anim": anim_ov,
+                    "expr": expr_ov,
+                })
+
+        return events_by_actor, extra_sfx
+
     # 4. Build SFX list aligned to scenes + climax shouts + twist
     sfx_events = [("b1", "whoosh")]
     for sc in scenes_clean[1:]:
@@ -333,6 +425,16 @@ def compile_story_py(spec, dst_path):
         for k_s, sname in enumerate(sc["sfx"]):
             t_ref = sb if k_s == 0 else f"{sb}+0.8"
             sfx_events.append((t_ref, sname))
+
+    # Collect per-scene beat ranges & beat-exact SFX
+    scene_beat_slices = []
+    for i, sc in enumerate(scenes_clean):
+        s_idx = beat_pos[sc["start_beat"]]
+        e_idx = beat_pos[scenes_clean[i + 1]["start_beat"]] if i + 1 < len(scenes_clean) else len(beats)
+        sc_beats = beats[s_idx:e_idx]
+        ev_map, extra_sfx = _infer_beat_reactions(sc_beats, sc["actors"])
+        scene_beat_slices.append((sc_beats, ev_map))
+        sfx_events.extend(extra_sfx)
     if shout_ids:
         first_sh = shout_ids[0]
         last_sh = shout_ids[-1]
@@ -375,6 +477,7 @@ def compile_story_py(spec, dst_path):
             lines.append("    s%d_chars = {}" % i)
         else:
             actors = sc["actors"]
+            _sc_beats, ev_map = scene_beat_slices[i]
             lines.append(f"    s{i}_chars = {{}}")
             lines.append(f"    s{i}_mid = s{i}_a + max(10, (s{i}_b - s{i}_a) // 2)")
             for ai_c, ac in enumerate(actors):
@@ -382,7 +485,39 @@ def compile_story_py(spec, dst_path):
                 pos = [ac["x"], 0.0, ac["z"]]
                 prop_arg = f", {ac['prop']!r}" if ac["prop"] else ""
                 other_pos = [actors[1 - ai_c]["x"], 0.0, actors[1 - ai_c]["z"]] if len(actors) >= 2 else [0.0, 0.0, 2.0]
-                if ac.get("walk_to_x") is not None and abs(ac["walk_to_x"] - ac["x"]) >= 0.8:
+                ry_face = f"face({pos!r}, {other_pos!r}) * 0.35" if len(actors) >= 2 else "0.0"
+                actor_evs = ev_map.get(aid, [])
+
+                if actor_evs:
+                    # Build beat-exact keyframes so visual changes happen at the exact spoken beat
+                    kf_parts = [f"kf(s{i}_a, {pos!r}, {ry_face}, {ac['anim']!r}, {ac['expr']!r}{prop_arg})"]
+                    last_pos = pos
+                    last_ry = ry_face
+                    last_anim = ac["anim"]
+                    last_expr = ac["expr"]
+                    last_hide = []
+                    for ev in actor_evs:
+                        b_expr = f"max(s{i}_a + 2, min(s{i}_b - 1, T.B[{ev['bid']!r}]))"
+                        cur_pos = "OFF" if (ev["vanish"] or last_pos == "OFF") else repr(last_pos)
+                        cur_anim = ev["anim"] or last_anim
+                        cur_expr = ev["expr"] or last_expr
+                        cur_hide = ev["hide_parts"]
+                        hide_kw = f", hide_parts={cur_hide!r}" if cur_hide else ""
+                        prop_kw = f", prop={ac['prop']!r}" if ac["prop"] else ""
+                        kf_parts.append(
+                            f"kf({b_expr}, {cur_pos}, {last_ry}, {cur_anim!r}, {cur_expr!r}{prop_kw}{hide_kw})"
+                        )
+                        last_anim, last_expr, last_hide = cur_anim, cur_expr, cur_hide
+                        if ev["vanish"]:
+                            last_pos = "OFF"
+                    end_pos_expr = "OFF" if last_pos == "OFF" else repr(last_pos)
+                    hide_kw_end = f", hide_parts={last_hide!r}" if last_hide else ""
+                    prop_kw_end = f", prop={ac['prop']!r}" if ac["prop"] else ""
+                    kf_parts.append(
+                        f"kf(s{i}_b, {end_pos_expr}, {last_ry}, {last_anim!r}, {last_expr!r}{prop_kw_end}{hide_kw_end})"
+                    )
+                    lines.append(f"    s{i}_chars[{aid!r}] = [" + ", ".join(kf_parts) + "]")
+                elif ac.get("walk_to_x") is not None and abs(ac["walk_to_x"] - ac["x"]) >= 0.8:
                     end_pos = [ac["walk_to_x"], 0.0, ac["z"]]
                     ry_walk = "HALF" if ac["walk_to_x"] > ac["x"] else "-HALF"
                     ry_end = f"face({end_pos!r}, {other_pos!r}) * 0.45"
@@ -406,7 +541,6 @@ def compile_story_py(spec, dst_path):
                         f"kf(s{i}_b, {end_pos!r}, {ry_end}, 'point', {react_expr!r}{prop_arg})]"
                     )
                 else:
-                    ry_face = f"face({pos!r}, {other_pos!r}) * 0.35" if len(actors) >= 2 else "0.0"
                     lines.append(f"    s{i}_chars[{aid!r}] = hold(s{i}_a, s{i}_b, {pos!r}, {ry_face}, {ac['anim']!r}, {ac['expr']!r}{prop_arg})")
             if len(actors) >= 2:
                 p0 = [actors[0]["x"], 0.0, actors[0]["z"]]

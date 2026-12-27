@@ -40,6 +40,7 @@ function evaluateCharacterKeyframes(keyframes: CharacterKeyframe[], frame: numbe
         expression: k0.expression,
         prop: k0.prop,
         chatBubble: k0.chatBubble,
+        hideParts: k0.hideParts,
       };
     }
   }
@@ -159,6 +160,7 @@ export const RobloxShortComposition: React.FC<{ story?: RobloxShortStory }> = ({
                 anim={state.anim}
                 expression={state.expression}
                 prop={state.prop}
+                hideParts={state.hideParts}
               />
             );
           }
