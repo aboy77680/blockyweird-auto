@@ -179,56 +179,6 @@
     "used": true
   },
   {
-    "title": "He Trapped The Whole School 🏫 #Shorts",
-    "target_sec": 40,
-    "hook": "Don't step on sidewalk cracks today.",
-    "concept": "A mysterious force freezes anyone who steps on a sidewalk crack in front of the school hall; the protagonist sees half his class frozen in place, then witnesses police officers get stuck outside the police station, leaving only three survivors.",
-    "twist": "He tricks the villain into checking a phone reflection, causing the villain to step backward onto a crack.",
-    "inspired_by_pattern": "Leverages childhood survival game tropes with high visual tension and clear stakes.",
-    "added_at": "2026-12-25T22:32:26Z",
-    "used": false
-  },
-  {
-    "title": "His Camera Deleted His Age 📸 #Shorts",
-    "target_sec": 42,
-    "hook": "His phone camera rewound actual time!",
-    "concept": "Jax discovers rewinding his camera video undoes mistakes in real life; he rewinds to fix a failed test in the school hall, rewinds to dodge an attack in the park, and rewinds to stop a robbery at the mall.",
-    "twist": "He rewinds ten times during a fight on the rooftop and checks his camera mirror, realizing each rewind aged him ten years.",
-    "inspired_by_pattern": "Combines time-manipulation sci-fi high stakes with a dramatic visual consequence.",
-    "added_at": "2026-12-25T22:32:26Z",
-    "used": false
-  },
-  {
-    "title": "His Homework Predicted The Future 📝 #Shorts",
-    "target_sec": 39,
-    "hook": "Whatever he wrote on homework came true.",
-    "concept": "Sam writes a pizza slice on his homework paper and one instantly spawns; he writes 'jail sentence' as a joke and the police immediately arrest his rival; he accidentally writes 'the mayor gets locked out'.",
-    "twist": "The mayor confiscates the homework to take control of the town, but accidentally erases his own name with an eraser.",
-    "inspired_by_pattern": "Death Note style power mechanic with fast-paced escalation and high viral curiosity.",
-    "added_at": "2026-12-25T22:32:26Z",
-    "used": false
-  },
-  {
-    "title": "The Red Door Demanded Blood 🚪 #Shorts",
-    "target_sec": 44,
-    "hook": "Every door locked at six PM!",
-    "concept": "Trapped inside the mall after dark, Ben feeds a soda to the green door to open it, feeds a cookie to the yellow door to bypass security, but the final red exit door demands his phone.",
-    "twist": "Throwing his phone through the red door unlocks it, only to reveal the exit leads into a locked jail cell.",
-    "inspired_by_pattern": "Escape Room style puzzle thriller with strict survival rules and a movie-recap tension curve.",
-    "added_at": "2026-12-25T22:32:26Z",
-    "used": false
-  },
-  {
-    "title": "He Drank The Glowing Soda 🥤 #Shorts",
-    "target_sec": 37,
-    "hook": "One sip showed him through walls!",
-    "concept": "Jax drinks a strange glowing soda inside the police station and gains X-ray vision; he uses it to dodge guards in the hallway, spots hidden items on the rooftop, and sneaks into the main vault.",
-    "twist": "The soda's side effect turns his footsteps into loud thunderous alarms, alerting the guard standing right behind him.",
-    "inspired_by_pattern": "Superpower loophole turned curse, driving high engagement through immediate visual escalation.",
-    "added_at": "2026-12-25T22:32:26Z",
-    "used": false
-  },
-  {
     "title": "The Mirror Only Shows Murderers 🪞 #Shorts",
     "target_sec": 42,
     "hook": "The mirror shows your inner demon.",
@@ -466,6 +416,66 @@
     "twist": "He realizes the 'yellow line' is actually a circle of dropped mustard from his own hotdog, creating his own infinite loop.",
     "inspired_by_pattern": "Clever loophole/Ironic trap.",
     "added_at": "2026-12-27T04:38:42Z",
+    "used": false
+  },
+  {
+    "title": "Every Breath Costs One Dollar 💨 #Shorts",
+    "target_sec": 42,
+    "hook": "In this city, breathing isn't free.",
+    "concept": "Finn has $10 left and every breath deducts $1. He tries to sprint to the 'Free Air' zone at the park but trips over a discarded soda can.",
+    "twist": "He reaches the zone just as he hits $0, only to find the 'Free Air' is actually a vacuum trap for tax evaders.",
+    "inspired_by_pattern": "Curiosity gap regarding a survival rule where a basic human function has a deadly cost.",
+    "added_at": "2026-12-27T12:47:16Z",
+    "used": false
+  },
+  {
+    "title": "His Phone Battery Is His Heart 🪫 #Shorts",
+    "target_sec": 38,
+    "hook": "When his phone dies, he dies too.",
+    "concept": "Finn is at 3% battery and trapped in a jail cell. A guard offers a charger in exchange for a dark secret, but the charger is actually a 'Life-Leech' device.",
+    "twist": "Finn plugs in and his percentage drops to 0% because the guard was actually a battery vampire.",
+    "inspired_by_pattern": "Movie-recap tension where a common tech object is tied to immediate survival.",
+    "added_at": "2026-12-27T12:47:16Z",
+    "used": false
+  },
+  {
+    "title": "Only The Rich Can Be Seen 👁️ #Shorts",
+    "target_sec": 44,
+    "hook": "If you're broke, you are literally invisible.",
+    "concept": "Finn is a 'Zero-Balance' ghost who can't be seen by the police. He steals a gold bar from the mall to finally be noticed by his crush.",
+    "twist": "The moment he becomes visible, he realizes he's standing in the middle of a high-speed police chase.",
+    "inspired_by_pattern": "Social ranking thriller where visibility is a double-edged sword.",
+    "added_at": "2026-12-27T12:47:16Z",
+    "used": false
+  },
+  {
+    "title": "The Yearbook Erases Your Existence ✏️ #Shorts",
+    "target_sec": 40,
+    "hook": "Don't let them erase your photo.",
+    "concept": "A bully at the school_hall starts erasing students from the yearbook, making them vanish instantly. Finn grabs the eraser to defend himself.",
+    "twist": "Finn accidentally erases the 'School Principal' entry, causing the entire building to vanish into a void.",
+    "inspired_by_pattern": "High-stakes 'Death Note' style mechanic where a simple action has reality-warping consequences.",
+    "added_at": "2026-12-27T12:47:16Z",
+    "used": false
+  },
+  {
+    "title": "Your Shadow Is Your Bounty 👤 #Shorts",
+    "target_sec": 37,
+    "hook": "If someone steps on your shadow, you lose.",
+    "concept": "Finn must cross the park at high noon to win a million dollars. He uses a pizza box to cover his shadow from 'Shadow Hunters'.",
+    "twist": "A bird flies overhead, casting a shadow on him, and he instantly teleports into the jail cell.",
+    "inspired_by_pattern": "Impossible survival rule that forces clever use of environment and props.",
+    "added_at": "2026-12-27T12:47:16Z",
+    "used": false
+  },
+  {
+    "title": "The Last Person Awake Wins 😴 #Shorts",
+    "target_sec": 41,
+    "hook": "Fall asleep and you never wake up.",
+    "concept": "It's 3 AM at the mall and Finn is the last one awake. He drinks ten sodas to stay alert while a 'Sleep-Mist' fills the room.",
+    "twist": "He wins the prize, but the prize is a 'Forever Bed' that forces him to sleep for eternity.",
+    "inspired_by_pattern": "Instant karma/betrayal loop where the reward is the very thing the protagonist feared.",
+    "added_at": "2026-12-27T12:47:16Z",
     "used": false
   }
 ]
