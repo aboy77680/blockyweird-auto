@@ -1,0 +1,79 @@
+name: BlockyWeird Pure Gemini Engine Experiment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blockyweird-exp
+  cancel-in-progress: false
+
+jobs:
+  exp-build-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up FFmpeg & Headless Chrome libs
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2
+          ffmpeg -version | head -n 1
+
+      - name: Cache Kokoro TTS models
+        uses: actions/cache@v4
+        with:
+          path: roblox_engine_exp/models
+          key: kokoro-v1.0-models-exp
+
+      - name: Install Remotion & Three.js dependencies
+        working-directory: roblox_engine_exp
+        run: |
+          npm ci --no-audit --no-fund
+          chmod +x node_modules/@remotion/compositor-*/* 2>/dev/null || true
+
+      - name: Install Python packages
+        run: |
+          for i in 1 2 3; do
+            pip install numpy scipy pillow kokoro-onnx soundfile google-api-python-client google-auth-oauthlib && break
+            echo "pip retry $i..."
+            sleep 5
+          done
+
+      - name: Run Pure Gemini + Untouched Engine Experiment
+        env:
+          APPORT_DISABLE: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+          REMOTION_GL: "swangle"
+        run: python -u exp_run.py --gl swangle
+
+      - name: Save updated used_topics.json
+        if: always()
+        run: |
+          git config user.name "blockyweird-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull --rebase origin main || true
+          git add used_topics.json
+          git diff --staged --quiet || git commit -m "chore: record exp used topic"
+          git push origin main || true
