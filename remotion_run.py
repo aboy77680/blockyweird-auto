@@ -833,9 +833,8 @@ def main():
             from upload_youtube import upload_video
             now_utc = datetime.now(timezone.utc)
             slots = [
-                now_utc.replace(hour=19, minute=0, second=0, microsecond=0),
-                now_utc.replace(hour=21, minute=15, second=0, microsecond=0),
-                now_utc.replace(hour=23, minute=20, second=0, microsecond=0),
+                now_utc.replace(hour=19, minute=0, second=0, microsecond=0),  # 12:00 AM PKT (UTC+5)
+                now_utc.replace(hour=23, minute=0, second=0, microsecond=0),  # 4:00 AM PKT (UTC+5)
             ]
             cand = sorted(slots + [s + timedelta(days=1) for s in slots])
             min_pub = now_utc + timedelta(minutes=25)
