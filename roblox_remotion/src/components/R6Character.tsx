@@ -650,6 +650,13 @@ export const R6Character: React.FC<R6CharacterProps> = ({
     neckRotY = -sway * 0.3;
   }
 
+  // Raise right hand + phone up near head/ear level when calling or checking phone
+  if (prop === 'phone' && anim !== 'knocked' && anim !== 'sprint' && anim !== 'celebrate' && anim !== 'dance') {
+    rShoulderX = -2.25 + Math.sin(t * 4.0) * 0.04;
+    rShoulderZ = 0.34;
+    neckRotY = -0.14;
+  }
+
   const totalScale = (look.scale ?? 1) * (scale ?? 1);
 
   return (
@@ -842,7 +849,7 @@ export const R6Character: React.FC<R6CharacterProps> = ({
           )}
 
           {prop === 'phone' && (
-            <group position={[0, -1.48, 0.52]} rotation={[Math.PI / 3, 0, 0]}>
+            <group position={[0, -1.48, 0.42]} rotation={[Math.PI * 0.42, 0.22, -0.18]}>
               <RoundedBox args={[0.42, 0.78, 0.08]} radius={0.03} castShadow>
                 <meshStandardMaterial color="#0F172A" roughness={0.3} metalness={0.4} />
               </RoundedBox>
