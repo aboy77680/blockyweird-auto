@@ -54,6 +54,21 @@ VALID_SFX = {
     "whoosh", "swish", "pop", "pop_down", "bubbles", "laugh", "sparkle",
     "ding_dong", "bell_low", "sad", "thud", "impact", "riser", "reveal", "twist",
 }
+VALID_HAIR_STYLES = {
+    "bacon", "messyFringe", "sidePart", "fluffySwept", "slickBack", "spikyAnime",
+    "curly", "buzz", "bob", "wavyLong", "ponytail", "bun", "pigtails", "grandpa", "none",
+}
+VALID_TOP_STYLES = {
+    "tshirt", "hoodie", "pullover", "plaid", "polo", "blouse", "sweater",
+    "vest", "jacket", "uniform", "suit", "dress", "tank",
+}
+VALID_SLEEVE_LENGTHS = {"long", "short", "none"}
+VALID_BOTTOM_STYLES = {"pants", "jeans", "shorts", "skirt"}
+VALID_SHOE_STYLES = {"sneakers", "boots", "formal"}
+VALID_ACCESSORIES = {
+    "cap", "backwardsCap", "beanie", "glasses", "sunglasses", "headphones", "bow", "crown",
+}
+VALID_FACIAL_HAIR = {"none", "mustache", "beard", "stubble"}
 
 
 def load_json(path, default):
@@ -278,9 +293,63 @@ def compile_story_py(spec, dst_path, director_plan=None):
                 entry["extends"] = cval["extends"]
             else:
                 entry["extends"] = "kid_boy"
-            for k in ("skin", "hair", "top", "bottom", "shoes", "accessories", "facialHair", "freckles", "blush", "scale"):
-                if k in cval and cval[k] is not None:
-                    entry[k] = cval[k]
+            if isinstance(cval.get("skin"), str) and cval["skin"].strip():
+                entry["skin"] = cval["skin"].strip()
+            if isinstance(cval.get("hair"), dict) and cval["hair"].get("style") in VALID_HAIR_STYLES:
+                h_out = {"style": cval["hair"]["style"]}
+                for hk in ("color", "highlight", "ombre"):
+                    if isinstance(cval["hair"].get(hk), str) and cval["hair"][hk].strip():
+                        h_out[hk] = cval["hair"][hk].strip()
+                entry["hair"] = h_out
+            if isinstance(cval.get("top"), dict) and cval["top"].get("style") in VALID_TOP_STYLES:
+                t_out = {
+                    "style": cval["top"]["style"],
+                    "color": str(cval["top"].get("color") or "blue"),
+                }
+                if isinstance(cval["top"].get("secondary"), str) and cval["top"]["secondary"].strip():
+                    t_out["secondary"] = cval["top"]["secondary"].strip()
+                if cval["top"].get("sleeves") in VALID_SLEEVE_LENGTHS:
+                    t_out["sleeves"] = cval["top"]["sleeves"]
+                entry["top"] = t_out
+            if isinstance(cval.get("bottom"), dict) and cval["bottom"].get("style") in VALID_BOTTOM_STYLES:
+                b_out = {
+                    "style": cval["bottom"]["style"],
+                    "color": str(cval["bottom"].get("color") or "denim"),
+                }
+                if isinstance(cval["bottom"].get("legs"), str) and cval["bottom"]["legs"].strip():
+                    b_out["legs"] = cval["bottom"]["legs"].strip()
+                entry["bottom"] = b_out
+            if isinstance(cval.get("shoes"), dict):
+                sh_out = {"color": str(cval["shoes"].get("color") or "white")}
+                if cval["shoes"].get("style") in VALID_SHOE_STYLES:
+                    sh_out["style"] = cval["shoes"]["style"]
+                if isinstance(cval["shoes"].get("sole"), str) and cval["shoes"]["sole"].strip():
+                    sh_out["sole"] = cval["shoes"]["sole"].strip()
+                entry["shoes"] = sh_out
+            if isinstance(cval.get("accessories"), list):
+                acc_clean = []
+                for acc in cval["accessories"]:
+                    if isinstance(acc, str) and acc in VALID_ACCESSORIES:
+                        acc_clean.append(acc)
+                    elif isinstance(acc, dict) and acc.get("type") in VALID_ACCESSORIES:
+                        a_obj = {"type": acc["type"]}
+                        if isinstance(acc.get("color"), str) and acc["color"].strip():
+                            a_obj["color"] = acc["color"].strip()
+                        if isinstance(acc.get("secondary"), str) and acc["secondary"].strip():
+                            a_obj["secondary"] = acc["secondary"].strip()
+                        acc_clean.append(a_obj)
+                entry["accessories"] = acc_clean
+            if cval.get("facialHair") in VALID_FACIAL_HAIR:
+                entry["facialHair"] = cval["facialHair"]
+            if isinstance(cval.get("freckles"), bool):
+                entry["freckles"] = cval["freckles"]
+            if isinstance(cval.get("blush"), bool):
+                entry["blush"] = cval["blush"]
+            if cval.get("scale") is not None:
+                try:
+                    entry["scale"] = max(0.4, min(1.8, float(cval["scale"])))
+                except Exception:
+                    pass
             cast[safe_id] = entry
     if "hero" not in cast:
         cast["hero"] = {"extends": "kid_boy", "hair": {"style": "messyFringe", "color": "ginger"}}
