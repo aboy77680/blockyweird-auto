@@ -16,7 +16,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ENGINE_DIR = os.path.join(BASE_DIR, "roblox_engine_exp")
+ENGINE_DIR = os.path.join(BASE_DIR, "roblox_engine")
 SKILL_PATH = os.path.join(ENGINE_DIR, ".agents", "skills", "roblox-shorts-director", "SKILL.md")
 USED_PATH = os.path.join(BASE_DIR, "used_topics.json")
 NTFY_TOPIC = "blockyweird-ammar-alerts"
