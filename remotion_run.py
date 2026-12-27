@@ -371,7 +371,7 @@ def compile_story_py(spec, dst_path, director_plan=None):
             loc = "street"
         # Location-safe X bounds (avoid classroom desks at x=+-5.5 & street traffic pole at x>=4)
         if loc == "classroom":
-            x_min, x_max, max_actors = -2.4, 2.4, 2
+            x_min, x_max, max_actors = -2.6, 2.6, 2
         elif loc in ("street", "crossroads"):
             x_min, x_max, max_actors = -7.0, 0.5, 2
         else:
@@ -388,18 +388,18 @@ def compile_story_py(spec, dst_path, director_plan=None):
             if any(x["id"] == aid for x in actors_clean):
                 continue
             if loc == "classroom" and max_actors == 2:
-                x = -2.3 if ai == 0 else 2.3
+                x = -2.5 if ai == 0 else 2.5
             elif loc in ("street", "crossroads") and max_actors == 2:
                 x = -6.2 if ai == 0 else -0.8
             else:
                 try:
-                    x = float(ac.get("x", -4.8 + ai * 4.8))
+                    x = float(ac.get("x", -5.0 + ai * 5.0))
                 except Exception:
-                    x = -4.8 + ai * 4.8
+                    x = -5.0 + ai * 5.0
                 x = max(x_min, min(x_max, x))
                 for ux in used_xs:
-                    if abs(x - ux) < 4.8:
-                        x = ux + 4.8 if ux + 4.8 <= x_max else ux - 4.8
+                    if abs(x - ux) < 5.0:
+                        x = ux + 5.0 if ux + 5.0 <= x_max else ux - 5.0
             used_xs.append(round(x, 2))
             try:
                 z = max(-1.5, min(2.5, float(ac.get("z", 0.0))))
@@ -677,7 +677,17 @@ def compile_story_py(spec, dst_path, director_plan=None):
                     last_scale = None
                     for ev in actor_evs:
                         b_expr = f"max(s{i}_a + 2, min(s{i}_b - 1, T.B[{ev['bid']!r}]))"
-                        cur_pos = "OFF" if (ev["vanish"] or last_pos == "OFF") else repr(last_pos)
+                        vanish_pos = [pos[0], -80.0, pos[2]]
+                        just_vanished = ev["vanish"] and last_pos != "OFF"
+                        if just_vanished:
+                            # Hold visible position until 1 frame before vanish so x never drifts toward partner
+                            pre_hide_kw = f", hide_parts={last_hide!r}" if last_hide else ""
+                            pre_prop_kw = f", prop={last_prop!r}" if last_prop else ""
+                            pre_scale_kw = f", scale={last_scale!r}" if last_scale is not None else ""
+                            kf_parts.append(
+                                f"kf({b_expr} - 1, {last_pos!r}, {last_ry}, {last_anim!r}, {last_expr!r}{pre_prop_kw}{pre_hide_kw}{pre_scale_kw})"
+                            )
+                        cur_pos = repr(vanish_pos) if (ev["vanish"] or last_pos == "OFF") else repr(last_pos)
                         cur_anim = ev["anim"] or last_anim
                         cur_expr = ev["expr"] or last_expr
                         cur_prop = ev["prop"] if ev.get("prop") is not None else last_prop
@@ -692,7 +702,7 @@ def compile_story_py(spec, dst_path, director_plan=None):
                         last_anim, last_expr, last_prop, last_hide, last_scale = cur_anim, cur_expr, cur_prop, cur_hide, cur_scale
                         if ev["vanish"]:
                             last_pos = "OFF"
-                    end_pos_expr = "OFF" if last_pos == "OFF" else repr(last_pos)
+                    end_pos_expr = repr([pos[0], -80.0, pos[2]]) if last_pos == "OFF" else repr(last_pos)
                     hide_kw_end = f", hide_parts={last_hide!r}" if last_hide else ""
                     prop_kw_end = f", prop={last_prop!r}" if last_prop else ""
                     scale_kw_end = f", scale={last_scale!r}" if last_scale is not None else ""
