@@ -169,66 +169,6 @@
     "used": true
   },
   {
-    "title": "Your Flashlight Drains Your Lifetime 🔦 #Shorts",
-    "target_sec": 38,
-    "hook": "Every second of light costs your life.",
-    "concept": "Trapped inside a pitch-black mall, every second the protagonist activates his phone flashlight ages him by one year. He must navigate past a roaming night stalker using only brief half-second light bursts to survive.",
-    "twist": "He shines his camera flash directly into the monster's eyes, aging the creature into a harmless old man who hands over the exit key.",
-    "inspired_by_pattern": "High-stakes survival rule with instant visual aging consequence and movie-recap tension.",
-    "added_at": "2026-12-25T13:10:15Z",
-    "used": false
-  },
-  {
-    "title": "Stealing Water Means Instant Exile 🌊 #Shorts",
-    "target_sec": 42,
-    "hook": "One illegal sip triggers city exile.",
-    "concept": "In a dystopian school set, drinking extra water from the hallway fountain instantly triggers police alarms and drains your citizenship rank. A bully forces the main character to hand over his water bottle to boost his own stats.",
-    "twist": "The protagonist swaps the water bottle with cheap soda, causing the bully's phone status to glitch and drop him straight into the jail cell drop chute.",
-    "inspired_by_pattern": "Curiosity-gap survival rule combined with clever loophole karma.",
-    "added_at": "2026-12-25T13:10:15Z",
-    "used": false
-  },
-  {
-    "title": "Your Room Size Shrinks Daily 🏚️ #Shorts",
-    "target_sec": 40,
-    "hook": "Fail the quiz or get crushed.",
-    "concept": "Every unsubmitted homework page causes the student's bedroom walls to compress by two feet at midnight. Trapped in a tiny 3D room, he scrambles to complete a high-stakes exam on his phone before time runs out.",
-    "twist": "He rips up the homework and eats it, triggering a system glitch that expands his room across the entire school map.",
-    "inspired_by_pattern": "Escape-room pressure timer with dramatic spatial physical threat.",
-    "added_at": "2026-12-25T13:10:15Z",
-    "used": false
-  },
-  {
-    "title": "Looking Back Erases Your Name 📱 #Shorts",
-    "target_sec": 37,
-    "hook": "Never turn around during curfew night.",
-    "concept": "While walking across the rooftop set during midnight lockdown, heavy footsteps follow close behind. Looking directly backward instantly wipes a citizen's identity badge from the city database.",
-    "twist": "He opens his phone camera in selfie mode to walk forward while looking backward digitally, tricking the chaser into walking off the edge.",
-    "inspired_by_pattern": "A Quiet Place style behavioral constraint with smart technological workaround.",
-    "added_at": "2026-12-25T13:10:15Z",
-    "used": false
-  },
-  {
-    "title": "Breathing Loud Triggers The Alarm 🫁 #Shorts",
-    "target_sec": 44,
-    "hook": "Hold your breath or face arrest.",
-    "concept": "A player attempts to break out of the police station set where ultra-sensitive decibel monitors trigger blast doors at the sound of a deep breath. He completes two stealth stealth steps by exhaling into a empty cookie box.",
-    "twist": "The chief officer opens the cookie box to eat, releasing the trapped gasp sound and locking himself inside the cell.",
-    "inspired_by_pattern": "High-tension stealth mechanics with delayed ironic payback.",
-    "added_at": "2026-12-25T13:10:15Z",
-    "used": false
-  },
-  {
-    "title": "Your Phone Battery Trades Doors 🔓 #Shorts",
-    "target_sec": 39,
-    "hook": "Zero percent battery traps you inside.",
-    "concept": "To unlock security doors in a locked 3D escape vault, players must drain 30% of their phone battery per door. The protagonist reaches the final exit door with only 1% battery remaining.",
-    "twist": "Instead of opening the exit, he plugs his phone into the emergency outlet, charging it to 100% and unlocking all doors in the city simultaneously.",
-    "inspired_by_pattern": "Resource-management thriller mechanics with a surprising system override climax.",
-    "added_at": "2026-12-25T13:10:15Z",
-    "used": false
-  },
-  {
     "title": "Ignoring Calls Transferred His Life 📱 #Shorts",
     "target_sec": 38,
     "hook": "Never ignore an unknown call in Bloxtown.",
@@ -466,6 +406,66 @@
     "twist": "He arrives at the final reinforced security exit, only to realize his last gulp made him forget the keypad passcode.",
     "inspired_by_pattern": "High-stakes trade-off mechanic with a devastating psychological cliffhanger.",
     "added_at": "2026-12-26T21:28:35Z",
+    "used": false
+  },
+  {
+    "title": "He Paid For Every Step 💸 #Shorts",
+    "target_sec": 38,
+    "hook": "In this town, every step costs $1,000.",
+    "concept": "Finn wakes up with $5,000 in the mall. He walks to the exit (3 steps), sees a burger he wants (1 step), but then realizes the exit door is 2 steps away and he only has $1,000 left.",
+    "twist": "He tries to crawl to save money, but the floor sensor registers his knees as double steps, bankrupting him instantly.",
+    "inspired_by_pattern": "Economic irony/In Time style tension.",
+    "added_at": "2026-12-27T04:38:42Z",
+    "used": false
+  },
+  {
+    "title": "His Grade Controlled His Height 📏 #Shorts",
+    "target_sec": 42,
+    "hook": "Fail the test and you'll shrink forever.",
+    "concept": "Students in the school_hall are all 10 feet tall until the grades drop. Finn gets a 'D' and shrinks to 3 feet. He needs to reach the 'A+' paper on the high shelf to regain his size.",
+    "twist": "He climbs a stack of 'F' papers to reach it, but they collapse because they have 'no weight' in the school system.",
+    "inspired_by_pattern": "Physical transformation as social hierarchy.",
+    "added_at": "2026-12-27T04:38:42Z",
+    "used": false
+  },
+  {
+    "title": "This Machine Sells Forbidden Luck 🍀 #Shorts",
+    "target_sec": 40,
+    "hook": "The vending machine sells the future.",
+    "concept": "Finn buys 'Super Luck' soda from a machine in the park. He finds a diamond, avoids a falling piano, and wins a lottery ticket in 20 seconds.",
+    "twist": "The 'Luck' expires, and he realizes the lottery ticket is for a 'Survival Game' he just accidentally entered.",
+    "inspired_by_pattern": "Instant karma/Monkey's Paw mechanic.",
+    "added_at": "2026-12-27T04:38:42Z",
+    "used": false
+  },
+  {
+    "title": "Don't Blink Or You Disappear 👁️ #Shorts",
+    "target_sec": 37,
+    "hook": "The guards only move when you blink.",
+    "concept": "Finn is trapped in the jail hallway. Every time his eyes close (shown via screen flash), the robotic guards move 5 feet closer. He uses a soda to splash his eyes to stay awake.",
+    "twist": "He makes it to the door, but a 'Welcome Home' party popper goes off, making him reflexively blink for one second too long.",
+    "inspired_by_pattern": "A Quiet Place/Weeping Angel survival tension.",
+    "added_at": "2026-12-27T04:38:42Z",
+    "used": false
+  },
+  {
+    "title": "The Pizza That Sees Murders 🍕 #Shorts",
+    "target_sec": 44,
+    "hook": "This pizza shows your final meal.",
+    "concept": "In a dark mall, Finn finds a pizza slice that shows a reflection of where the eater dies. He eats a slice and sees the police_station jail cell.",
+    "twist": "He runs away to avoid the police, but ends up running into a restricted area, forcing the police to arrest him exactly as the pizza predicted.",
+    "inspired_by_pattern": "Prop-based precognition/Self-fulfilling prophecy.",
+    "added_at": "2026-12-27T04:38:42Z",
+    "used": false
+  },
+  {
+    "title": "The Prison Without Any Walls 🧱 #Shorts",
+    "target_sec": 41,
+    "hook": "He’s free, but he can't leave.",
+    "concept": "Finn is standing in the middle of the park with a 'Prisoner' tag. There are no walls, but every time he crosses a yellow line on the grass, he teleports back to the center.",
+    "twist": "He realizes the 'yellow line' is actually a circle of dropped mustard from his own hotdog, creating his own infinite loop.",
+    "inspired_by_pattern": "Clever loophole/Ironic trap.",
+    "added_at": "2026-12-27T04:38:42Z",
     "used": false
   }
 ]
