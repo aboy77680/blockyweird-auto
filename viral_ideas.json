@@ -179,26 +179,6 @@
     "used": true
   },
   {
-    "title": "The Mirror Only Shows Murderers 🪞 #Shorts",
-    "target_sec": 42,
-    "hook": "The mirror shows your inner demon.",
-    "concept": "In a school where mirrors reveal your future crimes, a top student looks and sees a prisoner. He tries to cover every mirror in the building to hide the truth, but his best friend catches him.",
-    "twist": "The friend calls the police, and in the struggle, the student accidentally pushes him—committing the exact crime the mirror predicted.",
-    "inspired_by_pattern": "Identity reveal and tragic irony seen in high-performing 'Real Parents were Criminals' shorts.",
-    "added_at": "2026-12-26T04:52:32Z",
-    "used": false
-  },
-  {
-    "title": "His Drawing Predicted The Crime 🎨 #Shorts",
-    "target_sec": 38,
-    "hook": "Whatever he draws happens in reality.",
-    "concept": "A quiet kid in detention draws a police car crashing into the school. Seconds later, a siren wails and a car hits the front gate. The teacher tries to grab the sketchbook to stop him.",
-    "twist": "The kid quickly draws a 'Delete' button on the teacher, and the teacher vanishes, leaving only a blank piece of paper behind.",
-    "inspired_by_pattern": "Power-fantasy with high-stakes escalation similar to the 'Homework Predicted Future' viral trend.",
-    "added_at": "2026-12-26T04:52:32Z",
-    "used": false
-  },
-  {
     "title": "The Elevator To The Future 🛗 #Shorts",
     "target_sec": 44,
     "hook": "This elevator floor costs one memory.",
@@ -207,36 +187,6 @@
     "inspired_by_pattern": "Dystopian trade-off logic found in 'In Time' style survival shorts.",
     "added_at": "2026-12-26T04:52:32Z",
     "used": true
-  },
-  {
-    "title": "The Mask That Grants Wealth 🎭 #Shorts",
-    "target_sec": 40,
-    "hook": "Wearing this mask gives infinite money.",
-    "concept": "A thief finds a mask in the police station evidence room that spawns cash every second it's worn. He becomes the richest man in the city but realizes he can no longer breathe through the plastic.",
-    "twist": "He tries to rip it off, but the mask has replaced his actual face, making him a permanent statue of gold.",
-    "inspired_by_pattern": "Instant karma and physical transformation tropes that drive high retention in 3D animations.",
-    "added_at": "2026-12-26T04:52:32Z",
-    "used": false
-  },
-  {
-    "title": "The Statue Was Actually Watching 🗿 #Shorts",
-    "target_sec": 37,
-    "hook": "The park statue moves when you blink.",
-    "concept": "Two friends play a game of tag in the park, unaware that the central statue moves closer every time they look away. One friend vanishes, leaving only their phone behind.",
-    "twist": "The remaining friend checks the phone's camera and sees the statue is now standing directly behind him in the reflection.",
-    "inspired_by_pattern": "A Quiet Place/Horror tension that uses simple mechanics to create massive viewer engagement.",
-    "added_at": "2026-12-26T04:52:32Z",
-    "used": false
-  },
-  {
-    "title": "His Steps Controlled The Sun ☀️ #Shorts",
-    "target_sec": 41,
-    "hook": "One step forward moves time forward.",
-    "concept": "A runner discovers that for every step he takes, the sun moves one hour across the sky. He uses it to skip school, but he accidentally trips and rolls down a long hill.",
-    "twist": "He wakes up at the bottom of the hill to find the world has ended and he is now 90 years old.",
-    "inspired_by_pattern": "Sci-fi concept with a visual 'glitch' or mistake leading to a dramatic time-skip conclusion.",
-    "added_at": "2026-12-26T04:52:32Z",
-    "used": false
   },
   {
     "title": "Your Walking Speed Determines Your Survival 🏃 #Shorts",
@@ -476,6 +426,66 @@
     "twist": "He wins the prize, but the prize is a 'Forever Bed' that forces him to sleep for eternity.",
     "inspired_by_pattern": "Instant karma/betrayal loop where the reward is the very thing the protagonist feared.",
     "added_at": "2026-12-27T12:47:16Z",
+    "used": false
+  },
+  {
+    "title": "Your Crimes Are Written On Your Face ✍️ #Shorts",
+    "target_sec": 38,
+    "hook": "In this world, every lie becomes a tattoo.",
+    "concept": "Finn tries to enter the police station with a clean face, but as he denies stealing a soda, ink starts appearing on his forehead. He realizes the officer questioning him is completely covered in black ink, meaning the law is the biggest liar.",
+    "twist": "Finn lies one last time saying 'I'm innocent,' and the ink covers his eyes, blinding him permanently.",
+    "inspired_by_pattern": "Uses visual transformation and irony to create high-stakes tension.",
+    "added_at": "2026-12-27T21:56:54Z",
+    "used": false
+  },
+  {
+    "title": "The Mall That Steals Your Youth 🛍️ #Shorts",
+    "target_sec": 42,
+    "hook": "In this mall, you pay with years.",
+    "concept": "Finn finds a legendary gaming console in the mall that costs 50 years. He watches a rich kid buy a cookie and instantly turn into a middle-aged man.",
+    "twist": "Finn tries to return a stolen phone to get his years back, but the manager reveals returns cost double the age.",
+    "inspired_by_pattern": "Explores the 'price of greed' trope common in viral movie recaps.",
+    "added_at": "2026-12-27T21:56:54Z",
+    "used": false
+  },
+  {
+    "title": "Don't Look Down Or Gravity Breaks ☁️ #Shorts",
+    "target_sec": 40,
+    "hook": "Gravity only works if you believe in it.",
+    "concept": "The town lives on floating rooftop platforms because the ground vanished. As long as you don't look at the abyss, you can walk on air.",
+    "twist": "A bully forces Finn to look into a mirror placed on the floor, making him realize there's nothing beneath him.",
+    "inspired_by_pattern": "High-concept survival rule with a clever, visual 'loophole' failure.",
+    "added_at": "2026-12-27T21:56:54Z",
+    "used": false
+  },
+  {
+    "title": "The Pizza That Swaps Your Memories 🍕 #Shorts",
+    "target_sec": 37,
+    "hook": "Every slice of pizza erases one year.",
+    "concept": "A starving Finn finds a pizza box in the park. He eats a slice and forgets his own name; he eats another and forgets his parents.",
+    "twist": "He finishes the box to stay alive, only to realize he's forgotten how to open the gate to leave the park.",
+    "inspired_by_pattern": "Trade-off survival mechanic that leads to a psychological trap.",
+    "added_at": "2026-12-27T21:56:54Z",
+    "used": false
+  },
+  {
+    "title": "The Prison Where Walls Are Invisible 🧱 #Shorts",
+    "target_sec": 44,
+    "hook": "This jail has no bars or locks.",
+    "concept": "Finn is told he can walk out of the police station anytime, but anyone who touches the 'invisible' line is turned into a statue. He watches a prisoner try to run and freeze mid-air.",
+    "twist": "Finn discovers the 'invisible line' is actually moved by the guards every hour, making escape a game of minesweeper.",
+    "inspired_by_pattern": "Squid Game-style environmental hazard with a sense of helplessness.",
+    "added_at": "2026-12-27T21:56:54Z",
+    "used": false
+  },
+  {
+    "title": "Your Homework Decides Your Heartbeat 📝 #Shorts",
+    "target_sec": 39,
+    "hook": "Fail this test and your heart stops.",
+    "concept": "In a high-tech school, students' desks are linked to their pulse. Finn sees his best friend get an 'F' and flatline instantly. Finn has one question left and his pen runs out of ink.",
+    "twist": "Finn writes the answer in his own blood, getting an 'A+' which gives him an extra 100 years of life.",
+    "inspired_by_pattern": "Combines school anxiety with extreme life-or-death consequences.",
+    "added_at": "2026-12-27T21:56:54Z",
     "used": false
   }
 ]
