@@ -148,14 +148,34 @@ STRICT STORY RULES:
 4. `youtube`: `{{"title": "Catchy 5-8 word title + emoji #Shorts", "description": "2-3 sentence hook + #Roblox #Shorts", "tags": ["roblox", "roblox story", "3d animation", "shorts"]}}`
 
 Return ONLY valid JSON with keys: `title`, `beats`, `cast`, `scenes`, `youtube`."""
-    return _call_llm_json(prompt, temperature=0.85, max_tokens=4500)
+    res = _call_llm_json(prompt, temperature=0.85, max_tokens=4500)
+    if isinstance(res, list) and res and isinstance(res[0], dict):
+        res = res[0]
+    if not isinstance(res, dict):
+        raise ValueError(f"Expected dict from story LLM, got {type(res).__name__}")
+    return res
+
+
+def _normalize_cast_dict(raw_cast):
+    """Accept cast as either a dict {id: spec} or a list [{id: ..., ...} / str]."""
+    if isinstance(raw_cast, dict):
+        return raw_cast
+    out = {}
+    if isinstance(raw_cast, list):
+        for idx, item in enumerate(raw_cast):
+            if isinstance(item, str):
+                out[item] = item
+            elif isinstance(item, dict):
+                cid = item.get("id") or item.get("name") or f"char_{idx}"
+                out[cid] = item
+    return out
 
 
 def direct_story_beats(spec):
     """AI Film Director pass: direct every beat's camera, focus actor, props, and physical state."""
     beats = spec.get("beats") or []
     scenes = spec.get("scenes") or []
-    cast_ids = list((spec.get("cast") or {}).keys())
+    cast_ids = list(_normalize_cast_dict(spec.get("cast")).keys())
     prompt = f"""You are an AI Film Director for a 3D Roblox Short.
 Given the story beats, cast, and scenes below, direct EVERY beat so the 3D visuals and camera match the spoken words 100%.
 
@@ -246,7 +266,7 @@ def compile_story_py(spec, dst_path, director_plan=None):
     shout_ids = [b["id"] for b in beats if b.get("shout")]
 
     # 2. Cast
-    raw_cast = spec.get("cast") if isinstance(spec.get("cast"), dict) else {}
+    raw_cast = _normalize_cast_dict(spec.get("cast"))
     cast = {}
     for cid, cval in raw_cast.items():
         safe_id = re.sub(r"[^a-z0-9_]", "_", str(cid).lower()).strip("_") or "hero"
@@ -795,8 +815,9 @@ def main():
         for attempt in range(1, 4):
             try:
                 spec = generate_story_spec(selected_idea, used_topics)
-                if not spec.get("beats") or not spec.get("scenes"):
-                    raise ValueError(f"Missing beats/scenes in LLM JSON: {list(spec.keys())}")
+                if not isinstance(spec, dict) or not spec.get("beats") or not spec.get("scenes"):
+                    keys_info = list(spec.keys()) if isinstance(spec, dict) else type(spec).__name__
+                    raise ValueError(f"Missing beats/scenes in LLM JSON: {keys_info}")
                 director_plan = direct_story_beats(spec)
                 compile_story_py(spec, story_py, director_plan=director_plan)
                 break
