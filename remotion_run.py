@@ -518,7 +518,7 @@ def main():
         py_bin = sys.executable
         run_cmd([
             py_bin, "scripts/make_short.py", "stories/daily.py",
-            "--render", "--gl", args.gl, "--scale", "0.5", "--concurrency", "4",
+            "--render", "--gl", args.gl, "--scale", "0.5", "--concurrency", "2", "--timeout", "120000",
         ], cwd=REMOTION_DIR)
 
         final_mp4 = os.path.join(REMOTION_DIR, "out", "daily.mp4")

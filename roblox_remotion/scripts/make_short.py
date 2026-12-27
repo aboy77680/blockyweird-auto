@@ -92,7 +92,8 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--gl", default=os.environ.get("REMOTION_GL", "swangle"))
     ap.add_argument("--scale", default=os.environ.get("REMOTION_SCALE", "0.5"))
-    ap.add_argument("--concurrency", default=os.environ.get("REMOTION_CONCURRENCY", "4"))
+    ap.add_argument("--concurrency", default=os.environ.get("REMOTION_CONCURRENCY", "2"))
+    ap.add_argument("--timeout", default=os.environ.get("REMOTION_TIMEOUT", "120000"))
     args = ap.parse_args()
 
     mod = load_story(args.story)
@@ -150,6 +151,7 @@ def main():
             f"--gl={args.gl}",
             f"--scale={args.scale}",
             f"--concurrency={args.concurrency}",
+            f"--timeout={args.timeout}",
         ])
         print("Rendered:", out)
 
