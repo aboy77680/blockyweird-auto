@@ -134,7 +134,7 @@ STRICT STORY RULES:
    - You can also include `"hero_reveal"` (same as hero + `"accessories": ["crown"]`) for the climax payoff!
 3. `scenes`: 6-7 scenes covering ALL beats from `b1` through the last beat:
    - Scene 1 MUST start at `"b1"` with `"location": "town_overview"` and `"actors": []` (aerial hook).
-   - Pick varied locations from: `street`, `crossroads`, `school_exterior`, `house`, `shop`, `playground`, `classroom`, `hallway`, `living_room`, `kitchen`, `bedroom`.
+   - ONLY set the story in these real built-in places: `street`, `crossroads`, `school_exterior`, `house`, `shop`, `playground`, `classroom`, `hallway`, `living_room`, `kitchen`, `bedroom` (NEVER write "police station", "jail", or "mall" in narration since those sets do not exist!).
    - Each scene has:
      - `"id"`: short unique slug
      - `"start_beat"`: beat id where this scene begins (e.g. `"b1"`, `"b3"`, `"b5"`, `"b7"`, `"b9"`, `"b11"`, `"b12"`)
@@ -230,9 +230,17 @@ def compile_story_py(spec, dst_path):
         loc = sc.get("location") if sc.get("location") in VALID_LOCATIONS else "street"
         if si == 0:
             loc = "town_overview"
+        # Location-safe X bounds (avoid classroom desks at x=+-5.5 & street traffic pole at x>=4)
+        if loc == "classroom":
+            x_min, x_max, max_actors = -2.4, 2.4, 2
+        elif loc in ("street", "crossroads"):
+            x_min, x_max, max_actors = -7.0, 0.5, 2
+        else:
+            x_min, x_max, max_actors = -6.0, 6.0, 3
+
         actors_clean = []
         used_xs = []
-        for ai, ac in enumerate((sc.get("actors") or [])[:3]):
+        for ai, ac in enumerate((sc.get("actors") or [])[:max_actors]):
             if not isinstance(ac, dict):
                 continue
             aid = re.sub(r"[^a-z0-9_]", "_", str(ac.get("id") or cast_keys[0]).lower()).strip("_")
@@ -240,18 +248,22 @@ def compile_story_py(spec, dst_path):
                 aid = cast_keys[ai % len(cast_keys)]
             if any(x["id"] == aid for x in actors_clean):
                 continue
-            try:
-                x = float(ac.get("x", -4.8 + ai * 4.8))
-            except Exception:
-                x = -4.8 + ai * 4.8
-            x = max(-6.5, min(6.5, x))
-            # Enforce >= 5.0 studs separation
-            for ux in used_xs:
-                if abs(x - ux) < 5.0:
-                    x = ux + 5.0 if ux + 5.0 <= 7.5 else ux - 5.0
+            if loc == "classroom" and max_actors == 2:
+                x = -2.3 if ai == 0 else 2.3
+            elif loc in ("street", "crossroads") and max_actors == 2:
+                x = -6.2 if ai == 0 else -0.8
+            else:
+                try:
+                    x = float(ac.get("x", -4.8 + ai * 4.8))
+                except Exception:
+                    x = -4.8 + ai * 4.8
+                x = max(x_min, min(x_max, x))
+                for ux in used_xs:
+                    if abs(x - ux) < 4.8:
+                        x = ux + 4.8 if ux + 4.8 <= x_max else ux - 4.8
             used_xs.append(round(x, 2))
             try:
-                z = max(-2.5, min(3.5, float(ac.get("z", 0.0))))
+                z = max(-1.5, min(2.5, float(ac.get("z", 0.0))))
             except Exception:
                 z = 0.0
             anim = ac.get("anim") if ac.get("anim") in VALID_ANIMS else "idle"
@@ -259,6 +271,14 @@ def compile_story_py(spec, dst_path):
             prop = ac.get("prop") if ac.get("prop") in VALID_PROPS else None
             if prop == "none":
                 prop = None
+            walk_to_x = None
+            if ac.get("walk_to_x") is not None:
+                try:
+                    wx = max(x_min, min(x_max, float(ac["walk_to_x"])))
+                    if all(abs(wx - ox) >= 4.6 for ox in used_xs[:-1]):
+                        walk_to_x = round(wx, 2)
+                except Exception:
+                    pass
             actors_clean.append({
                 "id": aid,
                 "x": round(x, 2),
@@ -266,6 +286,7 @@ def compile_story_py(spec, dst_path):
                 "anim": anim,
                 "expr": expr,
                 "prop": prop,
+                "walk_to_x": walk_to_x,
             })
         sfx_list = [s for s in (sc.get("sfx") or []) if s in VALID_SFX][:2]
         board_text = None
@@ -355,11 +376,38 @@ def compile_story_py(spec, dst_path):
         else:
             actors = sc["actors"]
             lines.append(f"    s{i}_chars = {{}}")
-            for ac in actors:
+            lines.append(f"    s{i}_mid = s{i}_a + max(10, (s{i}_b - s{i}_a) // 2)")
+            for ai_c, ac in enumerate(actors):
                 aid = ac["id"]
                 pos = [ac["x"], 0.0, ac["z"]]
                 prop_arg = f", {ac['prop']!r}" if ac["prop"] else ""
-                lines.append(f"    s{i}_chars[{aid!r}] = hold(s{i}_a, s{i}_b, {pos!r}, 0.0, {ac['anim']!r}, {ac['expr']!r}{prop_arg})")
+                other_pos = [actors[1 - ai_c]["x"], 0.0, actors[1 - ai_c]["z"]] if len(actors) >= 2 else [0.0, 0.0, 2.0]
+                if ac.get("walk_to_x") is not None and abs(ac["walk_to_x"] - ac["x"]) >= 0.8:
+                    end_pos = [ac["walk_to_x"], 0.0, ac["z"]]
+                    ry_walk = "HALF" if ac["walk_to_x"] > ac["x"] else "-HALF"
+                    ry_end = f"face({end_pos!r}, {other_pos!r}) * 0.45"
+                    lines.append(
+                        f"    s{i}_chars[{aid!r}] = ["
+                        f"kf(s{i}_a, {pos!r}, {ry_walk}, 'walk', {ac['expr']!r}{prop_arg}), "
+                        f"kf(s{i}_mid, {end_pos!r}, {ry_walk}, 'walk', {ac['expr']!r}{prop_arg}), "
+                        f"kf(s{i}_mid + 4, {end_pos!r}, {ry_end}, {ac['anim']!r}, {ac['expr']!r}{prop_arg}), "
+                        f"kf(s{i}_b, {end_pos!r}, {ry_end}, {ac['anim']!r}, {ac['expr']!r}{prop_arg})]"
+                    )
+                elif len(actors) >= 2 and ai_c == 0 and ac["anim"] in ("walk", "sprint", "idle"):
+                    # Subtle dynamic step-in toward partner + reaction switch at midpoint
+                    step_z = round(min(2.2, ac["z"] + 1.2), 2)
+                    end_pos = [ac["x"], 0.0, step_z]
+                    ry_end = f"face({end_pos!r}, {other_pos!r}) * 0.35"
+                    react_expr = "shocked" if ac["expr"] == "smile" else ac["expr"]
+                    lines.append(
+                        f"    s{i}_chars[{aid!r}] = ["
+                        f"kf(s{i}_a, {pos!r}, 0.0, 'walk', {ac['expr']!r}{prop_arg}), "
+                        f"kf(s{i}_mid, {end_pos!r}, {ry_end}, 'point', {react_expr!r}{prop_arg}), "
+                        f"kf(s{i}_b, {end_pos!r}, {ry_end}, 'point', {react_expr!r}{prop_arg})]"
+                    )
+                else:
+                    ry_face = f"face({pos!r}, {other_pos!r}) * 0.35" if len(actors) >= 2 else "0.0"
+                    lines.append(f"    s{i}_chars[{aid!r}] = hold(s{i}_a, s{i}_b, {pos!r}, {ry_face}, {ac['anim']!r}, {ac['expr']!r}{prop_arg})")
             if len(actors) >= 2:
                 p0 = [actors[0]["x"], 0.0, actors[0]["z"]]
                 p1 = [actors[1]["x"], 0.0, actors[1]["z"]]
