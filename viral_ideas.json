@@ -189,66 +189,6 @@
     "used": true
   },
   {
-    "title": "Your Walking Speed Determines Your Survival 🏃 #Shorts",
-    "target_sec": 38,
-    "hook": "Exceeding five miles per hour triggers instant shock!",
-    "concept": "In a dystopian city, citizens wear speed-monitoring collars that detonate if they run. When a fleeing thief throws a stolen bag at Finn, his speed spikes to critical levels near a police checkpoint.",
-    "twist": "Finn drops to an ultra-slow crawl across the line, causing the pursuing cop who couldn't stop in time to exceed the limit and detonate his own trap.",
-    "inspired_by_pattern": "High-stakes physical restriction rule with high-tension survival loophole.",
-    "added_at": "2026-12-26T12:33:35Z",
-    "used": false
-  },
-  {
-    "title": "The Last Person Awake Gets Arrested 🚨 #Shorts",
-    "target_sec": 42,
-    "hook": "Whoever stays awake past midnight goes to jail!",
-    "concept": "During a sudden lockdown in the school hall, an emergency alert warns that the last student awake will be taken to maximum security. A bully tries to force-feed Finn soda to keep him awake.",
-    "twist": "Finn fakes being fast asleep, prompting the bully to cheer out loud, which keeps the bully awake right as the midnight countdown strikes zero.",
-    "inspired_by_pattern": "Squid Game-style elimination mechanic with reverse psychology betrayal.",
-    "added_at": "2026-12-26T12:33:35Z",
-    "used": false
-  },
-  {
-    "title": "Your Signal Strength Controls Your Gravity 📶 #Shorts",
-    "target_sec": 40,
-    "hook": "Losing phone bars makes you float into space!",
-    "concept": "On the high school rooftop, phone connectivity controls human body weight. When a bully smashes Finn's phone, Finn loses all bars and begins drifting dangerously into the upper atmosphere.",
-    "twist": "Finn forcibly connects to the bully's mobile hotspot from above, regaining full body weight and squashing the bully to the ground.",
-    "inspired_by_pattern": "Sci-fi environmental anomaly paired with instant karma.",
-    "added_at": "2026-12-26T12:33:35Z",
-    "used": false
-  },
-  {
-    "title": "Every Word You Speak Lowers Rank 🗣️ #Shorts",
-    "target_sec": 39,
-    "hook": "Speaking out loud drains your social rank instantly!",
-    "concept": "In a silent school hall, speaking deducts social points, and zero rank results in immediate jail exile. A corrupt teacher tries to trick Finn into reading his homework out loud to banish him.",
-    "twist": "Finn silently holds up a mirror reflecting the homework text, causing the teacher to read it out loud in anger and lose all his own rank points.",
-    "inspired_by_pattern": "A Quiet Place rule mechanic combined with intellectual outsmarting.",
-    "added_at": "2026-12-26T12:33:35Z",
-    "used": false
-  },
-  {
-    "title": "The Lowest Exam Score Gets Ejected 🚀 #Shorts",
-    "target_sec": 41,
-    "hook": "The lowest scoring student gets launched into space!",
-    "concept": "During a high-stakes exam on a custom movie set, trapdoors sit beneath every desk. A desperate student snatches Finn's completed homework to avoid the bottom score.",
-    "twist": "Finn deliberately wrote entirely wrong answers on the stolen paper, sending the thief down the trapdoor while Finn uses his backup clean test.",
-    "inspired_by_pattern": "Academic survival dilemma with classic bait-and-switch trap.",
-    "added_at": "2026-12-26T12:33:35Z",
-    "used": false
-  },
-  {
-    "title": "Touching Gold Swaps Your Identity 🪙 #Shorts",
-    "target_sec": 37,
-    "hook": "Touching the gold coin swaps your body instantly!",
-    "concept": "At the city mall, a legendary golden coin swaps identities between the two nearest people. A wealthy criminal touches it to transfer his criminal record and debt onto Finn.",
-    "twist": "Finn predicts the move and tosses a shiny brass washer into the criminal's hand mid-swap, trapping the criminal in his own body right as police arrive.",
-    "inspired_by_pattern": "Body-swap thriller trope executed with rapid tactical misdirection.",
-    "added_at": "2026-12-26T12:33:35Z",
-    "used": false
-  },
-  {
     "title": "Every Mall Purchase Steals Your Life 🏷️ #Shorts",
     "target_sec": 38,
     "hook": "Every price tag drains your remaining years!",
@@ -486,6 +426,66 @@
     "twist": "Finn writes the answer in his own blood, getting an 'A+' which gives him an extra 100 years of life.",
     "inspired_by_pattern": "Combines school anxiety with extreme life-or-death consequences.",
     "added_at": "2026-12-27T21:56:54Z",
+    "used": false
+  },
+  {
+    "title": "Your Name Is Your Only Currency 💳 #Shorts",
+    "target_sec": 38,
+    "hook": "In this town, your name is your money.",
+    "concept": "Finn wants to buy a luxury car but it costs 'Two Syllables.' He pays, but instantly forgets his own middle name and his mother's face.",
+    "twist": "He tries to refund the car to get his memory back, but the dealer is now a nameless husk who can't speak.",
+    "inspired_by_pattern": "Identity-based survival rules with high-stakes trade-offs.",
+    "added_at": "2026-12-28T05:00:20Z",
+    "used": false
+  },
+  {
+    "title": "The Sky Is Actually a Ceiling 🌌 #Shorts",
+    "target_sec": 42,
+    "hook": "Stop looking at the clouds right now.",
+    "concept": "Finn notices the sun has a 'Low Battery' icon blinking in the corner. He uses a ladder to climb the town hall and touches the 'sky'—it feels like cold glass.",
+    "twist": "He finds a giant light switch and flips it, revealing the entire town is just a model on a giant's desk.",
+    "inspired_by_pattern": "Reality-bending spatial mysteries that reveal a conspiracy.",
+    "added_at": "2026-12-28T05:00:20Z",
+    "used": false
+  },
+  {
+    "title": "One Health Bar For Two People ❤️ #Shorts",
+    "target_sec": 40,
+    "hook": "He shares a health bar with a stranger.",
+    "concept": "Finn's health drops to 1% because a stranger across town is eating a poisonous cookie. Finn has 30 seconds to find the guy and slap the cookie away.",
+    "twist": "He saves the stranger, only for the stranger to reveal he was trying to 'reset' both of them to escape the town.",
+    "inspired_by_pattern": "High-stakes survival rule involving forced cooperation with strangers.",
+    "added_at": "2026-12-28T05:00:20Z",
+    "used": false
+  },
+  {
+    "title": "Every Sound You Make Costs Years 🔇 #Shorts",
+    "target_sec": 37,
+    "hook": "Silence is the only way to survive.",
+    "concept": "A 'Noise Meter' floats above everyone; if it hits 100 decibels, you age 50 years instantly. Finn accidentally drops his soda in the mall.",
+    "twist": "He dives to catch it in slow-motion, but the sound of his own racing heart triggers the meter anyway.",
+    "inspired_by_pattern": "Sensory deprivation rules used in thriller-recap styles.",
+    "added_at": "2026-12-28T05:00:20Z",
+    "used": false
+  },
+  {
+    "title": "He Found The Birth Button 🚪 #Shorts",
+    "target_sec": 44,
+    "hook": "This elevator goes to your own past.",
+    "concept": "Finn finds a hidden basement floor labeled 'Year 1.' He steps out and sees his parents holding a robotic version of him while the real baby is placed in a box.",
+    "twist": "He looks at his own arm and sees a 'Made in Bloxtown' serial number under his skin.",
+    "inspired_by_pattern": "Conspiracy reveal based on character origin and mystery locations.",
+    "added_at": "2026-12-28T05:00:20Z",
+    "used": false
+  },
+  {
+    "title": "Losing The Vote Saves Your Life 🗳️ #Shorts",
+    "target_sec": 39,
+    "hook": "The most popular person disappears at midnight.",
+    "concept": "A floating poll asks the town to vote for their favorite person. Finn is winning by a landslide because he's nice, but he realizes the 'winner' is taken to the 'processing plant.'",
+    "twist": "He starts committing crimes to get 'Downvoted,' only to find out the losers are the ones kept as pets.",
+    "inspired_by_pattern": "Social credit system satire with an ironic karma ending.",
+    "added_at": "2026-12-28T05:00:20Z",
     "used": false
   }
 ]
