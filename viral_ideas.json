@@ -1,14 +1,5 @@
 [
   {
-    "title": "Sneezing Spawns Angry Bees 🐝 #Shorts",
-    "hook": "Don't sneeze in the school hallway!",
-    "concept": "A student sneezes in the school_hall, spawning one bee. They sneeze again, spawning a swarm. By the third sneeze in the cafeteria, a massive queen bee chases them.",
-    "twist": "They try to hold their final sneeze, but a teacher offers them pepper.",
-    "inspired_by_pattern": "Absurd rule escalation triggered by a normal bodily function",
-    "added_at": "2026-12-19T22:25:26Z",
-    "used": true
-  },
-  {
     "title": "He Had 10 Seconds Left To Live ⏳ #Shorts",
     "target_sec": 40,
     "hook": "Every lie steals ten seconds off your life timer!",
@@ -199,36 +190,6 @@
     "used": true
   },
   {
-    "title": "Freezing Time Erases Your Own Memory ⏳ #Shorts",
-    "target_sec": 40,
-    "hook": "Drinking contraband soda pauses all prison guards!",
-    "concept": "Finn smuggles a contraband soda in the cell block that freezes time for ten seconds per sip, but each chug wipes one vital personal memory. He drinks twice to sprint past laser turrets and dog patrols.",
-    "twist": "He arrives at the final reinforced security exit, only to realize his last gulp made him forget the keypad passcode.",
-    "inspired_by_pattern": "High-stakes trade-off mechanic with a devastating psychological cliffhanger.",
-    "added_at": "2026-12-26T21:28:35Z",
-    "used": false
-  },
-  {
-    "title": "He Paid For Every Step 💸 #Shorts",
-    "target_sec": 38,
-    "hook": "In this town, every step costs $1,000.",
-    "concept": "Finn wakes up with $5,000 in the mall. He walks to the exit (3 steps), sees a burger he wants (1 step), but then realizes the exit door is 2 steps away and he only has $1,000 left.",
-    "twist": "He tries to crawl to save money, but the floor sensor registers his knees as double steps, bankrupting him instantly.",
-    "inspired_by_pattern": "Economic irony/In Time style tension.",
-    "added_at": "2026-12-27T04:38:42Z",
-    "used": false
-  },
-  {
-    "title": "His Grade Controlled His Height 📏 #Shorts",
-    "target_sec": 42,
-    "hook": "Fail the test and you'll shrink forever.",
-    "concept": "Students in the school_hall are all 10 feet tall until the grades drop. Finn gets a 'D' and shrinks to 3 feet. He needs to reach the 'A+' paper on the high shelf to regain his size.",
-    "twist": "He climbs a stack of 'F' papers to reach it, but they collapse because they have 'no weight' in the school system.",
-    "inspired_by_pattern": "Physical transformation as social hierarchy.",
-    "added_at": "2026-12-27T04:38:42Z",
-    "used": false
-  },
-  {
     "title": "This Machine Sells Forbidden Luck 🍀 #Shorts",
     "target_sec": 40,
     "hook": "The vending machine sells the future.",
@@ -237,26 +198,6 @@
     "inspired_by_pattern": "Instant karma/Monkey's Paw mechanic.",
     "added_at": "2026-12-27T04:38:42Z",
     "used": true
-  },
-  {
-    "title": "Don't Blink Or You Disappear 👁️ #Shorts",
-    "target_sec": 37,
-    "hook": "The guards only move when you blink.",
-    "concept": "Finn is trapped in the jail hallway. Every time his eyes close (shown via screen flash), the robotic guards move 5 feet closer. He uses a soda to splash his eyes to stay awake.",
-    "twist": "He makes it to the door, but a 'Welcome Home' party popper goes off, making him reflexively blink for one second too long.",
-    "inspired_by_pattern": "A Quiet Place/Weeping Angel survival tension.",
-    "added_at": "2026-12-27T04:38:42Z",
-    "used": false
-  },
-  {
-    "title": "The Pizza That Sees Murders 🍕 #Shorts",
-    "target_sec": 44,
-    "hook": "This pizza shows your final meal.",
-    "concept": "In a dark mall, Finn finds a pizza slice that shows a reflection of where the eater dies. He eats a slice and sees the police_station jail cell.",
-    "twist": "He runs away to avoid the police, but ends up running into a restricted area, forcing the police to arrest him exactly as the pizza predicted.",
-    "inspired_by_pattern": "Prop-based precognition/Self-fulfilling prophecy.",
-    "added_at": "2026-12-27T04:38:42Z",
-    "used": false
   },
   {
     "title": "The Prison Without Any Walls 🧱 #Shorts",
@@ -496,6 +437,66 @@
     "twist": "The flying kid grabs a stray pizza slice in mid-air, instantly inverting gravity again so he lands directly on top of the bully.",
     "inspired_by_pattern": "Absurdist physics survival rule that delivers fast-paced visual slapstick.",
     "added_at": "2026-12-28T15:43:35Z",
+    "used": false
+  },
+  {
+    "title": "Your Reflection Delays By One Second 🪞 #Shorts",
+    "target_sec": 40,
+    "hook": "In this town your reflection lags behind",
+    "concept": "Everyone's mirror reflection lags by one second, but Leo notices his reflection has stopped moving completely and is staring directly at him. As he tries to run away from all mirrors, his phone's front camera suddenly turns on by itself.",
+    "twist": "The selfie screen shows his reflection walking freely outside while Leo becomes trapped behind the glass screen.",
+    "inspired_by_pattern": "Leverages reality-glitch horror and suspenseful curiosity gap with a visual high-stakes countdown tension.",
+    "added_at": "2026-12-29T01:32:24Z",
+    "used": false
+  },
+  {
+    "title": "The Bus Stop That Skips Days 🚌 #Shorts",
+    "target_sec": 38,
+    "hook": "This bus stop fast forwards bad days",
+    "concept": "Sitting on the park bus stop bench instantly fast-forwards the user past uncomfortable situations at the cost of aging them slightly. Jax uses it to skip detention, awkward breakups, and tough exams until he attempts to skip a boring 5-minute speech.",
+    "twist": "He accidentally holds the bench button down and wakes up 50 years later as an old man on an empty abandoned street.",
+    "inspired_by_pattern": "Uses 'In Time' sci-fi mechanics with immediate visible stakes and relatable everyday avoidance temptation.",
+    "added_at": "2026-12-29T01:32:24Z",
+    "used": false
+  },
+  {
+    "title": "Your Crimes Make Your Body Heavier ⚖️ #Shorts",
+    "target_sec": 42,
+    "hook": "Every bad deed adds ten extra pounds",
+    "concept": "A gravity law makes guilty citizens exponentially heavier with every crime committed until shoplifters crash straight through the floor. A thief desperately hands his stolen cash to a beggar to lighten his weight before the police catch him.",
+    "twist": "The beggar turns out to be an undercover cop accepting evidence, triggering an instant weight reduction that launches the thief into the sky.",
+    "inspired_by_pattern": "Combines dynamic physical comedy mechanics with rapid rule escalation and satisfying instant karma.",
+    "added_at": "2026-12-29T01:32:24Z",
+    "used": false
+  },
+  {
+    "title": "Whispering Louder Than Quiet Erases You 🎙️ #Shorts",
+    "target_sec": 44,
+    "hook": "Speak above a whisper and you vanish",
+    "concept": "A noisy sky-monitoring system pulls anyone who exceeds ten decibels directly into the clouds. Trapped in a crowded school hall during a fire drill, Jax duct-tapes everyone's mouth shut to save them, but a massive sneeze starts building inside his own nose.",
+    "twist": "He suppresses the sneeze until he bursts, letting out a tiny squeak that yanks only his clothes into the sky.",
+    "inspired_by_pattern": "Taps into 'A Quiet Place' silent survival tension with extreme environmental rules and high comedy execution.",
+    "added_at": "2026-12-29T01:32:24Z",
+    "used": false
+  },
+  {
+    "title": "This Machine Trades Your Best Memories 🥤 #Shorts",
+    "target_sec": 36,
+    "hook": "This soda machine takes memories as currency",
+    "concept": "A dark vending machine in the mall grants temporary super powers in exchange for core childhood memories. Jax trades his memory of his best friend to gain super strength and win a fight, then buys the 'Memory Reset' drink to undo it.",
+    "twist": "The reset drink wipes his memory of ever having a best friend, leaving him holding an empty soda can with no idea why he bought it.",
+    "inspired_by_pattern": "Exploits trade-off sci-fi dilemmas (like Squid Game/Death Note) paired with tragic loop endings.",
+    "added_at": "2026-12-29T01:32:24Z",
+    "used": false
+  },
+  {
+    "title": "Never Cross The Yellow Sidewalk Line 🚸 #Shorts",
+    "target_sec": 39,
+    "hook": "Cross the yellow line and time freezes",
+    "concept": "Stepping off the yellow sidewalk boundary freezes the rest of the world instantly, allowing a street rogue to pull off the ultimate bank heist right in front of the police station. But when he tries to return to safety with the loot, the yellow line moves.",
+    "twist": "He gets trapped in frozen time forever, stranded one inch away from a cop whose frozen hand is already reaching for cuffs.",
+    "inspired_by_pattern": "Capitalizes on boundary-based survival rules and mind-bending spatial glitch loopholes.",
+    "added_at": "2026-12-29T01:32:24Z",
     "used": false
   }
 ]
