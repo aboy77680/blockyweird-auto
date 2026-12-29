@@ -1,15 +1,5 @@
 [
   {
-    "title": "Every Lie Costs One Year Left ⏳ #Shorts",
-    "target_sec": 38,
-    "hook": "His lifetime timer just dropped ten years.",
-    "concept": "In a dystopian town, floating timers display remaining lifespan which shrinks instantly whenever someone lies. A student trapped in the police station tries to bluff his way out of jail, but each small fib rapidly drains his timer down to 10 seconds.",
-    "twist": "He regains 50 years by brutally confessing his deepest secret, only to instantly lose it all when saying 'I am fine'.",
-    "inspired_by_pattern": "In Time style high-stakes life counter rule with fast-paced countdown tension.",
-    "added_at": "2026-12-20T11:45:17Z",
-    "used": true
-  },
-  {
     "title": "Your Phone Battery Picks Your Sentence 📱 #Shorts",
     "target_sec": 38,
     "hook": "Your phone battery percentage is your jail sentence.",
@@ -200,26 +190,6 @@
     "used": true
   },
   {
-    "title": "Your Shadow Is Your Bounty 👤 #Shorts",
-    "target_sec": 37,
-    "hook": "If someone steps on your shadow, you lose.",
-    "concept": "Finn must cross the park at high noon to win a million dollars. He uses a pizza box to cover his shadow from 'Shadow Hunters'.",
-    "twist": "A bird flies overhead, casting a shadow on him, and he instantly teleports into the jail cell.",
-    "inspired_by_pattern": "Impossible survival rule that forces clever use of environment and props.",
-    "added_at": "2026-12-27T12:47:16Z",
-    "used": false
-  },
-  {
-    "title": "The Last Person Awake Wins 😴 #Shorts",
-    "target_sec": 41,
-    "hook": "Fall asleep and you never wake up.",
-    "concept": "It's 3 AM at the mall and Finn is the last one awake. He drinks ten sodas to stay alert while a 'Sleep-Mist' fills the room.",
-    "twist": "He wins the prize, but the prize is a 'Forever Bed' that forces him to sleep for eternity.",
-    "inspired_by_pattern": "Instant karma/betrayal loop where the reward is the very thing the protagonist feared.",
-    "added_at": "2026-12-27T12:47:16Z",
-    "used": false
-  },
-  {
     "title": "Your Crimes Are Written On Your Face ✍️ #Shorts",
     "target_sec": 38,
     "hook": "In this world, every lie becomes a tattoo.",
@@ -228,36 +198,6 @@
     "inspired_by_pattern": "Uses visual transformation and irony to create high-stakes tension.",
     "added_at": "2026-12-27T21:56:54Z",
     "used": true
-  },
-  {
-    "title": "The Mall That Steals Your Youth 🛍️ #Shorts",
-    "target_sec": 42,
-    "hook": "In this mall, you pay with years.",
-    "concept": "Finn finds a legendary gaming console in the mall that costs 50 years. He watches a rich kid buy a cookie and instantly turn into a middle-aged man.",
-    "twist": "Finn tries to return a stolen phone to get his years back, but the manager reveals returns cost double the age.",
-    "inspired_by_pattern": "Explores the 'price of greed' trope common in viral movie recaps.",
-    "added_at": "2026-12-27T21:56:54Z",
-    "used": false
-  },
-  {
-    "title": "Don't Look Down Or Gravity Breaks ☁️ #Shorts",
-    "target_sec": 40,
-    "hook": "Gravity only works if you believe in it.",
-    "concept": "The town lives on floating rooftop platforms because the ground vanished. As long as you don't look at the abyss, you can walk on air.",
-    "twist": "A bully forces Finn to look into a mirror placed on the floor, making him realize there's nothing beneath him.",
-    "inspired_by_pattern": "High-concept survival rule with a clever, visual 'loophole' failure.",
-    "added_at": "2026-12-27T21:56:54Z",
-    "used": false
-  },
-  {
-    "title": "The Pizza That Swaps Your Memories 🍕 #Shorts",
-    "target_sec": 37,
-    "hook": "Every slice of pizza erases one year.",
-    "concept": "A starving Finn finds a pizza box in the park. He eats a slice and forgets his own name; he eats another and forgets his parents.",
-    "twist": "He finishes the box to stay alive, only to realize he's forgotten how to open the gate to leave the park.",
-    "inspired_by_pattern": "Trade-off survival mechanic that leads to a psychological trap.",
-    "added_at": "2026-12-27T21:56:54Z",
-    "used": false
   },
   {
     "title": "The Prison Where Walls Are Invisible 🧱 #Shorts",
@@ -497,6 +437,66 @@
     "twist": "He finally blinks and ends up in a jail cell, where the 'No Blinking' rule is enforced by bright spotlights.",
     "inspired_by_pattern": "Physical anomaly/survival rule that forces the character into an endurance challenge.",
     "added_at": "2026-12-29T14:40:18Z",
+    "used": false
+  },
+  {
+    "title": "This Town Lives In Giant Bubbles 🫧 #Shorts",
+    "target_sec": 38,
+    "hook": "In this town, your bubble size is your bank account!",
+    "concept": "Everyone walks around in protective glass bubbles. The protagonist has a tiny, cracking bubble while the Mayor has a mansion-sized one. When a 'needle storm' hits the school hall, the protagonist must find a way to upgrade.",
+    "twist": "He uses his last soda to lubricate the needle, causing it to bounce off him and pop the Mayor's massive bubble instead.",
+    "inspired_by_pattern": "Environmental survival rule based on social status/wealth.",
+    "added_at": "2026-12-29T23:11:25Z",
+    "used": false
+  },
+  {
+    "title": "His Mom Is An Invisible Giant 👩‍👦 #Shorts",
+    "target_sec": 42,
+    "hook": "Don't bully him, his mom is always watching!",
+    "concept": "A small kid is being cornered at the park by bullies. Every time they try to throw a punch, an invisible force-field blocks them. The camera pans up to show a massive, translucent mother figure towering over the city.",
+    "twist": "The bully tries to run, but the giant 'Mom' hand picks up the police station and places it right in front of him.",
+    "inspired_by_pattern": "Supernatural parental protection/ghost bodyguard trope.",
+    "added_at": "2026-12-29T23:11:25Z",
+    "used": false
+  },
+  {
+    "title": "Your Shoes Choose Your Direction 👟 #Shorts",
+    "target_sec": 40,
+    "hook": "In this world, your shoes decide where you walk!",
+    "concept": "A boy wants to go to the mall, but his 'Justice Sneakers' keep force-walking him toward the police station. He tries to fight the movement, but the shoes are stronger than his legs.",
+    "twist": "The shoes walk him into a jail cell and lock the door because he accidentally stepped on a 'No Walking' flower yesterday.",
+    "inspired_by_pattern": "Physics-defying rule-based world with ironic consequences.",
+    "added_at": "2026-12-29T23:11:25Z",
+    "used": false
+  },
+  {
+    "title": "The Sky Rains Deadly Diamonds 💎 #Shorts",
+    "target_sec": 44,
+    "hook": "In this city, the rain can kill you!",
+    "concept": "The weather forecast predicts a 'Diamond Shower.' While others hide in the mall, one man stays on the rooftop with a thick pizza box as a shield, hoping to get rich. The diamonds start falling like bullets.",
+    "twist": "He survives, but the 'diamonds' are actually frozen tears that melt into worthless water the moment he touches them.",
+    "inspired_by_pattern": "High-stakes weather anomaly and resource-greed tension.",
+    "added_at": "2026-12-29T23:11:25Z",
+    "used": false
+  },
+  {
+    "title": "He Found The World's Pause Button ⏸️ #Shorts",
+    "target_sec": 37,
+    "hook": "This remote control can stop time!",
+    "concept": "A student finds a TV remote in the school hall that actually pauses people. He pauses the teacher to change his grade on the homework. He feels unstoppable until he sees a police officer walking toward him while everyone else is frozen.",
+    "twist": "The officer holds up a 'Play' button remote and tells him his subscription to time has expired.",
+    "inspired_by_pattern": "Sci-fi gadget loophole with an instant authority reversal.",
+    "added_at": "2026-12-29T23:11:25Z",
+    "used": false
+  },
+  {
+    "title": "Your Age Changes Every Step 👣 #Shorts",
+    "target_sec": 41,
+    "hook": "Every step you take makes you one year older!",
+    "concept": "In this town, people move as little as possible to stay young. A bully chases a kid across the park; the bully runs and rapidly transforms into an old man with a cane. The kid survives by using a skateboard.",
+    "twist": "The kid reaches the mall but realizes the skateboard wheels counted as steps, turning him into a baby who can't reach the door handle.",
+    "inspired_by_pattern": "Survival rule involving physical transformation and clever loopholes.",
+    "added_at": "2026-12-29T23:11:25Z",
     "used": false
   }
 ]
