@@ -1,15 +1,5 @@
 [
   {
-    "title": "He Had 10 Seconds Left To Live ⏳ #Shorts",
-    "target_sec": 40,
-    "hook": "Every lie steals ten seconds off your life timer!",
-    "concept": "In this world, everyone has a glowing timer. A broke kid tells one tiny lie in the neon street to survive, while a greedy rival steals time from classmates in the school_hall.",
-    "twist": "The rival brags about being immortal, accidentally tells a massive lie, and his timer hits zero instantly.",
-    "inspired_by_pattern": "In Time movie-explain premise with instant karma twist",
-    "added_at": "2026-12-20T06:06:00Z",
-    "used": true
-  },
-  {
     "title": "Every Lie Costs One Year Left ⏳ #Shorts",
     "target_sec": 38,
     "hook": "His lifetime timer just dropped ten years.",
@@ -200,54 +190,14 @@
     "used": true
   },
   {
-    "title": "The Prison Without Any Walls 🧱 #Shorts",
-    "target_sec": 41,
-    "hook": "He’s free, but he can't leave.",
-    "concept": "Finn is standing in the middle of the park with a 'Prisoner' tag. There are no walls, but every time he crosses a yellow line on the grass, he teleports back to the center.",
-    "twist": "He realizes the 'yellow line' is actually a circle of dropped mustard from his own hotdog, creating his own infinite loop.",
-    "inspired_by_pattern": "Clever loophole/Ironic trap.",
-    "added_at": "2026-12-27T04:38:42Z",
-    "used": false
-  },
-  {
-    "title": "Every Breath Costs One Dollar 💨 #Shorts",
-    "target_sec": 42,
-    "hook": "In this city, breathing isn't free.",
-    "concept": "Finn has $10 left and every breath deducts $1. He tries to sprint to the 'Free Air' zone at the park but trips over a discarded soda can.",
-    "twist": "He reaches the zone just as he hits $0, only to find the 'Free Air' is actually a vacuum trap for tax evaders.",
-    "inspired_by_pattern": "Curiosity gap regarding a survival rule where a basic human function has a deadly cost.",
-    "added_at": "2026-12-27T12:47:16Z",
-    "used": false
-  },
-  {
-    "title": "His Phone Battery Is His Heart 🪫 #Shorts",
-    "target_sec": 38,
-    "hook": "When his phone dies, he dies too.",
-    "concept": "Finn is at 3% battery and trapped in a jail cell. A guard offers a charger in exchange for a dark secret, but the charger is actually a 'Life-Leech' device.",
-    "twist": "Finn plugs in and his percentage drops to 0% because the guard was actually a battery vampire.",
-    "inspired_by_pattern": "Movie-recap tension where a common tech object is tied to immediate survival.",
-    "added_at": "2026-12-27T12:47:16Z",
-    "used": false
-  },
-  {
-    "title": "Only The Rich Can Be Seen 👁️ #Shorts",
-    "target_sec": 44,
-    "hook": "If you're broke, you are literally invisible.",
-    "concept": "Finn is a 'Zero-Balance' ghost who can't be seen by the police. He steals a gold bar from the mall to finally be noticed by his crush.",
-    "twist": "The moment he becomes visible, he realizes he's standing in the middle of a high-speed police chase.",
-    "inspired_by_pattern": "Social ranking thriller where visibility is a double-edged sword.",
-    "added_at": "2026-12-27T12:47:16Z",
-    "used": false
-  },
-  {
-    "title": "The Yearbook Erases Your Existence ✏️ #Shorts",
-    "target_sec": 40,
-    "hook": "Don't let them erase your photo.",
-    "concept": "A bully at the school_hall starts erasing students from the yearbook, making them vanish instantly. Finn grabs the eraser to defend himself.",
-    "twist": "Finn accidentally erases the 'School Principal' entry, causing the entire building to vanish into a void.",
-    "inspired_by_pattern": "High-stakes 'Death Note' style mechanic where a simple action has reality-warping consequences.",
-    "added_at": "2026-12-27T12:47:16Z",
-    "used": false
+    "title": "Never Cross The Yellow Sidewalk Line 🚸 #Shorts",
+    "target_sec": 39,
+    "hook": "Cross the yellow line and time freezes",
+    "concept": "Stepping off the yellow sidewalk boundary freezes the rest of the world instantly, allowing a street rogue to pull off the ultimate bank heist right in front of the police station. But when he tries to return to safety with the loot, the yellow line moves.",
+    "twist": "He gets trapped in frozen time forever, stranded one inch away from a cop whose frozen hand is already reaching for cuffs.",
+    "inspired_by_pattern": "Capitalizes on boundary-based survival rules and mind-bending spatial glitch loopholes.",
+    "added_at": "2026-12-29T01:32:24Z",
+    "used": true
   },
   {
     "title": "Your Shadow Is Your Bounty 👤 #Shorts",
@@ -490,13 +440,63 @@
     "used": false
   },
   {
-    "title": "Never Cross The Yellow Sidewalk Line 🚸 #Shorts",
+    "title": "The Floor Reveals Your Secrets 👣 #Shorts",
+    "target_sec": 42,
+    "hook": "In this town, footprints leave text.",
+    "concept": "Every step you take leaves a glowing text trail of your most recent thought on the floor. A student tries to walk through the school hall to their crush without revealing they are a spy.",
+    "twist": "He walks on his hands to hide the trail, but his palms reveal he's actually the principal's son.",
+    "inspired_by_pattern": "Uses the 'visualized internal state' trope to create high-tension social survival in a common location.",
+    "added_at": "2026-12-29T14:40:18Z",
+    "used": false
+  },
+  {
+    "title": "We All Live Inside Jars 🫙 #Shorts",
+    "target_sec": 40,
+    "hook": "My jar just started to crack.",
+    "concept": "The entire town lives in giant glass jars on a shelf. When a jar 'expires,' a giant hand reaches down to replace it. One boy finds a way to unscrew his lid.",
+    "twist": "He escapes the jar only to realize the entire room is just a larger jar in a cosmic pantry.",
+    "inspired_by_pattern": "Literalized environment pattern that creates a sense of scale-based horror and claustrophobia.",
+    "added_at": "2026-12-29T14:40:18Z",
+    "used": false
+  },
+  {
+    "title": "Life Only Has Three Slots 🎒 #Shorts",
+    "target_sec": 44,
+    "hook": "I picked up a soda, lost mom.",
+    "concept": "Humans have a physical 'inventory' limit of three items. If you pick up a fourth, the first thing you touched disappears forever. A boy at the mall accidentally grabs a flyer.",
+    "twist": "To bring his mom back, he has to 'delete' himself from his own inventory by holding three heavy weights.",
+    "inspired_by_pattern": "High-stakes survival rule involving resource management and tragic consequences.",
+    "added_at": "2026-12-29T14:40:18Z",
+    "used": false
+  },
+  {
+    "title": "The Rain Steals Your Memories 🌧️ #Shorts",
+    "target_sec": 38,
+    "hook": "One drop of rain, one memory gone.",
+    "concept": "In this city, the rain is 'Reset Water.' People wear umbrellas like armor. A thief steals a girl's umbrella during a storm to make her forget he robbed her.",
+    "twist": "The girl stands in the rain on purpose to forget the thief is actually her brother.",
+    "inspired_by_pattern": "Environmental threat pattern that uses a clever loophole/betrayal narrative.",
+    "added_at": "2026-12-29T14:40:18Z",
+    "used": false
+  },
+  {
+    "title": "Your Name Resets Every Hour 📛 #Shorts",
     "target_sec": 39,
-    "hook": "Cross the yellow line and time freezes",
-    "concept": "Stepping off the yellow sidewalk boundary freezes the rest of the world instantly, allowing a street rogue to pull off the ultimate bank heist right in front of the police station. But when he tries to return to safety with the loot, the yellow line moves.",
-    "twist": "He gets trapped in frozen time forever, stranded one inch away from a cop whose frozen hand is already reaching for cuffs.",
-    "inspired_by_pattern": "Capitalizes on boundary-based survival rules and mind-bending spatial glitch loopholes.",
-    "added_at": "2026-12-29T01:32:24Z",
-    "used": true
+    "hook": "If you forget your name, disappear.",
+    "concept": "Everyone wears a digital nametag that changes every 60 minutes. You must check into a 'Naming Station' at the police station or vanish. A glitch causes two people to get the same name.",
+    "twist": "The system can't delete both, so it merges them into one person with two heads.",
+    "inspired_by_pattern": "Identity-based sci-fi thriller logic similar to 'In Time' or 'Death Note'.",
+    "added_at": "2026-12-29T14:40:18Z",
+    "used": false
+  },
+  {
+    "title": "One Blink Changes Your Location 👁️ #Shorts",
+    "target_sec": 41,
+    "hook": "I haven't closed my eyes today.",
+    "concept": "Every time you blink, you teleport to a random location within 100 miles. A man is trapped on a narrow rooftop and is desperately trying to tape his eyes open.",
+    "twist": "He finally blinks and ends up in a jail cell, where the 'No Blinking' rule is enforced by bright spotlights.",
+    "inspired_by_pattern": "Physical anomaly/survival rule that forces the character into an endurance challenge.",
+    "added_at": "2026-12-29T14:40:18Z",
+    "used": false
   }
 ]
