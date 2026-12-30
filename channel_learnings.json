@@ -135,10 +135,23 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2026-12-29T11:02:00Z"
+    },
+    {
+      "id": "3DlShgOwW6g",
+      "title": "His Camera Sees The Dead | Roblox 3D Movie",
+      "hook": "This phone camera films people who do not exist.",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2026-12-30T10:50:33Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "Trapped In A Zero-Rule Town | Roblox 3D Movie",
+      "hook": "Finn slammed the heavy vault door shut as they entered.",
+      "views": 0
+    },
     {
       "title": "Unanswered Homework Erases Students At Midnight 📝 #Shorts",
       "hook": "Unanswered homework questions erase you tonight!",
@@ -158,12 +171,7 @@
       "title": "Your Likes Keep You Breathing ❤️ #Shorts",
       "hook": "Zero likes means your heart stops!",
       "views": 0
-    },
-    {
-      "title": "Taking Photos Erases Your Memories 📸 #Shorts",
-      "hook": "This camera erases your memory forever!",
-      "views": 0
     }
   ],
-  "updated_at": "2026-12-29T11:02:00Z"
+  "updated_at": "2026-12-30T10:50:33Z"
 }
