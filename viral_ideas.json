@@ -1,15 +1,5 @@
 [
   {
-    "title": "Standing In Shadows Means Instant Arrest 🚨 #Shorts",
-    "target_sec": 41,
-    "hook": "In this town, stepping into shadow is illegal.",
-    "concept": "Citizens must move strictly between spotlights in the city center or face instant SWAT arrest. A bully pushes a kid into a dark alleyway shadow, but the kid quickly pulls out his phone flashlight, beaming it directly behind the bully.",
-    "twist": "The sudden light casts a massive dark shadow onto the bully, causing the automated police drone to lock up the bully instead.",
-    "inspired_by_pattern": "Movie-explain high-stakes environmental rule with clever survival loophole play.",
-    "added_at": "2026-12-20T21:10:49Z",
-    "used": true
-  },
-  {
     "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
     "target_sec": 39,
     "hook": "Never step on another person's shadow!",
@@ -200,36 +190,6 @@
     "used": true
   },
   {
-    "title": "Every Camera Flash Erases Time 📸 #Shorts",
-    "target_sec": 44,
-    "hook": "Taking a photo skips one full hour.",
-    "concept": "A rookie inside the police station discovers taking a photo with an old camera skips time forward by one hour. He continuously takes photos to skip through long jail guard shifts in under thirty seconds.",
-    "twist": "He snaps photos non-stop to reach retirement day, only to realize he skipped his entire life and is now an old man alone in an empty park.",
-    "inspired_by_pattern": "Click/In Time time-skipping mechanic that builds tension before a tragic-comic reveal.",
-    "added_at": "2026-12-28T15:43:35Z",
-    "used": false
-  },
-  {
-    "title": "The Pizza Drop Gravity Rule 🍕 #Shorts",
-    "target_sec": 39,
-    "hook": "If your pizza drops, you drop next.",
-    "concept": "In a town cursed by strange physics, anyone who drops a pizza slice has their personal gravity reversed. A bully knocks a kid's pizza to the ground, causing the kid to immediately fall upward into the sky.",
-    "twist": "The flying kid grabs a stray pizza slice in mid-air, instantly inverting gravity again so he lands directly on top of the bully.",
-    "inspired_by_pattern": "Absurdist physics survival rule that delivers fast-paced visual slapstick.",
-    "added_at": "2026-12-28T15:43:35Z",
-    "used": false
-  },
-  {
-    "title": "Your Reflection Delays By One Second 🪞 #Shorts",
-    "target_sec": 40,
-    "hook": "In this town your reflection lags behind",
-    "concept": "Everyone's mirror reflection lags by one second, but Leo notices his reflection has stopped moving completely and is staring directly at him. As he tries to run away from all mirrors, his phone's front camera suddenly turns on by itself.",
-    "twist": "The selfie screen shows his reflection walking freely outside while Leo becomes trapped behind the glass screen.",
-    "inspired_by_pattern": "Leverages reality-glitch horror and suspenseful curiosity gap with a visual high-stakes countdown tension.",
-    "added_at": "2026-12-29T01:32:24Z",
-    "used": false
-  },
-  {
     "title": "The Bus Stop That Skips Days 🚌 #Shorts",
     "target_sec": 38,
     "hook": "This bus stop fast forwards bad days",
@@ -238,26 +198,6 @@
     "inspired_by_pattern": "Uses 'In Time' sci-fi mechanics with immediate visible stakes and relatable everyday avoidance temptation.",
     "added_at": "2026-12-29T01:32:24Z",
     "used": true
-  },
-  {
-    "title": "Your Crimes Make Your Body Heavier ⚖️ #Shorts",
-    "target_sec": 42,
-    "hook": "Every bad deed adds ten extra pounds",
-    "concept": "A gravity law makes guilty citizens exponentially heavier with every crime committed until shoplifters crash straight through the floor. A thief desperately hands his stolen cash to a beggar to lighten his weight before the police catch him.",
-    "twist": "The beggar turns out to be an undercover cop accepting evidence, triggering an instant weight reduction that launches the thief into the sky.",
-    "inspired_by_pattern": "Combines dynamic physical comedy mechanics with rapid rule escalation and satisfying instant karma.",
-    "added_at": "2026-12-29T01:32:24Z",
-    "used": false
-  },
-  {
-    "title": "Whispering Louder Than Quiet Erases You 🎙️ #Shorts",
-    "target_sec": 44,
-    "hook": "Speak above a whisper and you vanish",
-    "concept": "A noisy sky-monitoring system pulls anyone who exceeds ten decibels directly into the clouds. Trapped in a crowded school hall during a fire drill, Jax duct-tapes everyone's mouth shut to save them, but a massive sneeze starts building inside his own nose.",
-    "twist": "He suppresses the sneeze until he bursts, letting out a tiny squeak that yanks only his clothes into the sky.",
-    "inspired_by_pattern": "Taps into 'A Quiet Place' silent survival tension with extreme environmental rules and high comedy execution.",
-    "added_at": "2026-12-29T01:32:24Z",
-    "used": false
   },
   {
     "title": "This Machine Trades Your Best Memories 🥤 #Shorts",
@@ -497,6 +437,66 @@
     "twist": "He takes one final photo to save his escape loot, rewinding back to before he picked up the camera.",
     "inspired_by_pattern": "High-stakes time manipulation with visual meters keeps viewers locked until the climax.",
     "added_at": "2026-12-30T13:45:35Z",
+    "used": false
+  },
+  {
+    "title": "Every Breath Costs One Dollar 💵 #Shorts",
+    "target_sec": 42,
+    "hook": "He's running out of money to breathe.",
+    "concept": "In a town where oxygen is taxed per breath, a poor student at the school_hall realizes his phone balance is zero. He tries to hold his breath to reach the mall ATM, but a bully makes him laugh, forcing a gasp.",
+    "twist": "He reaches the ATM and finds his dad sent him a million dollars, but he faints just as the 'transaction complete' screen appears.",
+    "inspired_by_pattern": "Economic survival rules create high-tension 'movie-recap' style loops.",
+    "added_at": "2026-12-30T23:19:57Z",
+    "used": false
+  },
+  {
+    "title": "Your Secrets Make You Heavier ⚖️ #Shorts",
+    "target_sec": 38,
+    "hook": "One lie makes you weigh a ton.",
+    "concept": "A girl on a rooftop is being questioned by police_station officers about a missing pizza_slice. Every time she lies, the concrete under her feet cracks as her physical weight doubles.",
+    "twist": "She finally tells the truth to save herself from falling, but the truth is so heavy it collapses the entire building anyway.",
+    "inspired_by_pattern": "Visual physical manifestations of moral choices (karma) perform well in 3D animation.",
+    "added_at": "2026-12-30T23:19:57Z",
+    "used": false
+  },
+  {
+    "title": "Don't Look In The Mirror 🪞 #Shorts",
+    "target_sec": 40,
+    "hook": "The mirror is stealing his youth.",
+    "concept": "In a mall, a boy notices that every time he looks at his reflection, he grows one year older. He tries to navigate the park to get home while wearing a blindfold to stay young.",
+    "twist": "He makes it home and takes off the blindfold, only to realize his phone screen is a mirror, turning him into an old man instantly.",
+    "inspired_by_pattern": "Curiosity gaps involving 'forbidden actions' drive viewers to watch until the end.",
+    "added_at": "2026-12-30T23:19:57Z",
+    "used": false
+  },
+  {
+    "title": "Blinking Teleports You To Danger 👁️ #Shorts",
+    "target_sec": 44,
+    "hook": "He hasn't blinked in three days.",
+    "concept": "A prisoner in jail discovers that every blink teleports him to a random dangerous location. He blinks and ends up on a rooftop, then blinks again into a police_station interrogation room.",
+    "twist": "He tries to stay awake with soda, but eventually sneezes, causing him to blink rapidly and teleport directly into a locked vault.",
+    "inspired_by_pattern": "The 'Involuntary Action' rule creates a relatable yet terrifying survival scenario.",
+    "added_at": "2026-12-30T23:19:57Z",
+    "used": false
+  },
+  {
+    "title": "Forgetting Your Name Means Death 📛 #Shorts",
+    "target_sec": 37,
+    "hook": "He forgot his name in class.",
+    "concept": "At the school_hall, students must scan their ID every hour or vanish. A student loses his ID while eating a cookie and realizes he can't remember who he is because the town's 'Memory Tax' just hit.",
+    "twist": "He finds a camera with a video of himself saying his name, but the battery dies exactly one second before he says it.",
+    "inspired_by_pattern": "Memory-loss tropes combined with ticking clocks (high-stakes survival).",
+    "added_at": "2026-12-30T23:19:57Z",
+    "used": false
+  },
+  {
+    "title": "Stay Five Feet Apart Always 📏 #Shorts",
+    "target_sec": 41,
+    "hook": "Touching anyone makes you both vanish.",
+    "concept": "A girl in a crowded mall must navigate the halls without touching a single person, or they both get deleted. She uses a pizza_slice box to keep distance, but a group of kids starts playing tag near her.",
+    "twist": "She escapes to the park thinking she's safe, until her best friend runs up to give her a surprise hug from behind.",
+    "inspired_by_pattern": "Proximity-based rules create constant visual tension and 'near-miss' moments.",
+    "added_at": "2026-12-30T23:19:57Z",
     "used": false
   }
 ]
