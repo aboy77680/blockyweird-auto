@@ -1,15 +1,5 @@
 [
   {
-    "title": "Your Phone Battery Picks Your Sentence 📱 #Shorts",
-    "target_sec": 38,
-    "hook": "Your phone battery percentage is your jail sentence.",
-    "concept": "A corrupt cop arrests a kid whose phone is at 99%, handing him a 99-year prison sentence on the spot. The kid desperately opens 50 heavy apps to drain the battery down to 1% before booking, but as the timer hits zero, the phone completely dies.",
-    "twist": "Because a dead phone reads 0%, the law classifies him as serving zero seconds, forcing the confused cop to release him immediately.",
-    "inspired_by_pattern": "Sci-fi high-stakes survival rule with instant countdown visual tension and high re-watch loopability.",
-    "added_at": "2026-12-20T21:10:49Z",
-    "used": true
-  },
-  {
     "title": "Standing In Shadows Means Instant Arrest 🚨 #Shorts",
     "target_sec": 41,
     "hook": "In this town, stepping into shadow is illegal.",
@@ -200,54 +190,14 @@
     "used": true
   },
   {
-    "title": "He Found The Birth Button 🚪 #Shorts",
-    "target_sec": 44,
-    "hook": "This elevator goes to your own past.",
-    "concept": "Finn finds a hidden basement floor labeled 'Year 1.' He steps out and sees his parents holding a robotic version of him while the real baby is placed in a box.",
-    "twist": "He looks at his own arm and sees a 'Made in Bloxtown' serial number under his skin.",
-    "inspired_by_pattern": "Conspiracy reveal based on character origin and mystery locations.",
-    "added_at": "2026-12-28T05:00:20Z",
-    "used": false
-  },
-  {
-    "title": "The Jail With No Lock 🚪 #Shorts",
-    "target_sec": 38,
-    "hook": "This prison has no doors or guards.",
-    "concept": "In Bloxtown Jail, prisoners can freely walk out, but crossing the white exit threshold instantly swaps their physical age with the elderly warden. A young inmate tries to sprint out to win a bet, instantly transforming into an old man while the warden walks out as a teenager.",
-    "twist": "The new teenage warden immediately drops his phone past the line, tricking another inmate into crossing to get it.",
-    "inspired_by_pattern": "Dystopian jail rule with movie-recap pacing holds viewers through clear visual consequences.",
-    "added_at": "2026-12-28T15:43:35Z",
-    "used": false
-  },
-  {
-    "title": "His Phone Received Tomorrow's News 📱 #Shorts",
-    "target_sec": 40,
-    "hook": "His phone only received tomorrow's text messages.",
-    "concept": "A student in the school hall gets texts warning of disasters 24 hours early, allowing him to evacuate the mall seconds before a crane collapse. He becomes a viral hero until a new notification shows his own mugshot locked inside the police station.",
-    "twist": "The police arrest him because only the actual culprit could have known every incident in advance.",
-    "inspired_by_pattern": "Sci-fi thriller escalation where saving the day accidentally frames the protagonist.",
-    "added_at": "2026-12-28T15:43:35Z",
-    "used": false
-  },
-  {
-    "title": "Never Step On Red Tiles 🟥 #Shorts",
-    "target_sec": 42,
-    "hook": "Stepping on red tiles drains your money.",
-    "concept": "Inside the Bloxtown mall, stepping on any red flooring instantly deducts $1,000 from your phone wallet. A teenager platform-jumps across trash cans and benches to reach the safe zone with his savings intact.",
-    "twist": "Right at the exit door, a guard drops a pizza slice that turns the last tile red, forcing him to buy a soda to ride a vending machine across.",
-    "inspired_by_pattern": "Floor-is-lava survival format combined with fast physical parkour animation.",
-    "added_at": "2026-12-28T15:43:35Z",
-    "used": false
-  },
-  {
-    "title": "The Rooftop That Swaps Identities 🏢 #Shorts",
-    "target_sec": 37,
-    "hook": "Touching the rooftop flagpole steals someone's life.",
-    "concept": "On the highest city rooftop, touching the golden flagpole instantly swaps your bank account and status with the richest person in town. An outcast dodges rooftop security to grab the pole, instantly waking up as the billionaire mayor.",
-    "twist": "He opens his phone only to realize the previous mayor had a $50 million debt due in 5 seconds.",
-    "inspired_by_pattern": "High-stakes wealth swap trope with an instant karma punchline.",
-    "added_at": "2026-12-28T15:43:35Z",
-    "used": false
+    "title": "His Camera Only Sees The Dead 👻 #Shorts",
+    "target_sec": 39,
+    "hook": "This camera films people who don't exist.",
+    "concept": "A boy uses his phone camera at a police station to find a missing person. Through the lens, the station is crowded with spirits, but the room is empty in real life.",
+    "twist": "He turns the camera on himself and realizes his own reflection isn't showing up on the screen.",
+    "inspired_by_pattern": "Horror-thriller element that uses a common prop for a sudden identity reveal.",
+    "added_at": "2026-12-30T05:12:17Z",
+    "used": true
   },
   {
     "title": "Every Camera Flash Erases Time 📸 #Shorts",
@@ -490,13 +440,63 @@
     "used": false
   },
   {
-    "title": "His Camera Only Sees The Dead 👻 #Shorts",
+    "title": "The Square Rule Erases Your Life 🔲 #Shorts",
+    "target_sec": 40,
+    "hook": "Step inside the wrong square and die!",
+    "concept": "Finn enters a room where floor tiles change color every five seconds; green grants cash while red drains remaining lifespan. He takes three rapid steps to cross, but the exit tile turns deep red right under his feet.",
+    "twist": "He throws his shoes to trigger the exit sensor, but the vault door demands bare feet on the red tile to unlock.",
+    "inspired_by_pattern": "Sci-fi survival rules combined with physical stakes drive high watch-time and intense curiosity.",
+    "added_at": "2026-12-30T13:45:35Z",
+    "used": false
+  },
+  {
+    "title": "His Shadow Stole The Vault 👤 #Shorts",
+    "target_sec": 38,
+    "hook": "Your shadow is moving without you!",
+    "concept": "Leo notices his own shadow moving independently to steal a security keycard inside the police station. As his rogue shadow loots the town vault, Leo's wanted level rapidly escalates from one to three stars.",
+    "twist": "Leo handcuffs himself to a street post to prove innocence, but his shadow steals the key and locks him in jail.",
+    "inspired_by_pattern": "High-concept mystery thrillers with visual escalations trigger fast viewer retention.",
+    "added_at": "2026-12-30T13:45:35Z",
+    "used": false
+  },
+  {
+    "title": "Declining Calls Makes You Invisible 📱 #Shorts",
+    "target_sec": 42,
+    "hook": "Never decline an unknown caller!",
+    "concept": "Jax ignores three consecutive incoming calls while walking through the mall. With each decline, a piece of his body vanishes, making him totally invisible by the third missed ring.",
+    "twist": "He tries answering the fourth call to get his body back, but his invisible hand cannot activate the touch screen.",
+    "inspired_by_pattern": "Rule-of-three mechanics combined with high stakes force viewers to watch until the loop resolves.",
+    "added_at": "2026-12-30T13:45:35Z",
+    "used": false
+  },
+  {
+    "title": "The Mirror Stole Ten Years 🪞 #Shorts",
     "target_sec": 39,
-    "hook": "This camera films people who don't exist.",
-    "concept": "A boy uses his phone camera at a police station to find a missing person. Through the lens, the station is crowded with spirits, but the room is empty in real life.",
-    "twist": "He turns the camera on himself and realizes his own reflection isn't showing up on the screen.",
-    "inspired_by_pattern": "Horror-thriller element that uses a common prop for a sudden identity reveal.",
-    "added_at": "2026-12-30T05:12:17Z",
-    "used": true
+    "hook": "Don't look into the hallway mirror!",
+    "concept": "In the school hall, Jax glances at a mirror and instantly ages ten years while the person behind him gets younger. Desperate, he attempts two more mirror swaps with passing students to restore his youth.",
+    "twist": "He catches the reflection of an antique skeleton display, turning him into ancient dust instantly.",
+    "inspired_by_pattern": "Movie-explain format featuring fast transformations creates rapid visual pacing.",
+    "added_at": "2026-12-30T13:45:35Z",
+    "used": false
+  },
+  {
+    "title": "Repeating Words Transferred His Sentence 🚔 #Shorts",
+    "target_sec": 41,
+    "hook": "Don't repeat what the prisoner says!",
+    "concept": "At the police station, Jax mockingly repeats a convict's phrase word-for-word. Instantly, the convict's prison jumpsuit teleports onto Jax while the real criminal walks out free.",
+    "twist": "Jax tries tricking a nearby guard into repeating his words, but the guard wears earplugs and locks the cell.",
+    "inspired_by_pattern": "Instant karma twist within a 40-second window creates seamless looping potential.",
+    "added_at": "2026-12-30T13:45:35Z",
+    "used": false
+  },
+  {
+    "title": "Taking Photos Steals Your Oxygen 📸 #Shorts",
+    "target_sec": 37,
+    "hook": "This camera rewinds time at a price!",
+    "concept": "Leo uses a camera on the rooftop to rewind time by five seconds per flash, saving his friend from a fall. He takes two more photos to avoid guards, but each snap drains his oxygen bar down to five percent.",
+    "twist": "He takes one final photo to save his escape loot, rewinding back to before he picked up the camera.",
+    "inspired_by_pattern": "High-stakes time manipulation with visual meters keeps viewers locked until the climax.",
+    "added_at": "2026-12-30T13:45:35Z",
+    "used": false
   }
 ]
