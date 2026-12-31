@@ -200,66 +200,6 @@
     "used": true
   },
   {
-    "title": "This Machine Trades Your Best Memories 🥤 #Shorts",
-    "target_sec": 36,
-    "hook": "This soda machine takes memories as currency",
-    "concept": "A dark vending machine in the mall grants temporary super powers in exchange for core childhood memories. Jax trades his memory of his best friend to gain super strength and win a fight, then buys the 'Memory Reset' drink to undo it.",
-    "twist": "The reset drink wipes his memory of ever having a best friend, leaving him holding an empty soda can with no idea why he bought it.",
-    "inspired_by_pattern": "Exploits trade-off sci-fi dilemmas (like Squid Game/Death Note) paired with tragic loop endings.",
-    "added_at": "2026-12-29T01:32:24Z",
-    "used": false
-  },
-  {
-    "title": "The Floor Reveals Your Secrets 👣 #Shorts",
-    "target_sec": 42,
-    "hook": "In this town, footprints leave text.",
-    "concept": "Every step you take leaves a glowing text trail of your most recent thought on the floor. A student tries to walk through the school hall to their crush without revealing they are a spy.",
-    "twist": "He walks on his hands to hide the trail, but his palms reveal he's actually the principal's son.",
-    "inspired_by_pattern": "Uses the 'visualized internal state' trope to create high-tension social survival in a common location.",
-    "added_at": "2026-12-29T14:40:18Z",
-    "used": false
-  },
-  {
-    "title": "We All Live Inside Jars 🫙 #Shorts",
-    "target_sec": 40,
-    "hook": "My jar just started to crack.",
-    "concept": "The entire town lives in giant glass jars on a shelf. When a jar 'expires,' a giant hand reaches down to replace it. One boy finds a way to unscrew his lid.",
-    "twist": "He escapes the jar only to realize the entire room is just a larger jar in a cosmic pantry.",
-    "inspired_by_pattern": "Literalized environment pattern that creates a sense of scale-based horror and claustrophobia.",
-    "added_at": "2026-12-29T14:40:18Z",
-    "used": false
-  },
-  {
-    "title": "Life Only Has Three Slots 🎒 #Shorts",
-    "target_sec": 44,
-    "hook": "I picked up a soda, lost mom.",
-    "concept": "Humans have a physical 'inventory' limit of three items. If you pick up a fourth, the first thing you touched disappears forever. A boy at the mall accidentally grabs a flyer.",
-    "twist": "To bring his mom back, he has to 'delete' himself from his own inventory by holding three heavy weights.",
-    "inspired_by_pattern": "High-stakes survival rule involving resource management and tragic consequences.",
-    "added_at": "2026-12-29T14:40:18Z",
-    "used": false
-  },
-  {
-    "title": "The Rain Steals Your Memories 🌧️ #Shorts",
-    "target_sec": 38,
-    "hook": "One drop of rain, one memory gone.",
-    "concept": "In this city, the rain is 'Reset Water.' People wear umbrellas like armor. A thief steals a girl's umbrella during a storm to make her forget he robbed her.",
-    "twist": "The girl stands in the rain on purpose to forget the thief is actually her brother.",
-    "inspired_by_pattern": "Environmental threat pattern that uses a clever loophole/betrayal narrative.",
-    "added_at": "2026-12-29T14:40:18Z",
-    "used": false
-  },
-  {
-    "title": "Your Name Resets Every Hour 📛 #Shorts",
-    "target_sec": 39,
-    "hook": "If you forget your name, disappear.",
-    "concept": "Everyone wears a digital nametag that changes every 60 minutes. You must check into a 'Naming Station' at the police station or vanish. A glitch causes two people to get the same name.",
-    "twist": "The system can't delete both, so it merges them into one person with two heads.",
-    "inspired_by_pattern": "Identity-based sci-fi thriller logic similar to 'In Time' or 'Death Note'.",
-    "added_at": "2026-12-29T14:40:18Z",
-    "used": false
-  },
-  {
     "title": "One Blink Changes Your Location 👁️ #Shorts",
     "target_sec": 41,
     "hook": "I haven't closed my eyes today.",
@@ -497,6 +437,66 @@
     "twist": "She escapes to the park thinking she's safe, until her best friend runs up to give her a surprise hug from behind.",
     "inspired_by_pattern": "Proximity-based rules create constant visual tension and 'near-miss' moments.",
     "added_at": "2026-12-30T23:19:57Z",
+    "used": false
+  },
+  {
+    "title": "Your Temperature Decides Your Worth 🌡️ #Shorts",
+    "target_sec": 38,
+    "hook": "A cold body means immediate deletion!",
+    "concept": "In a cybernetic mall, citizens must maintain high body heat to keep their social credits valid. Leo wraps himself in heating pads to fake elite status, but the scanner alarms when his artificial temperature triggers a quarantine meltdown.",
+    "twist": "Enforcers throw him into a sub-zero cryo-cell to cool him down, dropping his balance to zero.",
+    "inspired_by_pattern": "Sci-fi physical rule where trying to cheat the system instantly causes the exact punishment feared.",
+    "added_at": "2026-12-31T05:16:54Z",
+    "used": false
+  },
+  {
+    "title": "Walking Backwards Rewinds Your Life ⏪ #Shorts",
+    "target_sec": 39,
+    "hook": "Stepping backwards reverses your physical age!",
+    "concept": "While fleeing guards across a police station rooftop, Tyler discovers reverse steps physically de-age his body by months per stride. He sprints backward down stairwells to escape pursuit, rapidly shrinking past handcuffs and laser barriers.",
+    "twist": "He backs out the front exit door only to rewind into an infant trapped inside the lobby stroller.",
+    "inspired_by_pattern": "Time-manipulation thriller hook that turns an escape mechanism into an irreversible trap.",
+    "added_at": "2026-12-31T05:16:54Z",
+    "used": false
+  },
+  {
+    "title": "Falling Asleep Teleports You Deeper 🛌 #Shorts",
+    "target_sec": 42,
+    "hook": "Close your eyes and wake up trapped!",
+    "concept": "In a subterranean detention school, students who drift to sleep are automatically warped one floor deeper beneath the earth. A tired student gulps down energy sodas to endure Level 50, but a bully knocks the can from his hands.",
+    "twist": "Passing out drops him directly into the forgotten warden command floor, granting him full security override.",
+    "inspired_by_pattern": "Squid Game-style rule escalation with an unexpected underdog victory loophole.",
+    "added_at": "2026-12-31T05:16:54Z",
+    "used": false
+  },
+  {
+    "title": "Unlocking Doors Spawns A Clone 👥 #Shorts",
+    "target_sec": 40,
+    "hook": "Every opened door creates an evil twin!",
+    "concept": "Trying to break out of an abandoned mall, Jax unlocks three security gates, unwittingly materializing three hostile duplicates bent on replacing him. Jax lures all three into a central glass revolving door and jams the latch.",
+    "twist": "The revolving door keeps spinning and replicating duplicates until the glass shatters outward.",
+    "inspired_by_pattern": "Classic survival horror multiplier mechanic where survival actions escalate the threat.",
+    "added_at": "2026-12-31T05:16:54Z",
+    "used": false
+  },
+  {
+    "title": "Moving During Thunder Is Illegal ⚡ #Shorts",
+    "target_sec": 37,
+    "hook": "Move when thunder strikes, get eliminated!",
+    "concept": "A dystopian city park enforces Red Light Green Light whenever storms hit, zapping anyone who twitches between lightning and thunder. A corrupt runner tries throwing a soda can at an innocent survivor to force a flinch.",
+    "twist": "The sudden wind gust blows the can straight back, forcing the thrower to flinch during the thunderclap.",
+    "inspired_by_pattern": "High-stakes environmental freeze rule driven by instant karmic retribution.",
+    "added_at": "2026-12-31T05:16:54Z",
+    "used": false
+  },
+  {
+    "title": "Pointing Fingers Teleports Your Target 👆 #Shorts",
+    "target_sec": 41,
+    "hook": "Pointing your finger banishes anyone instantly!",
+    "concept": "In a strict high school hall, students receive one single-use finger point that banishes an enemy to the outer void. An arrogant bully corners a newcomer to banish him forever, raising his finger in front of the entire cafeteria.",
+    "twist": "The student pulls up a hand mirror, reflecting the point directly back at the bully.",
+    "inspired_by_pattern": "Death Note-style instant-win weapon inverted by quick-thinking protagonist reflection.",
+    "added_at": "2026-12-31T05:16:54Z",
     "used": false
   }
 ]
