@@ -1,15 +1,5 @@
 [
   {
-    "title": "Stepping On Shadows Erases Your Identity 👤 #Shorts",
-    "target_sec": 39,
-    "hook": "Never step on another person's shadow!",
-    "concept": "Walking through the park, stepping on someone's shadow steals their current inventory item. Bacon Hair steps on a rich player's shadow to steal a cookie, then a cop's shadow to steal jail keys.",
-    "twist": "A stray dog steps on Bacon Hair's shadow, turning Bacon Hair into the dog's pet companion.",
-    "inspired_by_pattern": "Exploits high-stakes survival rules with a comedic physical karma dynamic.",
-    "added_at": "2026-12-21T04:16:32Z",
-    "used": true
-  },
-  {
     "title": "Your Volume Level Decides Your Fate 🔇 #Shorts",
     "target_sec": 38,
     "hook": "One scream and you lose everything.",
@@ -200,54 +190,14 @@
     "used": true
   },
   {
-    "title": "One Blink Changes Your Location 👁️ #Shorts",
+    "title": "Pointing Fingers Teleports Your Target 👆 #Shorts",
     "target_sec": 41,
-    "hook": "I haven't closed my eyes today.",
-    "concept": "Every time you blink, you teleport to a random location within 100 miles. A man is trapped on a narrow rooftop and is desperately trying to tape his eyes open.",
-    "twist": "He finally blinks and ends up in a jail cell, where the 'No Blinking' rule is enforced by bright spotlights.",
-    "inspired_by_pattern": "Physical anomaly/survival rule that forces the character into an endurance challenge.",
-    "added_at": "2026-12-29T14:40:18Z",
-    "used": false
-  },
-  {
-    "title": "This Town Lives In Giant Bubbles 🫧 #Shorts",
-    "target_sec": 38,
-    "hook": "In this town, your bubble size is your bank account!",
-    "concept": "Everyone walks around in protective glass bubbles. The protagonist has a tiny, cracking bubble while the Mayor has a mansion-sized one. When a 'needle storm' hits the school hall, the protagonist must find a way to upgrade.",
-    "twist": "He uses his last soda to lubricate the needle, causing it to bounce off him and pop the Mayor's massive bubble instead.",
-    "inspired_by_pattern": "Environmental survival rule based on social status/wealth.",
-    "added_at": "2026-12-29T23:11:25Z",
-    "used": false
-  },
-  {
-    "title": "His Mom Is An Invisible Giant 👩‍👦 #Shorts",
-    "target_sec": 42,
-    "hook": "Don't bully him, his mom is always watching!",
-    "concept": "A small kid is being cornered at the park by bullies. Every time they try to throw a punch, an invisible force-field blocks them. The camera pans up to show a massive, translucent mother figure towering over the city.",
-    "twist": "The bully tries to run, but the giant 'Mom' hand picks up the police station and places it right in front of him.",
-    "inspired_by_pattern": "Supernatural parental protection/ghost bodyguard trope.",
-    "added_at": "2026-12-29T23:11:25Z",
-    "used": false
-  },
-  {
-    "title": "Your Shoes Choose Your Direction 👟 #Shorts",
-    "target_sec": 40,
-    "hook": "In this world, your shoes decide where you walk!",
-    "concept": "A boy wants to go to the mall, but his 'Justice Sneakers' keep force-walking him toward the police station. He tries to fight the movement, but the shoes are stronger than his legs.",
-    "twist": "The shoes walk him into a jail cell and lock the door because he accidentally stepped on a 'No Walking' flower yesterday.",
-    "inspired_by_pattern": "Physics-defying rule-based world with ironic consequences.",
-    "added_at": "2026-12-29T23:11:25Z",
-    "used": false
-  },
-  {
-    "title": "The Sky Rains Deadly Diamonds 💎 #Shorts",
-    "target_sec": 44,
-    "hook": "In this city, the rain can kill you!",
-    "concept": "The weather forecast predicts a 'Diamond Shower.' While others hide in the mall, one man stays on the rooftop with a thick pizza box as a shield, hoping to get rich. The diamonds start falling like bullets.",
-    "twist": "He survives, but the 'diamonds' are actually frozen tears that melt into worthless water the moment he touches them.",
-    "inspired_by_pattern": "High-stakes weather anomaly and resource-greed tension.",
-    "added_at": "2026-12-29T23:11:25Z",
-    "used": false
+    "hook": "Pointing your finger banishes anyone instantly!",
+    "concept": "In a strict high school hall, students receive one single-use finger point that banishes an enemy to the outer void. An arrogant bully corners a newcomer to banish him forever, raising his finger in front of the entire cafeteria.",
+    "twist": "The student pulls up a hand mirror, reflecting the point directly back at the bully.",
+    "inspired_by_pattern": "Death Note-style instant-win weapon inverted by quick-thinking protagonist reflection.",
+    "added_at": "2026-12-31T05:16:54Z",
+    "used": true
   },
   {
     "title": "He Found The World's Pause Button ⏸️ #Shorts",
@@ -490,13 +440,63 @@
     "used": false
   },
   {
-    "title": "Pointing Fingers Teleports Your Target 👆 #Shorts",
-    "target_sec": 41,
-    "hook": "Pointing your finger banishes anyone instantly!",
-    "concept": "In a strict high school hall, students receive one single-use finger point that banishes an enemy to the outer void. An arrogant bully corners a newcomer to banish him forever, raising his finger in front of the entire cafeteria.",
-    "twist": "The student pulls up a hand mirror, reflecting the point directly back at the bully.",
-    "inspired_by_pattern": "Death Note-style instant-win weapon inverted by quick-thinking protagonist reflection.",
-    "added_at": "2026-12-31T05:16:54Z",
-    "used": true
+    "title": "Moving Faster Makes You Age 🏃‍♂️ #Shorts",
+    "target_sec": 42,
+    "hook": "In this world, running is actually suicide.",
+    "concept": "A city where a digital meter on your wrist increases your age the faster you move. A thief tries to sprint away with a stolen phone from the mall.",
+    "twist": "He escapes the police but realizes he is now an 80-year-old man who can't even hold the phone.",
+    "inspired_by_pattern": "Uses a physical 'Survival Rule' with a high-stakes visual countdown to create tension.",
+    "added_at": "2026-12-31T13:59:54Z",
+    "used": false
+  },
+  {
+    "title": "Touching Objects Costs Your Memories 🥤 #Shorts",
+    "target_sec": 38,
+    "hook": "Every item you touch erases one memory.",
+    "concept": "A student in a school hall must get to class without touching walls, lockers, or doors to keep his childhood memories. A bully pushes him into a vending machine.",
+    "twist": "The student forgets his own name, but the bully accidentally touches the student's 'Memory-Eraser' phone and forgets why he was mean.",
+    "inspired_by_pattern": "High-stakes trade-off involving emotional loss (memories) which triggers viewer empathy.",
+    "added_at": "2026-12-31T13:59:54Z",
+    "used": false
+  },
+  {
+    "title": "Stay Ten Feet From Everyone 📏 #Shorts",
+    "target_sec": 40,
+    "hook": "Getting close to people steals years.",
+    "concept": "A 'Social Distance' rule where being within 10 feet of someone drains both people's life spans. A man is trapped in a crowded mall elevator that stops working.",
+    "twist": "He panics and pushes everyone away to save himself, only to realize the 'Exit' button requires two people to press it at once.",
+    "inspired_by_pattern": "Classic 'Escape Room' tension combined with a survival proximity rule.",
+    "added_at": "2026-12-31T13:59:54Z",
+    "used": false
+  },
+  {
+    "title": "Being Kind Is A Crime 🚔 #Shorts",
+    "target_sec": 39,
+    "hook": "Helping this lady gets you arrested.",
+    "concept": "In a 'Zero-Rule' town where only selfishness is legal, a boy sees an old lady drop her cookies in the park. He struggles with the urge to help.",
+    "twist": "He helps her and is instantly jailed, but the 'old lady' turns out to be the undercover Chief of Police rewarding his bravery.",
+    "inspired_by_pattern": "Moral dilemma and 'Instant Karma' flip that subverts expectations.",
+    "added_at": "2026-12-31T13:59:54Z",
+    "used": false
+  },
+  {
+    "title": "This Locker Shows Your Death 🏫 #Shorts",
+    "target_sec": 44,
+    "hook": "Don't look inside locker number four.",
+    "concept": "A school legend says Locker 4 shows a photo of how you will disappear. A curious student opens it and sees a photo of himself holding a soda.",
+    "twist": "He refuses to drink soda all day, but trips and falls into a giant soda-vending machine being moved in the hall.",
+    "inspired_by_pattern": "Movie-recap 'Final Destination' style mystery with a clever loophole/fate twist.",
+    "added_at": "2026-12-31T13:59:54Z",
+    "used": false
+  },
+  {
+    "title": "This Soda Grants Dark Wishes 🥤 #Shorts",
+    "target_sec": 37,
+    "hook": "Drink this to swap your life.",
+    "concept": "A poor man finds a 'Golden Soda' in the trash that lets him swap lives with the richest person he sees. He targets a billionaire in a limo.",
+    "twist": "He drinks it and becomes the billionaire, but realizes he is now inside a jail cell because the billionaire was just arrested for life.",
+    "inspired_by_pattern": "The 'Monkey's Paw' ironic wish pattern that drives high engagement.",
+    "added_at": "2026-12-31T13:59:54Z",
+    "used": false
   }
 ]
