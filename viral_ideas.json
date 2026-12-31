@@ -1,25 +1,5 @@
 [
   {
-    "title": "Your Volume Level Decides Your Fate 🔇 #Shorts",
-    "target_sec": 38,
-    "hook": "One scream and you lose everything.",
-    "concept": "Every citizen has a floating volume bar. If you exceed 60 decibels, the 'Silence Police' delete your inventory. A bully tries to prank a quiet student with a jump-scare.",
-    "twist": "The student is wearing noise-canceling headphones, but the bully screams in terror at his own reflection, getting himself arrested.",
-    "inspired_by_pattern": "A Quiet Place inspired survival mechanic that utilizes the 'instant karma' trope.",
-    "added_at": "2026-12-22T00:10:36Z",
-    "used": true
-  },
-  {
-    "title": "The Most Hated Person Disappears 🗳️ #Shorts",
-    "target_sec": 39,
-    "hook": "Every hour, the town votes someone out.",
-    "concept": "A 'Social Credit' score floats above everyone's head. The person with the lowest score at midnight is deleted. Arthur spends his last dollar buying 'Likes' for himself.",
-    "twist": "He wins the 'Most Liked' award, only to find out the 'Deleted' people were actually sent to a luxury resort, and the 'Liked' must stay in the dystopia.",
-    "inspired_by_pattern": "Black Mirror style societal rule that relies on a clever loophole/betrayal ending.",
-    "added_at": "2026-12-22T00:10:36Z",
-    "used": true
-  },
-  {
     "title": "Your Heartbeat Controls The City 💓 #Shorts",
     "target_sec": 38,
     "hook": "Keep your pulse below eighty or explode.",
@@ -200,26 +180,6 @@
     "used": true
   },
   {
-    "title": "He Found The World's Pause Button ⏸️ #Shorts",
-    "target_sec": 37,
-    "hook": "This remote control can stop time!",
-    "concept": "A student finds a TV remote in the school hall that actually pauses people. He pauses the teacher to change his grade on the homework. He feels unstoppable until he sees a police officer walking toward him while everyone else is frozen.",
-    "twist": "The officer holds up a 'Play' button remote and tells him his subscription to time has expired.",
-    "inspired_by_pattern": "Sci-fi gadget loophole with an instant authority reversal.",
-    "added_at": "2026-12-29T23:11:25Z",
-    "used": false
-  },
-  {
-    "title": "Your Age Changes Every Step 👣 #Shorts",
-    "target_sec": 41,
-    "hook": "Every step you take makes you one year older!",
-    "concept": "In this town, people move as little as possible to stay young. A bully chases a kid across the park; the bully runs and rapidly transforms into an old man with a cane. The kid survives by using a skateboard.",
-    "twist": "The kid reaches the mall but realizes the skateboard wheels counted as steps, turning him into a baby who can't reach the door handle.",
-    "inspired_by_pattern": "Survival rule involving physical transformation and clever loopholes.",
-    "added_at": "2026-12-29T23:11:25Z",
-    "used": false
-  },
-  {
     "title": "Your Clothes Reveal Your Secret Crimes 👕 #Shorts",
     "target_sec": 42,
     "hook": "Your shirt turns red if you've stolen.",
@@ -238,16 +198,6 @@
     "inspired_by_pattern": "Classic sci-fi 'what if' scenario with a high-stakes survival failure.",
     "added_at": "2026-12-30T05:12:17Z",
     "used": true
-  },
-  {
-    "title": "Every Step Makes Him Richer 🪙 #Shorts",
-    "target_sec": 40,
-    "hook": "Walking earns money, but running kills you.",
-    "concept": "A man walks slowly through the mall, earning $100 per step. He becomes obsessed, walking for days without sleep. He sees a limited-edition item and starts to jog toward it.",
-    "twist": "His legs turn into solid gold, making him too heavy to ever move again.",
-    "inspired_by_pattern": "Greed-based karma that utilizes physical transformation.",
-    "added_at": "2026-12-30T05:12:17Z",
-    "used": false
   },
   {
     "title": "The Town With No Night Time ☀️ #Shorts",
@@ -497,6 +447,56 @@
     "twist": "He drinks it and becomes the billionaire, but realizes he is now inside a jail cell because the billionaire was just arrested for life.",
     "inspired_by_pattern": "The 'Monkey's Paw' ironic wish pattern that drives high engagement.",
     "added_at": "2026-12-31T13:59:54Z",
+    "used": false
+  },
+  {
+    "title": "His Steps Triggered Hidden Landmines 💣 #Shorts",
+    "target_sec": 40,
+    "hook": "Every step you take arms a bomb!",
+    "concept": "A trapped student on the school rooftop realizes the red tiles click underfoot whenever his pedometer ticks up. He must reach the fire exit door in under 20 steps before the entire roof detonates.",
+    "twist": "He leaps onto the safe platform only to land on the detonator remote dropped by the principal.",
+    "inspired_by_pattern": "Predatory tension and countdown survival mechanics inspired by high-stakes escape thrillers.",
+    "added_at": "2026-12-31T23:14:39Z",
+    "used": false
+  },
+  {
+    "title": "The Water Level Rises Every Minute 🌊 #Shorts",
+    "target_sec": 38,
+    "hook": "This locked mall is filling with water!",
+    "concept": "Two rivals trapped inside an abandoned shopping mall watch the glass doors lock as floodwater rushes to their knees. To unlock the upper catwalk, one person must surrender their oxygen tank to the terminal.",
+    "twist": "The survivor climbs to the top only to discover the ceiling hatch opens back into the deep end.",
+    "inspired_by_pattern": "Escalating environmental survival clock paired with selfish betrayal.",
+    "added_at": "2026-12-31T23:14:39Z",
+    "used": false
+  },
+  {
+    "title": "Dropping Your Phone Traps You Forever 📱 #Shorts",
+    "target_sec": 39,
+    "hook": "Never let your phone hit the floor!",
+    "concept": "In a curfew-enforced police station, any citizen whose phone touches the ground gets instantly locked in solitary confinement. A corrupt officer bumps a boy's arm to make him fumble his device mid-interrogation.",
+    "twist": "The boy kicks his falling phone directly into the officer's pocket, triggering the automatic cell lock on the cop instead.",
+    "inspired_by_pattern": "Sudden physical peril turned into an instant karma loophole.",
+    "added_at": "2026-12-31T23:14:39Z",
+    "used": false
+  },
+  {
+    "title": "Sharing Food Steals Your Life Span 🍕 #Shorts",
+    "target_sec": 42,
+    "hook": "Eating his slice steals your years!",
+    "concept": "A hungry runaway trades his last pizza slice in the dark park to a starving stranger, only to watch his own hair turn gray as the stranger grows younger. He desperately chases the stranger to steal the final crust back.",
+    "twist": "He snatches and bites the final crust, not realizing it belonged to an ancient ghost whose curse now consumes him.",
+    "inspired_by_pattern": "Sci-fi trade mechanic with high physiological stakes and ironic consequence.",
+    "added_at": "2026-12-31T23:14:39Z",
+    "used": false
+  },
+  {
+    "title": "The Hallway Shortens With Every Lie 🚪 #Shorts",
+    "target_sec": 41,
+    "hook": "Tell one lie and walls crush you!",
+    "concept": "Trapped in an eerie school hallway, two suspects must answer automated security questions to stop the walls from closing in. When one lies about stealing the master key, the corridor shrinks by half, crushing their escape route.",
+    "twist": "He confesses the truth to reverse the walls, but admitting guilt triggers the automated jail cage beneath his feet.",
+    "inspired_by_pattern": "Claustrophobic movie-recap tension where survival requires dangerous honesty.",
+    "added_at": "2026-12-31T23:14:39Z",
     "used": false
   }
 ]
