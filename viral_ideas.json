@@ -1,15 +1,5 @@
 [
   {
-    "title": "In This Town Trash Equals Cash 💸 #Shorts",
-    "target_sec": 40,
-    "hook": "Throwing away trash instantly generates pure cash!",
-    "concept": "Finn tosses a empty soda can in the park bin and watches a stack of cash pop out out of thin air. Driven by greed, he buys out entire store displays in the mall just to throw away wrappers for continuous payouts.",
-    "twist": "In his frenzy, he throws away his completed homework bag, accidentally deleting his entire high school diploma.",
-    "inspired_by_pattern": "Exploits an instant gratification curse trope optimized for a 40s pacing curve.",
-    "added_at": "2026-12-23T04:58:45Z",
-    "used": true
-  },
-  {
     "title": "Your Footsteps Create Instant Trapdoors 🕳️ #Shorts",
     "target_sec": 44,
     "hook": "Taking ten steps in place spawns trapdoors!",
@@ -200,36 +190,6 @@
     "used": true
   },
   {
-    "title": "Blinking Teleports You To Danger 👁️ #Shorts",
-    "target_sec": 44,
-    "hook": "He hasn't blinked in three days.",
-    "concept": "A prisoner in jail discovers that every blink teleports him to a random dangerous location. He blinks and ends up on a rooftop, then blinks again into a police_station interrogation room.",
-    "twist": "He tries to stay awake with soda, but eventually sneezes, causing him to blink rapidly and teleport directly into a locked vault.",
-    "inspired_by_pattern": "The 'Involuntary Action' rule creates a relatable yet terrifying survival scenario.",
-    "added_at": "2026-12-30T23:19:57Z",
-    "used": false
-  },
-  {
-    "title": "Forgetting Your Name Means Death 📛 #Shorts",
-    "target_sec": 37,
-    "hook": "He forgot his name in class.",
-    "concept": "At the school_hall, students must scan their ID every hour or vanish. A student loses his ID while eating a cookie and realizes he can't remember who he is because the town's 'Memory Tax' just hit.",
-    "twist": "He finds a camera with a video of himself saying his name, but the battery dies exactly one second before he says it.",
-    "inspired_by_pattern": "Memory-loss tropes combined with ticking clocks (high-stakes survival).",
-    "added_at": "2026-12-30T23:19:57Z",
-    "used": false
-  },
-  {
-    "title": "Stay Five Feet Apart Always 📏 #Shorts",
-    "target_sec": 41,
-    "hook": "Touching anyone makes you both vanish.",
-    "concept": "A girl in a crowded mall must navigate the halls without touching a single person, or they both get deleted. She uses a pizza_slice box to keep distance, but a group of kids starts playing tag near her.",
-    "twist": "She escapes to the park thinking she's safe, until her best friend runs up to give her a surprise hug from behind.",
-    "inspired_by_pattern": "Proximity-based rules create constant visual tension and 'near-miss' moments.",
-    "added_at": "2026-12-30T23:19:57Z",
-    "used": false
-  },
-  {
     "title": "Your Temperature Decides Your Worth 🌡️ #Shorts",
     "target_sec": 38,
     "hook": "A cold body means immediate deletion!",
@@ -238,26 +198,6 @@
     "inspired_by_pattern": "Sci-fi physical rule where trying to cheat the system instantly causes the exact punishment feared.",
     "added_at": "2026-12-31T05:16:54Z",
     "used": true
-  },
-  {
-    "title": "Walking Backwards Rewinds Your Life ⏪ #Shorts",
-    "target_sec": 39,
-    "hook": "Stepping backwards reverses your physical age!",
-    "concept": "While fleeing guards across a police station rooftop, Tyler discovers reverse steps physically de-age his body by months per stride. He sprints backward down stairwells to escape pursuit, rapidly shrinking past handcuffs and laser barriers.",
-    "twist": "He backs out the front exit door only to rewind into an infant trapped inside the lobby stroller.",
-    "inspired_by_pattern": "Time-manipulation thriller hook that turns an escape mechanism into an irreversible trap.",
-    "added_at": "2026-12-31T05:16:54Z",
-    "used": false
-  },
-  {
-    "title": "Falling Asleep Teleports You Deeper 🛌 #Shorts",
-    "target_sec": 42,
-    "hook": "Close your eyes and wake up trapped!",
-    "concept": "In a subterranean detention school, students who drift to sleep are automatically warped one floor deeper beneath the earth. A tired student gulps down energy sodas to endure Level 50, but a bully knocks the can from his hands.",
-    "twist": "Passing out drops him directly into the forgotten warden command floor, granting him full security override.",
-    "inspired_by_pattern": "Squid Game-style rule escalation with an unexpected underdog victory loophole.",
-    "added_at": "2026-12-31T05:16:54Z",
-    "used": false
   },
   {
     "title": "Unlocking Doors Spawns A Clone 👥 #Shorts",
@@ -497,6 +437,66 @@
     "twist": "She claims she's 'not scared,' which is a lie so big the circle snaps shut and she turns into a hand prop cookie.",
     "inspired_by_pattern": "Social status and 'truth-telling' mechanics that mirror popular survival dramas.",
     "added_at": "2027-01-01T14:38:16Z",
+    "used": false
+  },
+  {
+    "title": "Your Reflection Is Planning An Escape 🪞 #Shorts",
+    "target_sec": 38,
+    "hook": "Never look directly into a school mirror!",
+    "concept": "Alex catches his school bathroom reflection moving out of sync and grinning. The reflection reaches through the glass and pulls Alex into the dark mirror dimension while stepping out to replace him in real life.",
+    "twist": "The imposter Alex turns to the camera and warns the viewer not to stare at their phone screen.",
+    "inspired_by_pattern": "Uses sci-fi horror tension and sudden identity theft to create an irresistible visual loop.",
+    "added_at": "2027-01-01T23:18:11Z",
+    "used": false
+  },
+  {
+    "title": "Buying Items Costs Your Remaining Years 🏷️ #Shorts",
+    "target_sec": 42,
+    "hook": "This store takes years instead of cash!",
+    "concept": "In a futuristic mall, price tags charge human life span instead of money. Leo buys a glowing soda for 5 years and ages instantly, then buys a golden cookie to fix it, draining his remaining lifetime down to 10 seconds.",
+    "twist": "He snatches a baby's pacifier to steal time back, only to discover the pacifier carried a negative 80-year debt.",
+    "inspired_by_pattern": "High-stakes resource management paired with rapid escalation and extreme physical consequences.",
+    "added_at": "2027-01-01T23:18:11Z",
+    "used": false
+  },
+  {
+    "title": "This Elevator Drops With Every Lie 🛗 #Shorts",
+    "target_sec": 40,
+    "hook": "One single lie drops this elevator!",
+    "concept": "Two students board a police station elevator equipped with a glowing lie detector screen. When Ben lies about stealing the exam answer key, the cables snap and drop them 5 floors toward a pit.",
+    "twist": "To stop the fall, Ben screams his most humiliating secret, which opens the elevator doors directly inside the principal's office.",
+    "inspired_by_pattern": "Confession-under-pressure survival scenario with high dramatic payoff and comedic karma.",
+    "added_at": "2027-01-01T23:18:11Z",
+    "used": false
+  },
+  {
+    "title": "Sleeping In Class Skips Your Life ⏰ #Shorts",
+    "target_sec": 39,
+    "hook": "Do not fall asleep during class!",
+    "concept": "Tim rests his head on his desk for a quick nap, but wakes up to find 20 years have passed and the school is abandoned. Panicked, he sleeps again to reverse time, waking up in a dystopian future ruled by robot teachers.",
+    "twist": "The morning bell rings loud, snapping him back to 8:00 AM right as his teacher hands out the test.",
+    "inspired_by_pattern": "Time-skipping concept inspired by sci-fi thrillers with rapid environmental transformation.",
+    "added_at": "2027-01-01T23:18:11Z",
+    "used": false
+  },
+  {
+    "title": "Your Phone Battery Controls Your Speed 🔋 #Shorts",
+    "target_sec": 41,
+    "hook": "Your phone battery is your real speed!",
+    "concept": "At 100% phone battery, Max sprint-runs faster than supercars through the park, but at 3% battery he gets slowed down to ultra slow-motion while chasing a thief. He plugs into a street charger, supercharging his battery to 200% and launching him into the sky.",
+    "twist": "His battery instantly overheats to 0%, freezing him motionless mid-air right above the police station.",
+    "inspired_by_pattern": "Stat-based real-world mechanic combined with high-speed chase visual humor.",
+    "added_at": "2027-01-01T23:18:11Z",
+    "used": false
+  },
+  {
+    "title": "This Camera Filter Shows Real Monsters 📸 #Shorts",
+    "target_sec": 37,
+    "hook": "This camera filter sees hidden monsters!",
+    "concept": "Mia uses her phone camera filter in the park and discovers her classmates are disguised alien monsters. When she turns the camera toward the friendly police officer behind her, the screen reveals a giant mechanical final boss.",
+    "twist": "She snaps a photo that traps the monster inside her phone gallery as her new unchangeable lock screen.",
+    "inspired_by_pattern": "Hidden-reality mystery plot paired with instant prop-based resolution.",
+    "added_at": "2027-01-01T23:18:11Z",
     "used": false
   }
 ]
