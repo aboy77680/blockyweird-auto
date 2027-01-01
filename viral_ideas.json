@@ -200,66 +200,6 @@
     "used": true
   },
   {
-    "title": "The Town With No Night Time ☀️ #Shorts",
-    "target_sec": 44,
-    "hook": "The sun hasn't set in fifty years.",
-    "concept": "In a town where it is always noon, everyone is perpetually exhausted. A boy finds a 'Light Switch' hidden behind a vending machine in the park. He decides to flip it for one minute of sleep.",
-    "twist": "The 'sun' turns off, revealing they are all living inside a giant, abandoned experimental dome.",
-    "inspired_by_pattern": "Mystery-box reveal that changes the viewer's perspective of the world.",
-    "added_at": "2026-12-30T05:12:17Z",
-    "used": false
-  },
-  {
-    "title": "The School Where No One Sees 🕶️ #Shorts",
-    "target_sec": 36,
-    "hook": "In this school, everyone must wear blindfolds.",
-    "concept": "A student sneaks a peek and realizes the teachers are actually robots. He tries to tell his friends, but they think he’s gone 'glitch-crazy' for breaking the rule.",
-    "twist": "The 'blindfolds' were actually the only thing keeping the robots from seeing the students as threats.",
-    "inspired_by_pattern": "A 'Quiet Place' style sensory restriction with a mechanical twist.",
-    "added_at": "2026-12-30T05:12:17Z",
-    "used": false
-  },
-  {
-    "title": "The Square Rule Erases Your Life 🔲 #Shorts",
-    "target_sec": 40,
-    "hook": "Step inside the wrong square and die!",
-    "concept": "Finn enters a room where floor tiles change color every five seconds; green grants cash while red drains remaining lifespan. He takes three rapid steps to cross, but the exit tile turns deep red right under his feet.",
-    "twist": "He throws his shoes to trigger the exit sensor, but the vault door demands bare feet on the red tile to unlock.",
-    "inspired_by_pattern": "Sci-fi survival rules combined with physical stakes drive high watch-time and intense curiosity.",
-    "added_at": "2026-12-30T13:45:35Z",
-    "used": false
-  },
-  {
-    "title": "His Shadow Stole The Vault 👤 #Shorts",
-    "target_sec": 38,
-    "hook": "Your shadow is moving without you!",
-    "concept": "Leo notices his own shadow moving independently to steal a security keycard inside the police station. As his rogue shadow loots the town vault, Leo's wanted level rapidly escalates from one to three stars.",
-    "twist": "Leo handcuffs himself to a street post to prove innocence, but his shadow steals the key and locks him in jail.",
-    "inspired_by_pattern": "High-concept mystery thrillers with visual escalations trigger fast viewer retention.",
-    "added_at": "2026-12-30T13:45:35Z",
-    "used": false
-  },
-  {
-    "title": "Declining Calls Makes You Invisible 📱 #Shorts",
-    "target_sec": 42,
-    "hook": "Never decline an unknown caller!",
-    "concept": "Jax ignores three consecutive incoming calls while walking through the mall. With each decline, a piece of his body vanishes, making him totally invisible by the third missed ring.",
-    "twist": "He tries answering the fourth call to get his body back, but his invisible hand cannot activate the touch screen.",
-    "inspired_by_pattern": "Rule-of-three mechanics combined with high stakes force viewers to watch until the loop resolves.",
-    "added_at": "2026-12-30T13:45:35Z",
-    "used": false
-  },
-  {
-    "title": "The Mirror Stole Ten Years 🪞 #Shorts",
-    "target_sec": 39,
-    "hook": "Don't look into the hallway mirror!",
-    "concept": "In the school hall, Jax glances at a mirror and instantly ages ten years while the person behind him gets younger. Desperate, he attempts two more mirror swaps with passing students to restore his youth.",
-    "twist": "He catches the reflection of an antique skeleton display, turning him into ancient dust instantly.",
-    "inspired_by_pattern": "Movie-explain format featuring fast transformations creates rapid visual pacing.",
-    "added_at": "2026-12-30T13:45:35Z",
-    "used": false
-  },
-  {
     "title": "Repeating Words Transferred His Sentence 🚔 #Shorts",
     "target_sec": 41,
     "hook": "Don't repeat what the prisoner says!",
@@ -497,6 +437,66 @@
     "twist": "He confesses the truth to reverse the walls, but admitting guilt triggers the automated jail cage beneath his feet.",
     "inspired_by_pattern": "Claustrophobic movie-recap tension where survival requires dangerous honesty.",
     "added_at": "2026-12-31T23:14:39Z",
+    "used": false
+  },
+  {
+    "title": "Your Wifi Signal Controls Your Life 📶 #Shorts",
+    "target_sec": 38,
+    "hook": "Disconnecting from city wifi deletes you instantly.",
+    "concept": "Leo stays close to the central hub, but a bully steals his router device, dropping Leo's signal bars down to one. Desperate, Leo hacks into the police station's mega-router right as his final bar flashes red.",
+    "twist": "The police router auto-assigns Leo as chief officer, forcing the bully into instant quarantine.",
+    "inspired_by_pattern": "High-stakes tech survival rule mixed with power reversal creates intense retention.",
+    "added_at": "2027-01-01T05:39:18Z",
+    "used": false
+  },
+  {
+    "title": "The Floor Eats Whoever Stands Still 🕳️ #Shorts",
+    "target_sec": 42,
+    "hook": "Stopping your feet for three seconds melts floor.",
+    "concept": "Students in the school hall must sprint endlessly while carrying heavy homework. When a greedy bully trips Leo to take his spot on the treadmill desk, the floor beneath them both begins to liquefy into black goo.",
+    "twist": "Leo uses a pizza box as a hoverboard while the bully sinks into detention level zero.",
+    "inspired_by_pattern": "Physical floor-is-lava visual tension combined with revenge karma.",
+    "added_at": "2027-01-01T05:39:18Z",
+    "used": false
+  },
+  {
+    "title": "Your Bank Balance Is Your Height 📏 #Shorts",
+    "target_sec": 40,
+    "hook": "Spending one coin makes you shrink one inch.",
+    "concept": "A giant 10-foot rich guy dominates the mall buying everything in sight. When a glitch on his phone repeatedly buys 500 sodas per second, he shrinks down to the size of a bug under his rival's shoe.",
+    "twist": "The tiny rich guy has to hire a stray hamster as his personal bodyguard.",
+    "inspired_by_pattern": "Visual scaling gimmick paired with comedic financial downfall.",
+    "added_at": "2027-01-01T05:39:18Z",
+    "used": false
+  },
+  {
+    "title": "Whistling Summons The Shadow Police 👮 #Shorts",
+    "target_sec": 44,
+    "hook": "Making any musical sound brings shadow agents.",
+    "concept": "In a town where music is strictly illegal, an innocent kid accidentally squeaks his sneakers in the school hallway. As shadow officers wall-clip out of the lockers, he tricks the principal into stepping on a squeaky toy.",
+    "twist": "The shadow police arrest the principal and drop a gold record reward for the kid.",
+    "inspired_by_pattern": "Sensory restriction horror-comedy with a clever scapegoat twist.",
+    "added_at": "2027-01-01T05:39:18Z",
+    "used": false
+  },
+  {
+    "title": "Stepping On Shadows Steals Their Power 👤 #Shorts",
+    "target_sec": 36,
+    "hook": "Treading on a shadow steals their current outfit.",
+    "concept": "A weak bacon hair stays under streetlights to hide his shadow, but a flexer uses a tactical flashlight to stretch his shadow across the rooftop. The bacon hair reflects the light back, casting the flexer's shadow onto a garbage truck.",
+    "twist": "The trash truck instantly absorbs the flexer's diamond suit and turns him into a trash can.",
+    "inspired_by_pattern": "Clever use of simple lighting mechanics to achieve instant dynamic karma.",
+    "added_at": "2027-01-01T05:39:18Z",
+    "used": false
+  },
+  {
+    "title": "The Last One To Laugh Dies 😂 #Shorts",
+    "target_sec": 41,
+    "hook": "A dark curse forces everyone to stay serious.",
+    "concept": "In a crowded jail courtyard, a mysterious clown unleashes hilarious slapstick traps while anyone who smiles gets vaporized. A tough guard bites his own tongue to suppress a laugh, but a prisoner puts on a silly chicken hat.",
+    "twist": "The guard bursts out laughing at the hat and teleports himself straight into the clown cell.",
+    "inspired_by_pattern": "High tension try-not-to-laugh challenge formatted into a high-stakes survival mini-movie.",
+    "added_at": "2027-01-01T05:39:18Z",
     "used": false
   }
 ]
