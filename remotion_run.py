@@ -377,8 +377,18 @@ def compile_story_py(spec, dst_path, director_plan=None):
         else:
             x_min, x_max, max_actors = -6.0, 6.0, 3
 
+        def _cast_scale(cid):
+            e = cast.get(cid)
+            try:
+                return float(e.get("scale", 1.0)) if isinstance(e, dict) else 1.0
+            except Exception:
+                return 1.0
+
+        def _min_gap(a_id, b_id):
+            return max(5.0, 4.5 * (_cast_scale(a_id) + _cast_scale(b_id)) / 2.0 + 0.5)
+
         actors_clean = []
-        used_xs = []
+        raw_walk_targets = {}
         for ai, ac in enumerate((sc.get("actors") or [])[:max_actors]):
             if not isinstance(ac, dict):
                 continue
@@ -388,19 +398,15 @@ def compile_story_py(spec, dst_path, director_plan=None):
             if any(x["id"] == aid for x in actors_clean):
                 continue
             if loc == "classroom" and max_actors == 2:
-                x = -2.5 if ai == 0 else 2.5
+                x = -2.5 if len(actors_clean) == 0 else 2.5
             elif loc in ("street", "crossroads") and max_actors == 2:
-                x = -6.2 if ai == 0 else -0.8
+                x = -6.2 if len(actors_clean) == 0 else -0.8
             else:
                 try:
-                    x = float(ac.get("x", -5.0 + ai * 5.0))
+                    x = float(ac.get("x", -5.0 + len(actors_clean) * 5.0))
                 except Exception:
-                    x = -5.0 + ai * 5.0
+                    x = -5.0 + len(actors_clean) * 5.0
                 x = max(x_min, min(x_max, x))
-                for ux in used_xs:
-                    if abs(x - ux) < 5.0:
-                        x = ux + 5.0 if ux + 5.0 <= x_max else ux - 5.0
-            used_xs.append(round(x, 2))
             try:
                 z = max(-1.5, min(2.5, float(ac.get("z", 0.0))))
             except Exception:
@@ -410,12 +416,9 @@ def compile_story_py(spec, dst_path, director_plan=None):
             prop = ac.get("prop") if ac.get("prop") in VALID_PROPS else None
             if prop == "none":
                 prop = None
-            walk_to_x = None
             if ac.get("walk_to_x") is not None:
                 try:
-                    wx = max(x_min, min(x_max, float(ac["walk_to_x"])))
-                    if all(abs(wx - ox) >= 4.6 for ox in used_xs[:-1]):
-                        walk_to_x = round(wx, 2)
+                    raw_walk_targets[aid] = max(x_min, min(x_max, float(ac["walk_to_x"])))
                 except Exception:
                     pass
             actors_clean.append({
@@ -425,8 +428,62 @@ def compile_story_py(spec, dst_path, director_plan=None):
                 "anim": anim,
                 "expr": expr,
                 "prop": prop,
-                "walk_to_x": walk_to_x,
+                "walk_to_x": None,
             })
+
+        # Guaranteed collision-free left-to-right spacing pass (fixes 3-actor bounce-back to 0.00 apart
+        # and accounts for character scale > 1.0)
+        if len(actors_clean) >= 2:
+            order = sorted(range(len(actors_clean)), key=lambda idx: (actors_clean[idx]["x"], idx))
+            xs = [actors_clean[order[0]]["x"]]
+            for k in range(1, len(order)):
+                prev_id = actors_clean[order[k - 1]]["id"]
+                cur_id = actors_clean[order[k]]["id"]
+                gap = _min_gap(prev_id, cur_id)
+                xs.append(max(actors_clean[order[k]]["x"], xs[-1] + gap))
+            span = xs[-1] - xs[0]
+            avail = x_max - x_min
+            if span <= avail:
+                # Shift minimally to stay within [x_min, x_max]
+                if xs[0] < x_min:
+                    shift = x_min - xs[0]
+                    xs = [v + shift for v in xs]
+                if xs[-1] > x_max:
+                    shift = xs[-1] - x_max
+                    xs = [v - shift for v in xs]
+                # If shifting left still clipped left bound, center symmetrically
+                if xs[0] < x_min:
+                    center = 0.5 * (x_min + x_max)
+                    mid = 0.5 * (xs[0] + xs[-1])
+                    xs = [v + (center - mid) for v in xs]
+            else:
+                # Characters are too wide/scaled for location bounds; center symmetrically to prevent overlap
+                center = 0.5 * (x_min + x_max)
+                mid = 0.5 * (xs[0] + xs[-1])
+                xs = [v + (center - mid) for v in xs]
+            for pos_idx, orig_idx in enumerate(order):
+                actors_clean[orig_idx]["x"] = round(xs[pos_idx], 2)
+
+        # Validate walk_to_x only if the entire horizontal walk interval stays >= min_gap from all others
+        for i_a, ac_a in enumerate(actors_clean):
+            aid = ac_a["id"]
+            if aid not in raw_walk_targets:
+                continue
+            wx = raw_walk_targets[aid]
+            lo_a, hi_a = min(ac_a["x"], wx), max(ac_a["x"], wx)
+            safe = True
+            for i_b, ac_b in enumerate(actors_clean):
+                if i_a == i_b:
+                    continue
+                bx = ac_b["x"]
+                b_wx = ac_b["walk_to_x"] if ac_b["walk_to_x"] is not None else bx
+                lo_b, hi_b = min(bx, b_wx), max(bx, b_wx)
+                gap_need = _min_gap(aid, ac_b["id"])
+                if hi_a + gap_need > lo_b and hi_b + gap_need > lo_a:
+                    safe = False
+                    break
+            if safe:
+                ac_a["walk_to_x"] = round(wx, 2)
         sfx_list = [s for s in (sc.get("sfx") or []) if s in VALID_SFX][:2]
         board_text = None
         if loc == "classroom" and isinstance(sc.get("boardText"), list):
