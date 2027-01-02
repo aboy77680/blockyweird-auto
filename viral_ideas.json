@@ -200,66 +200,6 @@
     "used": true
   },
   {
-    "title": "Unlocking Doors Spawns A Clone 👥 #Shorts",
-    "target_sec": 40,
-    "hook": "Every opened door creates an evil twin!",
-    "concept": "Trying to break out of an abandoned mall, Jax unlocks three security gates, unwittingly materializing three hostile duplicates bent on replacing him. Jax lures all three into a central glass revolving door and jams the latch.",
-    "twist": "The revolving door keeps spinning and replicating duplicates until the glass shatters outward.",
-    "inspired_by_pattern": "Classic survival horror multiplier mechanic where survival actions escalate the threat.",
-    "added_at": "2026-12-31T05:16:54Z",
-    "used": false
-  },
-  {
-    "title": "Moving During Thunder Is Illegal ⚡ #Shorts",
-    "target_sec": 37,
-    "hook": "Move when thunder strikes, get eliminated!",
-    "concept": "A dystopian city park enforces Red Light Green Light whenever storms hit, zapping anyone who twitches between lightning and thunder. A corrupt runner tries throwing a soda can at an innocent survivor to force a flinch.",
-    "twist": "The sudden wind gust blows the can straight back, forcing the thrower to flinch during the thunderclap.",
-    "inspired_by_pattern": "High-stakes environmental freeze rule driven by instant karmic retribution.",
-    "added_at": "2026-12-31T05:16:54Z",
-    "used": false
-  },
-  {
-    "title": "Moving Faster Makes You Age 🏃‍♂️ #Shorts",
-    "target_sec": 42,
-    "hook": "In this world, running is actually suicide.",
-    "concept": "A city where a digital meter on your wrist increases your age the faster you move. A thief tries to sprint away with a stolen phone from the mall.",
-    "twist": "He escapes the police but realizes he is now an 80-year-old man who can't even hold the phone.",
-    "inspired_by_pattern": "Uses a physical 'Survival Rule' with a high-stakes visual countdown to create tension.",
-    "added_at": "2026-12-31T13:59:54Z",
-    "used": false
-  },
-  {
-    "title": "Touching Objects Costs Your Memories 🥤 #Shorts",
-    "target_sec": 38,
-    "hook": "Every item you touch erases one memory.",
-    "concept": "A student in a school hall must get to class without touching walls, lockers, or doors to keep his childhood memories. A bully pushes him into a vending machine.",
-    "twist": "The student forgets his own name, but the bully accidentally touches the student's 'Memory-Eraser' phone and forgets why he was mean.",
-    "inspired_by_pattern": "High-stakes trade-off involving emotional loss (memories) which triggers viewer empathy.",
-    "added_at": "2026-12-31T13:59:54Z",
-    "used": false
-  },
-  {
-    "title": "Stay Ten Feet From Everyone 📏 #Shorts",
-    "target_sec": 40,
-    "hook": "Getting close to people steals years.",
-    "concept": "A 'Social Distance' rule where being within 10 feet of someone drains both people's life spans. A man is trapped in a crowded mall elevator that stops working.",
-    "twist": "He panics and pushes everyone away to save himself, only to realize the 'Exit' button requires two people to press it at once.",
-    "inspired_by_pattern": "Classic 'Escape Room' tension combined with a survival proximity rule.",
-    "added_at": "2026-12-31T13:59:54Z",
-    "used": false
-  },
-  {
-    "title": "Being Kind Is A Crime 🚔 #Shorts",
-    "target_sec": 39,
-    "hook": "Helping this lady gets you arrested.",
-    "concept": "In a 'Zero-Rule' town where only selfishness is legal, a boy sees an old lady drop her cookies in the park. He struggles with the urge to help.",
-    "twist": "He helps her and is instantly jailed, but the 'old lady' turns out to be the undercover Chief of Police rewarding his bravery.",
-    "inspired_by_pattern": "Moral dilemma and 'Instant Karma' flip that subverts expectations.",
-    "added_at": "2026-12-31T13:59:54Z",
-    "used": false
-  },
-  {
     "title": "This Locker Shows Your Death 🏫 #Shorts",
     "target_sec": 44,
     "hook": "Don't look inside locker number four.",
@@ -497,6 +437,66 @@
     "twist": "She snaps a photo that traps the monster inside her phone gallery as her new unchangeable lock screen.",
     "inspired_by_pattern": "Hidden-reality mystery plot paired with instant prop-based resolution.",
     "added_at": "2027-01-01T23:18:11Z",
+    "used": false
+  },
+  {
+    "title": "His Lies Made Him Heavy ⚖️ #Shorts",
+    "target_sec": 42,
+    "hook": "Every lie adds ten pounds of weight.",
+    "concept": "In this town, lying causes physical weight gain; Finn lies to a cop about a stolen phone and starts cracking the sidewalk. He tries to reach the rooftop to hide, but the elevator breaks under his increasing mass.",
+    "twist": "To survive the fall, he confesses everything, becoming light enough to float away like a balloon.",
+    "inspired_by_pattern": "Physical manifestation of karma creates instant visual tension and escalation.",
+    "added_at": "2027-01-02T05:02:32Z",
+    "used": false
+  },
+  {
+    "title": "Only Eat Your Eye Color 👁️ #Shorts",
+    "target_sec": 38,
+    "hook": "Eating the wrong color is instant death.",
+    "concept": "A school student with blue eyes can only eat blue food; a bully swaps his blueberry soda with a grape one dyed blue. The student realizes the trick just as he's about to swallow.",
+    "twist": "He forces the bully to drink it first, revealing the bully actually had purple contacts in all along.",
+    "inspired_by_pattern": "Strict color-coded survival rules that lead to clever betrayal and counter-traps.",
+    "added_at": "2027-01-02T05:02:32Z",
+    "used": false
+  },
+  {
+    "title": "He Only Had 100 Steps 👣 #Shorts",
+    "target_sec": 44,
+    "hook": "Every step you take costs one day.",
+    "concept": "A man is trapped in a mall with a counter above his head showing 100 steps left; he uses a skateboard to move without walking. He reaches the exit, but a thief steals his board.",
+    "twist": "He realizes the exit is a hologram and he used 99 steps walking toward a wall.",
+    "inspired_by_pattern": "Numerical countdowns create a ticking-clock element that keeps viewers watching until the end.",
+    "added_at": "2027-01-02T05:02:32Z",
+    "used": false
+  },
+  {
+    "title": "Your Voice Is A Weapon 📢 #Shorts",
+    "target_sec": 40,
+    "hook": "Whispering causes a literal earthquake here.",
+    "concept": "In a town of total silence, a criminal enters a police station to shout and destroy the evidence vault. The vibration starts collapsing the ceiling on everyone.",
+    "twist": "The police officer uses noise-canceling headphones and simply points to a sign: 'Screaming triggers the vacuum floor'.",
+    "inspired_by_pattern": "Subverting a 'Quiet Place' trope by making the protagonist the one using sound as a tool.",
+    "added_at": "2027-01-02T05:02:32Z",
+    "used": false
+  },
+  {
+    "title": "He Found The Forbidden Luck 🍀 #Shorts",
+    "target_sec": 41,
+    "hook": "This coin gives luck but takes life.",
+    "concept": "A thief steals a golden coin from a vault that guarantees he wins every gamble; he wins the lottery and survives a car crash. He notices his skin turning into gold with every 'lucky' moment.",
+    "twist": "He tries to throw the coin away, but it's too 'lucky' and always bounces back into his pocket.",
+    "inspired_by_pattern": "The 'Be Careful What You Wish For' trope with a high-stakes physical transformation.",
+    "added_at": "2027-01-02T05:02:32Z",
+    "used": false
+  },
+  {
+    "title": "Don't Blink In The Mirror 🪞 #Shorts",
+    "target_sec": 39,
+    "hook": "If you blink, your reflection escapes.",
+    "concept": "A girl is doing her makeup in a school bathroom when she notices her reflection is moving a second slower. She tries to keep her eyes open with tape to prevent the swap.",
+    "twist": "She succeeds, only to realize she's actually the reflection and she just locked the real girl inside the glass.",
+    "inspired_by_pattern": "Identity-theft horror combined with a simple, relatable physical limitation.",
+    "added_at": "2027-01-02T05:02:32Z",
     "used": false
   }
 ]
