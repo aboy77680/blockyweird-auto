@@ -159,10 +159,28 @@
       "views": 0,
       "likes": 0,
       "uploaded_at": "2027-01-01T11:22:22Z"
+    },
+    {
+      "id": "SR0Cs_srj0s",
+      "title": "Don't Blink In The Mirror | Roblox 3D Movie",
+      "hook": "Blinking in this mirror swaps your soul!",
+      "views": 0,
+      "likes": 0,
+      "uploaded_at": "2027-01-02T12:21:17Z"
     }
   ],
   "winning_patterns": [],
   "weak_patterns": [
+    {
+      "title": "The Last One To Laugh Dies | Roblox 3D Movie",
+      "hook": "Smiling in this high-security prison is an instant death sentence!",
+      "views": 0
+    },
+    {
+      "title": "Pointing Fingers Teleports Your Target | Roblox 3D Movie",
+      "hook": "Pointing your finger banishes anyone instantly!",
+      "views": 0
+    },
     {
       "title": "His Camera Sees The Dead | Roblox 3D Movie",
       "hook": "This phone camera films people who do not exist.",
@@ -177,17 +195,7 @@
       "title": "Trapped In A Zero-Rule Town | Roblox 3D Movie",
       "hook": "Finn slammed the heavy vault door shut as they entered.",
       "views": 0
-    },
-    {
-      "title": "Unanswered Homework Erases Students At Midnight 📝 #Shorts",
-      "hook": "Unanswered homework questions erase you tonight!",
-      "views": 0
-    },
-    {
-      "title": "Your Pizza Slices Trade Your Body Parts 🍕 #Shorts",
-      "hook": "Every pizza slice eaten turns you into glass!",
-      "views": 0
     }
   ],
-  "updated_at": "2027-01-01T11:22:22Z"
+  "updated_at": "2027-01-02T12:21:17Z"
 }
