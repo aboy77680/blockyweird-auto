@@ -1,15 +1,5 @@
 [
   {
-    "title": "Your Footsteps Create Instant Trapdoors 🕳️ #Shorts",
-    "target_sec": 44,
-    "hook": "Taking ten steps in place spawns trapdoors!",
-    "concept": "A bizarre city law creates trapdoors under anyone who steps on the same floor tile twice. Finn parkours across mall benches, counters, and trash cans to avoid touching the ground while escaping an angry crowd.",
-    "twist": "He makes it to the safety of the rooftop peak, only to realize he is stuck on a single tile with nowhere left to step.",
-    "inspired_by_pattern": "Uses 'The Floor is Lava' style floor-is-hazard mechanics built for standard 3D Roblox sets.",
-    "added_at": "2026-12-23T04:58:45Z",
-    "used": true
-  },
-  {
     "title": "Taking Photos Erases Your Memories 📸 #Shorts",
     "target_sec": 36,
     "hook": "This camera deletes memories of your past.",
@@ -200,54 +190,14 @@
     "used": true
   },
   {
-    "title": "This Locker Shows Your Death 🏫 #Shorts",
-    "target_sec": 44,
-    "hook": "Don't look inside locker number four.",
-    "concept": "A school legend says Locker 4 shows a photo of how you will disappear. A curious student opens it and sees a photo of himself holding a soda.",
-    "twist": "He refuses to drink soda all day, but trips and falls into a giant soda-vending machine being moved in the hall.",
-    "inspired_by_pattern": "Movie-recap 'Final Destination' style mystery with a clever loophole/fate twist.",
-    "added_at": "2026-12-31T13:59:54Z",
-    "used": false
-  },
-  {
-    "title": "This Soda Grants Dark Wishes 🥤 #Shorts",
-    "target_sec": 37,
-    "hook": "Drink this to swap your life.",
-    "concept": "A poor man finds a 'Golden Soda' in the trash that lets him swap lives with the richest person he sees. He targets a billionaire in a limo.",
-    "twist": "He drinks it and becomes the billionaire, but realizes he is now inside a jail cell because the billionaire was just arrested for life.",
-    "inspired_by_pattern": "The 'Monkey's Paw' ironic wish pattern that drives high engagement.",
-    "added_at": "2026-12-31T13:59:54Z",
-    "used": false
-  },
-  {
-    "title": "His Steps Triggered Hidden Landmines 💣 #Shorts",
-    "target_sec": 40,
-    "hook": "Every step you take arms a bomb!",
-    "concept": "A trapped student on the school rooftop realizes the red tiles click underfoot whenever his pedometer ticks up. He must reach the fire exit door in under 20 steps before the entire roof detonates.",
-    "twist": "He leaps onto the safe platform only to land on the detonator remote dropped by the principal.",
-    "inspired_by_pattern": "Predatory tension and countdown survival mechanics inspired by high-stakes escape thrillers.",
-    "added_at": "2026-12-31T23:14:39Z",
-    "used": false
-  },
-  {
-    "title": "The Water Level Rises Every Minute 🌊 #Shorts",
-    "target_sec": 38,
-    "hook": "This locked mall is filling with water!",
-    "concept": "Two rivals trapped inside an abandoned shopping mall watch the glass doors lock as floodwater rushes to their knees. To unlock the upper catwalk, one person must surrender their oxygen tank to the terminal.",
-    "twist": "The survivor climbs to the top only to discover the ceiling hatch opens back into the deep end.",
-    "inspired_by_pattern": "Escalating environmental survival clock paired with selfish betrayal.",
-    "added_at": "2026-12-31T23:14:39Z",
-    "used": false
-  },
-  {
-    "title": "Dropping Your Phone Traps You Forever 📱 #Shorts",
+    "title": "Don't Blink In The Mirror 🪞 #Shorts",
     "target_sec": 39,
-    "hook": "Never let your phone hit the floor!",
-    "concept": "In a curfew-enforced police station, any citizen whose phone touches the ground gets instantly locked in solitary confinement. A corrupt officer bumps a boy's arm to make him fumble his device mid-interrogation.",
-    "twist": "The boy kicks his falling phone directly into the officer's pocket, triggering the automatic cell lock on the cop instead.",
-    "inspired_by_pattern": "Sudden physical peril turned into an instant karma loophole.",
-    "added_at": "2026-12-31T23:14:39Z",
-    "used": false
+    "hook": "If you blink, your reflection escapes.",
+    "concept": "A girl is doing her makeup in a school bathroom when she notices her reflection is moving a second slower. She tries to keep her eyes open with tape to prevent the swap.",
+    "twist": "She succeeds, only to realize she's actually the reflection and she just locked the real girl inside the glass.",
+    "inspired_by_pattern": "Identity-theft horror combined with a simple, relatable physical limitation.",
+    "added_at": "2027-01-02T05:02:32Z",
+    "used": true
   },
   {
     "title": "Sharing Food Steals Your Life Span 🍕 #Shorts",
@@ -490,13 +440,63 @@
     "used": false
   },
   {
-    "title": "Don't Blink In The Mirror 🪞 #Shorts",
+    "title": "One Ticket, No Escape 🚪 #Shorts",
+    "target_sec": 38,
+    "hook": "Board the train, never return.",
+    "concept": "In a mall, a mysterious ticket grants entry to a hidden floor where the lights must stay on; if they go out you become a living statue.",
+    "twist": "He escapes, only to realize he’s now the statue everyone feared.",
+    "inspired_by_pattern": "A single, clear rule with lethal consequences creates instant curiosity",
+    "added_at": "2027-01-02T13:10:34Z",
+    "used": false
+  },
+  {
+    "title": "Silent Alarm Triggers Death 🔇 #Shorts",
+    "target_sec": 40,
+    "hook": "Speak and the floor collapses.",
+    "concept": "In a school_hall, a silent alarm punishes any sound by dropping the floor sections; students must reach the exit using only gestures and a phone’s flashlight.",
+    "twist": "The quietest student whispers the alarm code, causing the whole building to self‑destruct and saving himself.",
+    "inspired_by_pattern": "A race against a ticking timer forces escalating tension",
+    "added_at": "2027-01-02T13:10:34Z",
+    "used": false
+  },
+  {
+    "title": "Clockwork Mall Ultimate Countdown ⏳ #Shorts",
+    "target_sec": 42,
+    "hook": "Every minute adds a new trap.",
+    "concept": "In a mall, a giant clock ticks; each minute a new hazard appears, and you can disable one per minute using a handheld camera.",
+    "twist": "The final minute reveals the clock was a fake—your heart rate was the real timer.",
+    "inspired_by_pattern": "A race against a ticking timer forces escalating tension",
+    "added_at": "2027-01-02T13:10:34Z",
+    "used": false
+  },
+  {
+    "title": "The Red Door's Secret 🤫 #Shorts",
+    "target_sec": 36,
+    "hook": "Open red, lose your memory.",
+    "concept": "In a police_station, a red door erases the last five minutes of memory for anyone who passes; a detective must solve a murder before forgetting crucial clues.",
+    "twist": "He solves the case and chooses to walk through, erasing his guilt forever.",
+    "inspired_by_pattern": "A single, clear rule with lethal consequences creates instant curiosity",
+    "added_at": "2027-01-02T13:10:34Z",
+    "used": false
+  },
+  {
+    "title": "Pizza Slice Power Play 🍕 #Shorts",
+    "target_sec": 44,
+    "hook": "Each slice steals a skill.",
+    "concept": "On a rooftop, pizza slices grant temporary abilities but cost a personal memory; players race to collect enough slices to bypass a laser grid.",
+    "twist": "The winner eats the final slice, losing the memory of how they escaped.",
+    "inspired_by_pattern": "A single, clear rule with lethal consequences creates instant curiosity",
+    "added_at": "2027-01-02T13:10:34Z",
+    "used": false
+  },
+  {
+    "title": "Jailbreak: The 3‑Item Rule 🔒 #Shorts",
     "target_sec": 39,
-    "hook": "If you blink, your reflection escapes.",
-    "concept": "A girl is doing her makeup in a school bathroom when she notices her reflection is moving a second slower. She tries to keep her eyes open with tape to prevent the swap.",
-    "twist": "She succeeds, only to realize she's actually the reflection and she just locked the real girl inside the glass.",
-    "inspired_by_pattern": "Identity-theft horror combined with a simple, relatable physical limitation.",
-    "added_at": "2027-01-02T05:02:32Z",
-    "used": true
+    "hook": "Carry three, vanish forever.",
+    "concept": "In a jail, a rule states holding three contraband items triggers instant deletion; an inmate must retrieve a key, a phone, and a map without being caught.",
+    "twist": "He escapes, only to discover the map was a blueprint of his own disappearance.",
+    "inspired_by_pattern": "A race against a ticking timer forces escalating tension",
+    "added_at": "2027-01-02T13:10:34Z",
+    "used": false
   }
 ]
